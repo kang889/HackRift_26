@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Recorder from "./recorder";
+import { buttonStyle } from "./button";
+import { audioCopy } from "./audio-copy";
 import {
   copy,
   languages,
@@ -10,8 +12,7 @@ import {
   type Screen,
 } from "./interview-fixtures";
 
-const button =
-  "min-h-12 w-full rounded-xl border border-slate-300 px-5 py-4 text-left font-semibold hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-50";
+const button = buttonStyle + " w-full";
 const primary = button + " bg-teal-700 text-white hover:bg-teal-800";
 
 export default function Home() {
@@ -168,7 +169,7 @@ export default function Home() {
               <p className="text-sm text-slate-600">
                 {text.question} {answered + 1} / {questions.length}
               </p>
-              <Recorder key={question.id} />
+              <Recorder key={question.id + language} language={language} />
               <div className="space-y-2 rounded-xl bg-teal-50 p-4">
                 <p className="text-sm font-semibold text-teal-800">
                   {text.sample}
@@ -182,7 +183,9 @@ export default function Home() {
                 {text.change}
               </button>
               <details className="rounded-xl border border-slate-200 p-4">
-                <summary className="cursor-pointer py-2">Demo controls</summary>
+                <summary className="cursor-pointer py-3 focus-visible:outline-2 focus-visible:outline-teal-700">
+                  {audioCopy[language].demo}
+                </summary>
                 <button
                   className={button + " mt-3"}
                   onClick={() => navigate("error")}

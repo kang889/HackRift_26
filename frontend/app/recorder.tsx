@@ -1,6 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Button from "./button";
+import PromptPlayer from "./prompt-player";
+import { audioCopy } from "./audio-copy";
+import type { Language } from "./interview-fixtures";
 
 // Provisional limits from BUILD; confirm these formats/limits with R2.
 const MAX_BYTES = 3_000_000;
@@ -8,14 +12,12 @@ const MAX_SECONDS = 20;
 const MIME_TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
 type State =
   "idle" | "requesting" | "recording" | "stopping" | "ready" | "error";
-const button =
-  "min-h-12 rounded-xl border border-slate-300 px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50";
-
-export default function Recorder() {
+export default function Recorder({ language }: { language: Language }) {
+  const text = audioCopy[language];
+  const [promptPlaying, setPromptPlaying] = useState(false);
+  const promptLock = useRef(false);
   const [state, setState] = useState<State>("idle");
-  const [message, setMessage] = useState(
-    "Microphone off. Record fictional information only.",
-  );
+  const [message, setMessage] = useState<keyof typeof text>("idle");
   const [seconds, setSeconds] = useState(0);
   const [clip, setClip] = useState<{ url: string; size: number } | null>(null);
   const session = useRef(0);
@@ -26,6 +28,18 @@ export default function Recorder() {
   const url = useRef<string | null>(null);
   const player = useRef<HTMLAudioElement>(null);
   const busy = useRef(false);
+
+  const beginPrompt = useCallback(() => {
+    if (busy.current) return false;
+    player.current?.pause();
+    promptLock.current = true;
+    setPromptPlaying(true);
+    return true;
+  }, []);
+  const finishPrompt = useCallback(() => {
+    promptLock.current = false;
+    setPromptPlaying(false);
+  }, []);
 
   const release = useCallback(() => {
     if (timer.current) clearInterval(timer.current);
@@ -50,7 +64,7 @@ export default function Recorder() {
       discard();
       setClip(null);
       setState("idle");
-      setMessage("Recording cleared. Start again when you are ready.");
+      setMessage("cleared");
     }
     function visibility() {
       if (document.hidden) cancel();
@@ -72,14 +86,14 @@ export default function Recorder() {
     }
   }
   async function start() {
-    if (busy.current) return;
+    if (busy.current || promptLock.current) return;
     discard();
     const id = session.current;
     busy.current = true;
     setClip(null);
     setSeconds(0);
     setState("requesting");
-    setMessage("Allow microphone access in your browser, or cancel below.");
+    setMessage("requesting");
     let acquired: MediaStream | null = null;
     try {
       if (
@@ -87,17 +101,12 @@ export default function Recorder() {
         !navigator.mediaDevices?.getUserMedia ||
         typeof MediaRecorder === "undefined"
       ) {
-        throw new Error(
-          "Recording needs a supported browser on HTTPS or localhost.",
-        );
+        throw new Error("unsupported");
       }
       const mimeType = MIME_TYPES.find((type) =>
         MediaRecorder.isTypeSupported(type),
       );
-      if (!mimeType)
-        throw new Error(
-          "This browser cannot record the supported WebM or MP4 formats. Try another browser.",
-        );
+      if (!mimeType) throw new Error("format");
       acquired = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (session.current !== id) {
         acquired.getTracks().forEach((track) => track.stop());
@@ -108,13 +117,12 @@ export default function Recorder() {
       recorder.current = capture;
       const chunks: Blob[] = [];
       let bytes = 0;
-      let failure = "";
+      let failure: keyof typeof text | "" = "";
       capture.ondataavailable = (event) => {
         if (session.current !== id || failure) return;
         bytes += event.data.size;
         if (bytes > MAX_BYTES) {
-          failure =
-            "Recording exceeded 3 MB and was discarded. Please record a shorter answer.";
+          failure = "oversized";
           chunks.length = 0;
           stop();
         } else if (event.data.size) chunks.push(event.data);
@@ -123,7 +131,7 @@ export default function Recorder() {
         if (session.current !== id) return;
         discard();
         setState("error");
-        setMessage("Recording failed. Check your microphone and try again.");
+        setMessage("failed");
       };
       capture.onstop = () => {
         if (session.current !== id) return;
@@ -133,15 +141,13 @@ export default function Recorder() {
         const blob = new Blob(chunks, { type: capture.mimeType || mimeType });
         if (failure || !blob.size) {
           setState("error");
-          setMessage(failure || "No audio was captured. Please record again.");
+          setMessage(failure || "empty");
           return;
         }
         url.current = URL.createObjectURL(blob);
         setClip({ url: url.current, size: blob.size });
         setState("ready");
-        setMessage(
-          "Microphone off. Listen to your recording below. It has not been uploaded.",
-        );
+        setMessage("ready");
       };
       acquired.getAudioTracks().forEach((track) =>
         track.addEventListener("ended", () => {
@@ -150,9 +156,7 @@ export default function Recorder() {
       );
       capture.start(250);
       setState("recording");
-      setMessage(
-        "Recording — press Stop when finished. Automatically stops after 20 seconds.",
-      );
+      setMessage("recording");
       const began = performance.now();
       timer.current = setInterval(
         () =>
@@ -177,80 +181,95 @@ export default function Recorder() {
       const name = error instanceof Error ? error.name : "";
       setMessage(
         name === "NotAllowedError"
-          ? "Microphone access was denied. Allow it in the browser site settings, then try again."
+          ? "denied"
           : name === "NotFoundError"
-            ? "No microphone was found. Connect one and try again."
+            ? "missing"
             : name === "NotReadableError"
-              ? "Your microphone is unavailable. Close other apps using it and try again."
-              : error instanceof Error
+              ? "busy"
+              : error instanceof Error &&
+                  (error.message === "unsupported" ||
+                    error.message === "format")
                 ? error.message
-                : "Unable to record. Please try again.",
+                : "failed",
       );
     }
   }
 
   return (
-    <section
-      lang="en"
-      aria-label="Microphone recording"
-      className="space-y-4 rounded-xl border border-slate-300 p-4"
-    >
-      <h2 className="font-semibold">Try your microphone</h2>
-      <p className="text-sm">
-        Audio stays temporarily in this browser tab. Leaving this screen or
-        changing questions discards it. Maximum 20 seconds / 3 MB.
-      </p>
-      <p role={state === "error" ? "alert" : "status"}>{message}</p>
-      {state === "recording" && (
-        <p>
-          Recording: {seconds} / {MAX_SECONDS} seconds
-        </p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {state === "recording" ? (
-          <button className={button} onClick={stop}>
-            Stop recording
-          </button>
-        ) : (
-          <button
-            className={button}
-            disabled={state === "requesting" || state === "stopping"}
-            onClick={() => void start()}
-          >
-            {clip ? "Record again" : "Start recording"}
-          </button>
-        )}
-        <button
-          className={button}
-          onClick={() => {
-            discard();
-            setClip(null);
-            setState("idle");
-            setMessage("Recording cleared. Microphone off.");
-          }}
+    <div lang={language} className="min-w-0 space-y-4">
+      <PromptPlayer
+        language={language}
+        disabled={
+          state === "requesting" ||
+          state === "recording" ||
+          state === "stopping"
+        }
+        onBegin={beginPrompt}
+        onFinish={finishPrompt}
+      />
+      <section
+        aria-label={text.title}
+        className="min-w-0 space-y-4 rounded-xl border border-slate-300 p-4"
+      >
+        <h2 className="font-semibold">{text.title}</h2>
+        <p className="text-sm leading-6">{text.notice}</p>
+        <p
+          role={
+            state === "error" || message === "playbackError"
+              ? "alert"
+              : "status"
+          }
         >
-          Cancel / discard
-        </button>
-      </div>
-      {clip && (
-        <div className="space-y-2">
-          <audio
-            ref={player}
-            aria-label="Your recorded audio"
-            className="w-full"
-            src={clip.url}
-            controls
-            onError={() =>
-              setMessage(
-                "Playback failed. Try recording again in another supported browser.",
-              )
-            }
-          />
-          <p className="text-sm">
-            {Math.ceil(clip.size / 1000)} KB · Local preview only
+          {text[message]}
+        </p>
+        {state === "recording" && (
+          <p>
+            {text.timer}: {seconds} / {MAX_SECONDS} {text.seconds}
           </p>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {state === "recording" ? (
+            <Button onClick={stop}>{text.stop}</Button>
+          ) : (
+            <Button
+              disabled={
+                promptPlaying || state === "requesting" || state === "stopping"
+              }
+              onClick={() => void start()}
+            >
+              {clip ? text.again : text.start}
+            </Button>
+          )}
+          <Button
+            onClick={() => {
+              discard();
+              setClip(null);
+              setState("idle");
+              setMessage("cleared");
+            }}
+          >
+            {text.discard}
+          </Button>
         </div>
-      )}
-    </section>
+        {clip && (
+          <div className="min-w-0 space-y-2">
+            <audio
+              ref={player}
+              aria-label={text.preview}
+              className="w-full min-w-0"
+              src={clip.url}
+              controls={!promptPlaying}
+              onPlay={() => {
+                if (promptLock.current || busy.current) player.current?.pause();
+              }}
+              onError={() => setMessage("playbackError")}
+            />
+            <p className="text-sm">
+              {Math.ceil(clip.size / 1000)} KB · {text.local}
+            </p>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
