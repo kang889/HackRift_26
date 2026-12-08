@@ -1,67 +1,97 @@
-# Audio development checks
+# Connected frontend verification
 
-The interview is still a mock. Recordings stay in memory and are never uploaded.
-The prompt player uses a quiet, generated two-second WAV test tone, not spoken
-medical questions. The fallback tone is also a test fixture.
+## Current behavior
 
-## Checks observed in the in-app browser
+The homepage uses `components/Interview.tsx`, `components/PromptPlayer.tsx`,
+`lib/use-recorder.ts` and `lib/http.ts`. Earlier files under `app/` are legacy
+mock components. Do not use their old test results as evidence for the merged UI.
 
-- Consent and language confirmation lead to the interview.
-- Playing the primary test sound disables Start recording.
-- Playback completion re-enables Start recording.
-- Under the audio player's Demo controls, simulating primary failure plays the
-  fallback sound and keeps recording disabled.
-- While microphone permission is pending, prompt playback is disabled.
-- Cancel / discard cancels the pending UI operation and restores the controls.
-- Tamil labels, notices, and buttons wrap at a 375-pixel portrait viewport.
-- Keyboard Tab moves from discard to the next action. Screen headings receive
-  focus after navigation.
+- Browser mock (`NEXT_PUBLIC_MOCK=1`): audio stays in the tab.
+- Backend demo (mock=0, backend `DEMO_MODE=1`): audio is uploaded to FastAPI,
+  but answers are simulated.
+- Real mode: recordings reach R2 through FastAPI. Coordinate this test with R2;
+  it uses external services/credits. Use fictional data only.
+- Releasing Hold to talk sends the recording. There is no separate Submit button.
+- Captures use supported WebM/Opus, MP4 or Ogg/Opus; 3,000,000-byte cap,
+  300 ms minimum and 19.5-second auto-stop to stay under R2's 20-second limit.
+  Language detection requires at least one second of speech.
+- Proposed answers are not accepted until explicitly confirmed.
+- Stop immediately cancels local recording/playback; the UI separately reports
+  whether the backend acknowledged it. Failed acknowledgement can be retried.
+- Recorded previews exist only in demo mode and are cleared on stop.
+- In real mode, failed prompt audio leaves readable text and replay controls.
+  Test-tone fallback is restricted to demo mode.
 
-This does not establish real microphone or iPhone Safari compatibility.
-Translations remain drafts requiring fluent-speaker review.
+## Automated regression coverage
 
-## Remaining device checks
+Run `npm.cmd test` in `frontend/`. Tests cover:
 
-Use fictional speech. Run on localhost or HTTPS; plain HTTP over a LAN may not
-allow microphone access. Record browser, OS, device, and result for each check.
+- Lost replies reusing the same request ID; distinct equal-size recordings using
+  distinct IDs; definitive rejected requests releasing their retry key.
+- Session-token authorization and abort signals for prompt downloads.
+- Exact-revision draft confirmation, rejection, bounded clarification and skip.
+- Long playback without an eight-second cutoff; stall watchdog, fetch timeout,
+  cancellation during loading, late responses, and demo-only fallback.
+- Proxy path/method allowlists, streamed body limits without Content-Length, and
+  trusted server-secret/header forwarding.
 
-1. Allow permission, record a short answer, stop and replay. Confirm the browser's
-   microphone indicator turns off and the preview is audible.
-2. Deny permission. Confirm a localized error appears and sample answers still work.
-3. Test without a microphone and with a microphone unavailable to the browser.
-4. Leave the permission prompt pending, cancel the operation, and then grant
-   permission. Confirm a late grant does not begin recording.
-5. Repeat start/stop/discard several times. Confirm no previous preview continues.
-6. Record for 20 seconds. Confirm capture automatically stops and preview works.
-7. Validate a result above 3,000,000 bytes is discarded, including a large final
-   chunk. This needs a controlled browser-media test fixture; ordinary short speech
-   may not reach the limit.
-8. Validate an empty result shows an error using a controlled media fixture.
-   Silence is not necessarily an empty file.
-9. While recording, leave the question, change language, stop the interview,
-   hide the tab, or refresh. Confirm the microphone is released.
-10. Start a recording preview, then play the prompt. Confirm the preview pauses.
-    While a prompt plays, verify recording stays disabled. Stop/replay repeatedly.
-11. Navigate away during prompt playback. Confirm it stops immediately.
-12. Check replay after autoplay denial and with audio unavailable. The question
-    text and sample-answer flow must remain usable.
-13. Test each language at 320/375-pixel widths, landscape, and 200% text zoom.
-    Check visible keyboard focus, accessible names and status/error announcements
-    using a screen reader. A full screen-reader audit is still pending.
+Also run lint, typecheck and format:check. These are not real-device, real-service,
+full screen-reader or end-to-end browser tests.
 
-## Integration still required
+## Manual acceptance checklist (pending for this revision)
 
-- R1: authenticated prompt fetch contract, session ownership, API errors.
-- R2: accepted WebM/Opus and MP4 MIME types, duration/size limits, preprocessing test.
-- R2/R5: reviewed spoken MP3 prompts and matching fallback audio.
-- Replace the test tones with actual prompt/fallback sources when agreed.
-  No authenticated audio endpoint has been implemented by this UI change.
+Checks completed during the gap-fix pass: 14 frontend regression tests, lint,
+typecheck and formatting passed. The 20 existing mocked R1 API tests passed
+outside the sandbox (the sandboxed TestClient run stalled). PowerShell launcher
+syntax was parsed successfully, but its full process lifecycle was not run.
+An in-app browser smoke test verified backend session creation, refresh recovery
+to language selection, and server-acknowledged stop. No speech was uploaded in
+that smoke test and no live AI run was performed.
 
-## Source organization
+Record browser/OS/device, mode, date, expected/actual result and evidence. Use
+fictional answers. Test backend demo first; repeat key flows with R2's real service.
 
-- `page.tsx`: mock interview screen flow.
-- `recorder.tsx`: microphone lifecycle, local preview, and audio turn-taking.
-- `prompt-player.tsx`: gesture-triggered playback, replay, fallback, cleanup.
-- `audio-copy.ts`: four-language recording/playback labels and error messages.
-- `sample-audio.ts`: self-contained WAV test sound.
-- `button.tsx`: shared button sizing, wrapping, disabled and focus styles.
+1. Create a session and manually choose each supported language. Check language
+   revision/progress and verify English fallback is identified as such.
+2. Hold to record for more than one second; release to upload. Check processing,
+   proposed transcript/interpretation and confirmation. Confirm advances once.
+3. Reject a draft; record again. Type a correction, then confirm its new revision.
+   An old draft must never be confirmed by stale UI.
+4. Exercise clarification, retry, unknown/skip/decline/unresolved. Check progression
+   against the server rather than local guesses.
+5. Refresh during pending confirmation and clarification. Check the exact prompt
+   text/audio and current draft are restored. A temporary offline resume must
+   preserve session credentials and offer retry.
+6. Play a spoken question longer than eight seconds through completion.
+   Play the confirmation prompt too. Recording must stay disabled during loading
+   and playback, including stalls. Stop/replay and navigate away during fetch.
+7. Force audio unavailability. In live mode, verify a readable error rather than a
+   test tone. Reviewed multilingual spoken fallback assets remain outstanding.
+8. Deny permission; test missing/busy/unplugged microphone and late permission
+   grant/denial after cancellation. No stale request should restart recording.
+9. Repeat hold/release, keyboard press/release and screen-reader click activation.
+   Move focus away while held; switch tabs, stop the interview or refresh.
+   Verify the microphone indicator turns off.
+10. Record to auto-stop. Verify the result is below the backend duration limit.
+    Controlled fake-media tests are still needed for empty/oversized final chunks.
+    Silence is a nonempty audio file and is separately rejected by the backend.
+11. Stop while a request is in flight. Confirm local stop is immediate, the
+    backend acknowledgement is honest, retry works offline-to-online, and late
+    answers cannot move the stopped screen.
+12. Test 401/409/413/422/429/503, lost replies, timeout and repeated clicks.
+    No duplicate advance or falsely displayed save.
+13. Android Chrome and iPhone Safari: HTTPS, autoplay restrictions, microphone,
+    replay, mobile data/Wi-Fi, refresh and foreground/background transitions.
+14. Keyboard-only and screen-reader pass: labels, visible focus, status/error
+    announcements, focus after navigation/correction, reduced motion and mascot
+    failure. Check 320/375px, landscape, long Tamil/Bengali strings and 200% zoom.
+15. Production: test the hosted frontend/backend from a second device with the
+    laptop off. No credentials should appear in the browser bundle or responses.
+
+## Remaining dependencies
+
+R1/R3: public-contract review and integrated session/idempotency tests.
+R2: live AI, audio preprocessing and TTS evidence for actual browser recordings.
+R4: final visual review and mascot/accessibility sign-off.
+R5: reviewed prompts/translations, spoken fallback assets and production storage.
+The seven language choices do not establish seven-language conversational quality.

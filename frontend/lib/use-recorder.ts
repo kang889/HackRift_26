@@ -13,7 +13,7 @@ const MIME_TYPES = [
   "audio/webm",
 ];
 
-export type RecorderStatus = "idle" | "starting" | "recording";
+export type RecorderStatus = "idle" | "starting" | "recording" | "stopping";
 // Keys into audio-copy, plus "short" which only hold-to-talk needs.
 export type RecorderError =
   | "denied"
@@ -41,6 +41,8 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
   // Bumped on release/cancel so a late permission grant never starts recording.
   const attempt = useRef(0);
   const discard = useRef(false);
+  const opening = useRef(false);
+  const streamRef = useRef<MediaStream | null>(null);
   const deliver = useRef(onRecorded);
 
   useEffect(() => {
@@ -50,13 +52,20 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
   const stop = useCallback((keep: boolean = true) => {
     attempt.current += 1;
     window.clearTimeout(timer.current);
-    discard.current = !keep;
-    if (recorder.current?.state === "recording") recorder.current.stop();
-    else setStatus("idle");
+    opening.current = false;
+    // Cancellation remains sticky until the next capture, even after an
+    // automatic stop followed by the user's pointer-up.
+    if (!keep) discard.current = true;
+    if (recorder.current?.state === "recording") {
+      setStatus("stopping");
+      recorder.current.stop();
+    } else if (!recorder.current) setStatus("idle");
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
   }, []);
 
   const start = useCallback(async () => {
-    if (recorder.current?.state === "recording") return;
+    if (opening.current || recorder.current) return;
     setError(null);
     // mediaDevices is missing on plain http except localhost.
     if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
@@ -64,11 +73,14 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       return;
     }
     const mine = ++attempt.current;
+    opening.current = true;
     setStatus("starting");
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (reason) {
+      if (mine !== attempt.current) return;
+      opening.current = false;
       setError(describe(reason));
       setStatus("idle");
       return;
@@ -78,18 +90,51 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       release();
       return;
     }
+    opening.current = false;
+    streamRef.current = stream;
     try {
+      const mimeType = MIME_TYPES.find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      if (!mimeType) {
+        release();
+        streamRef.current = null;
+        setError("unsupported");
+        setStatus("idle");
+        return;
+      }
       const next = new MediaRecorder(stream, {
-        mimeType: MIME_TYPES.find((type) =>
-          MediaRecorder.isTypeSupported(type),
-        ),
+        mimeType,
         audioBitsPerSecond: 64_000,
       });
       const chunks: Blob[] = [];
       const started = performance.now();
-      next.ondataavailable = (event) => chunks.push(event.data);
+      let bytes = 0;
+      next.ondataavailable = (event) => {
+        if (discard.current || recorder.current !== next) return;
+        bytes += event.data.size;
+        if (bytes > MAX_BYTES) {
+          chunks.length = 0;
+          setError("oversized");
+          stop(false);
+        } else chunks.push(event.data);
+      };
+      next.onerror = () => {
+        if (recorder.current !== next) return;
+        stop(false);
+        release();
+        recorder.current = null;
+        next.onstop = null;
+        next.ondataavailable = null;
+        setError("failed");
+        setStatus("idle");
+      };
       next.onstop = () => {
         release();
+        window.clearTimeout(timer.current);
+        if (recorder.current !== next) return;
+        recorder.current = null;
+        streamRef.current = null;
         setStatus("idle");
         if (discard.current) return;
         const audio = new Blob(chunks, { type: next.mimeType });
@@ -106,12 +151,14 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       // An unplugged microphone still delivers what was captured.
       stream.getAudioTracks()[0]?.addEventListener("ended", () => stop());
       discard.current = false;
-      next.start();
       recorder.current = next;
+      next.start(250);
       setStatus("recording");
       timer.current = window.setTimeout(() => stop(), MAX_MS);
     } catch (reason) {
       release();
+      recorder.current = null;
+      streamRef.current = null;
       setError(describe(reason));
       setStatus("idle");
     }
@@ -125,6 +172,12 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
     window.addEventListener("pagehide", cancel);
     return () => {
       cancel();
+      if (recorder.current) {
+        recorder.current.onstop = null;
+        recorder.current.ondataavailable = null;
+        recorder.current.onerror = null;
+        recorder.current = null;
+      }
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", cancel);
     };
