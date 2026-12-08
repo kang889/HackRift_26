@@ -283,6 +283,7 @@ SAMPLE in the supplied reference: Symptoms, Allergies, Medication administered p
   Prepare fictional cases and recordings across seven target languages with clear, vague, negated, contradictory, unknown, declined and off-topic answers. Include medication and allergy examples where mistranslation matters.  
   **Done:** expected field values and acceptable English meaning documented for each sample; R2 can benchmark and R1/R3 can test without actual patient data.
 - [ ] **R5-04 — Supabase schema, repository and access controls (P0, Day 2).** Assignee: — | Depends: R1-01 confirmation contracts, R5-01  
+  **Implementation evidence:** The [PostgreSQL migration and setup](supabase/README.md) and [database integration tests](backend/tests/test_r5_postgres.py) cover reconnects, atomic decisions, contributor attribution, independent verification and access controls. Tested on local PostgreSQL 17 with fictional data. Hosted Supabase configuration and role-owner review are pending.
   Add pending-revision/confirmation provenance and language CAS metadata to existing tables/contracts; separate transcript/translation/draft/confirmed answer and paramedic verification; idempotent transactional confirmed save/progress and RLS.  
   **Done:** Real tests cover stale/double confirmation, correction invalidation, failed saves and reconnect; drafts never appear as patient-confirmed; critical facts flagged for paramedic verification. Additive migrations only.
 

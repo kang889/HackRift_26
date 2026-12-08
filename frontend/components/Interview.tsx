@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { audioCopy } from "@/lib/audio-copy";
+import { debugEvent } from "@/lib/debug";
 import { createHttpApi, forgetSession, hasSavedSession } from "@/lib/http";
+import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
 import {
   type AnswerResponse,
@@ -19,6 +21,7 @@ import {
   type UiState,
 } from "@/lib/types";
 import { useRecorder } from "@/lib/use-recorder";
+import { useLanguageRecorder } from "@/lib/use-language-recorder";
 import { ClipCheck } from "./ClipCheck";
 import { HoldToTalk } from "./HoldToTalk";
 import { Mascot } from "./mascot/Mascot";
@@ -102,6 +105,7 @@ export function Interview() {
   const [promptId, setPromptId] = useState("");
   const [language, setLanguage] = useState<Language>("en");
   const [suggestion, setSuggestion] = useState<Language | null>(null);
+  const [languageHint, setLanguageHint] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [prompt, setPrompt] = useState("");
   const [promptLanguage, setPromptLanguage] = useState<Language>("en");
@@ -262,19 +266,19 @@ export function Interview() {
 
   const recorder = useRecorder((audio) => {
     setClip(audio);
-    if (screen === "language") {
-      call(
-        () => client().detectLanguage(audio),
-        (result) => {
-          const sure = result.needs_manual_selection ? null : result.language;
-          setSuggestion(sure);
-          if (!sure) setFailure("Could not tell the language. Please tap it.");
-        },
-      );
-    } else if (screen === "question" && question) {
+    if (screen === "question" && question) {
       call(() => client().answer(question.id, audio), apply);
     }
   });
+  const languageRecorder = useLanguageRecorder(
+    (audio) => client().detectLanguage(audio),
+    (result) => {
+      const feedback = languageFeedback(result);
+      setSuggestion(feedback.suggestion);
+      setLanguageHint(feedback.message);
+    },
+  );
+  const currentRecorder = screen === "language" ? languageRecorder : recorder;
 
   function decide(action: PendingAction) {
     if (!pending) return;
@@ -306,6 +310,7 @@ export function Interview() {
 
   function chooseLanguage(code: Language) {
     recorder.stop(false);
+    languageRecorder.stop(false);
     setLanguage(code);
     call(async () => {
       await client().confirmLanguage(code);
@@ -317,6 +322,7 @@ export function Interview() {
     run.current += 1;
     const mine = run.current;
     recorder.stop(false);
+    languageRecorder.stop(false);
     setClip(null);
     setTyping(null);
     setPending(null);
@@ -338,6 +344,7 @@ export function Interview() {
 
   function restart() {
     run.current += 1;
+    languageRecorder.stop(false);
     api.current = null;
     forgetSession();
     setLanguage("en");
@@ -345,6 +352,7 @@ export function Interview() {
     setFailure(null);
     setScreen("consent");
     setSuggestion(null);
+    setLanguageHint(null);
     setQuestion(null);
     setPending(null);
     setProgress(null);
@@ -358,31 +366,69 @@ export function Interview() {
   function mascotState(): UiState {
     if (screen === "done") return "complete";
     if (failure) return "error";
-    if (recorder.status === "recording") return "listening";
+    if (currentRecorder.status === "recording") return "listening";
+    if (screen === "language" && languageRecorder.checking) return "detecting";
     if (playing) return "speaking";
     if (busy) return screen === "language" ? "detecting" : "processing";
     if (screen === "confirm") {
       return typing === null ? "awaiting_answer_confirmation" : "manual_input";
     }
     if (screen === "language" && suggestion) return "confirming";
-    if (recorder.error || followUp === "retry") return "retry";
+    if (currentRecorder.error || followUp === "retry") return "retry";
     if (followUp === "clarify") return "clarifying";
     return "idle";
   }
 
   const words = audioCopy(language);
   const recorderMessage =
-    recorder.error === "short"
-      ? "That was too short. Hold the button while you speak."
-      : recorder.error && words[recorder.error];
+    currentRecorder.error === "short"
+      ? screen === "language"
+        ? "Not enough clear speech yet. Hold the button and say a short phrase, or tap your language."
+        : "That was too short. Hold the button while you speak."
+      : currentRecorder.error && words[currentRecorder.error];
   const active = screen !== "done" && screen !== "stopped";
   const state = mascotState();
+  useEffect(() => {
+    debugEvent("ui", {
+      screen,
+      state,
+      language,
+      busy,
+      mode: MOCK ? "mock" : DEMO ? "demo" : "real-ai",
+      question_revision: question?.revision,
+      pending_revision: pending?.revision,
+      answered: progress?.answered,
+      total: progress?.total,
+    });
+  }, [
+    screen,
+    state,
+    language,
+    busy,
+    question?.revision,
+    pending?.revision,
+    progress?.answered,
+    progress?.total,
+  ]);
   const talk = (
     <HoldToTalk
-      status={recorder.status}
-      disabled={busy || playing}
-      onStart={recorder.start}
-      onStop={() => recorder.stop()}
+      status={currentRecorder.status}
+      disabled={
+        busy ||
+        playing ||
+        (screen === "language" &&
+          languageRecorder.checking &&
+          languageRecorder.status === "idle")
+      }
+      onStart={() => {
+        setFailure(null);
+        if (screen === "language") {
+          setSuggestion(null);
+          setLanguageHint(null);
+        }
+        currentRecorder.start();
+      }}
+      onStop={() => currentRecorder.stop()}
     />
   );
   return (
@@ -406,6 +452,7 @@ export function Interview() {
                   onClick={() => {
                     recorder.stop(false);
                     setSuggestion(null);
+                    setLanguageHint(null);
                     setScreen("language");
                   }}
                 >
@@ -509,6 +556,16 @@ export function Interview() {
             <h1 tabIndex={-1} className="text-3xl font-bold">
               Choose your language
             </h1>
+            {languageHint && (
+              <p role="status" className="text-amber">
+                {languageHint}
+              </p>
+            )}
+            {languageRecorder.hint && (
+              <p role="status" className="text-amber">
+                {languageRecorder.hint}
+              </p>
+            )}
             {suggestion && (
               <button
                 type="button"
@@ -521,7 +578,12 @@ export function Interview() {
             )}
             {talk}
             <p className="text-muted">
-              Speak to get a suggestion, or tap your language.
+              Say a short phrase once Listening appears. We try after about 1–2
+              seconds of speech; keep holding and speaking if unsure. You can
+              release whenever you finish, or tap your language below.
+            </p>
+            <p className="text-muted">
+              Chinese example: <span lang="zh">我想用中文回答问题。</span>
             </p>
             <div className="grid grid-cols-2 gap-2">
               {LANGUAGES.map((item) => (

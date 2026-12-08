@@ -6,7 +6,7 @@ const ALLOWED = [
   `sessions/${ID}`,
   `sessions/${ID}/(detect-language|confirm-language|answers|stop)`,
   `sessions/${ID}/answers/${ID}/(confirm|corrections)`,
-  `sessions/${ID}/questions/${ID}/decision`,
+  `sessions/${ID}/questions/${ID}/(decision|accounts)`,
   `sessions/${ID}/prompts/${ID}/audio`,
 ].map((pattern) => new RegExp(`^${pattern}$`));
 const MAX_BYTES = 3_064_000;

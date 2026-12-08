@@ -6,6 +6,7 @@ import {
   Noto_Sans_Tamil,
 } from "next/font/google";
 import "./globals.css";
+import { DebugPanel } from "@/components/DebugPanel";
 
 // Latin covers en, ms, tl and id.
 const latin = Noto_Sans({ variable: "--font-latin", subsets: ["latin"] });
@@ -32,7 +33,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <DebugPanel />
+      </body>
     </html>
   );
 }

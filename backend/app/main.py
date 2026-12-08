@@ -4,6 +4,7 @@ R2-07 passes the real services to create_app(); without them the matching
 routes answer 503 while manual language selection and skip/stop still work.
 """
 
+import logging
 import os
 import secrets
 import threading
@@ -25,6 +26,7 @@ from app.language_id import (
     LanguageIdUnavailable,
     SessionLanguageService,
 )
+from app.postgres_store import PostgresStore
 from app.repository import SqliteStore
 from app.service.client import AiServiceClient
 from app.sessions import ApiError, Engine
@@ -71,6 +73,15 @@ class Verification(BaseModel):
     status: Literal["verified", "needs_correction"]
     reviewer: Annotated[str, Field(min_length=1, max_length=80)]
     note: Annotated[str, Field(max_length=1000)] = ""
+
+
+class HelperAccount(BaseModel):
+    request_id: RequestId
+    relationship: Annotated[str, Field(min_length=1, max_length=80)]
+    source_kind: Literal["personal_knowledge", "observation"]
+    source_language: Literal["en", "zh", "ms", "ta", "bn", "tl", "id"]
+    native_text: Annotated[str, Field(min_length=1, max_length=4000)]
+    disputed: bool = False
 
 
 class BodyLimit:
@@ -191,7 +202,17 @@ def create_app(
         if identifier is None:
             raise ApiError(503, "language_detection_unavailable")
         data = audio.file.read(MAX_AUDIO_BYTES + 1)
-        return languages.detect_language(session_id, data, audio.content_type)
+        result = languages.detect_language(session_id, data, audio.content_type)
+        if os.environ.get("LANGUAGE_DIAGNOSTICS") == "1":
+            # Opt-in local debugging only: no audio, transcript or session token.
+            logging.getLogger("uvicorn.error").info(
+                "Language detection: language=%s score=%.4f supported=%s manual=%s",
+                result["language"],
+                result["score"],
+                result["supported"],
+                result["needs_manual_selection"],
+            )
+        return result
 
     @app.post("/sessions/{session_id}/confirm-language")
     def confirm_language(session_id: Patient, body: ConfirmLanguage):
@@ -217,7 +238,20 @@ def create_app(
         request_id: Annotated[str, Form(min_length=1, max_length=128)],
         pending_id: Annotated[str | None, Form()] = None,
         revision: Annotated[int | None, Form()] = None,
+        entered_by: Annotated[Literal["patient", "helper"] | None, Form()] = None,
+        relationship: Annotated[str | None, Form(min_length=1, max_length=80)] = None,
     ):
+        if (entered_by == "helper") != bool(relationship):
+            raise ApiError(422, "invalid_contributor_relationship")
+        contributor = (
+            {
+                "source": "patient",
+                "entered_by": entered_by,
+                "relationship": relationship,
+            }
+            if entered_by
+            else None
+        )
         return engine.submit_audio(
             session_id,
             question_id,
@@ -227,6 +261,16 @@ def create_app(
             preprocessor,
             pending_id,
             revision,
+            contributor,
+        )
+
+    @app.post("/sessions/{session_id}/questions/{question_id}/accounts")
+    def helper_account(session_id: Patient, question_id: str, body: HelperAccount):
+        return engine.add_helper_account(
+            session_id,
+            question_id,
+            body.request_id,
+            body.model_dump(exclude={"request_id"}),
         )
 
     @app.post("/sessions/{session_id}/answers/{pending_id}/confirm")
@@ -327,7 +371,9 @@ def _from_environment():
         options = ai.services(AiServiceClient())  # Also reads AI_SERVICE_URL.
     else:
         options = {}
-    if path := os.environ.get("SURVEY_DB"):
+    if dsn := os.environ.get("SUPABASE_DB_URL"):
+        options["store"] = PostgresStore(dsn)
+    elif path := os.environ.get("SURVEY_DB"):
         options["store"] = SqliteStore(path)
     return create_app(**options)
 

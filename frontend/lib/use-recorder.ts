@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { debugEvent } from "./debug";
 
 // Limits match R2-04 (backend/app/audio.py).
 const MAX_BYTES = 3_000_000;
@@ -50,6 +51,7 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
   }, [onRecorded]);
 
   const stop = useCallback((keep: boolean = true) => {
+    debugEvent("recorder", { event: keep ? "stop_requested" : "discarded" });
     attempt.current += 1;
     window.clearTimeout(timer.current);
     opening.current = false;
@@ -66,10 +68,12 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
 
   const start = useCallback(async () => {
     if (opening.current || recorder.current) return;
+    debugEvent("recorder", { event: "start_requested" });
     setError(null);
     // mediaDevices is missing on plain http except localhost.
     if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
       setError("unsupported");
+      debugEvent("recorder", { event: "error", error_code: "unsupported" });
       return;
     }
     const mine = ++attempt.current;
@@ -82,6 +86,7 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       if (mine !== attempt.current) return;
       opening.current = false;
       setError(describe(reason));
+      debugEvent("recorder", { event: "error", error_code: describe(reason) });
       setStatus("idle");
       return;
     }
@@ -138,13 +143,31 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
         setStatus("idle");
         if (discard.current) return;
         const audio = new Blob(chunks, { type: next.mimeType });
+        const duration = performance.now() - started;
         if (audio.size === 0) {
           setError("empty");
+          debugEvent("recorder", { event: "error", error_code: "empty" });
         } else if (performance.now() - started < MIN_MS) {
           setError("short");
+          debugEvent("recorder", {
+            event: "error",
+            error_code: "short",
+            duration_ms: duration,
+          });
         } else if (audio.size > MAX_BYTES) {
           setError("oversized");
+          debugEvent("recorder", {
+            event: "error",
+            error_code: "oversized",
+            bytes: audio.size,
+          });
         } else {
+          debugEvent("recorder", {
+            event: "clip_ready",
+            bytes: audio.size,
+            mime: audio.type,
+            duration_ms: duration,
+          });
           deliver.current(audio);
         }
       };
@@ -153,6 +176,10 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       discard.current = false;
       recorder.current = next;
       next.start(250);
+      debugEvent("recorder", {
+        event: "recording_started",
+        mime: next.mimeType,
+      });
       setStatus("recording");
       timer.current = window.setTimeout(() => stop(), MAX_MS);
     } catch (reason) {
@@ -160,6 +187,7 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       recorder.current = null;
       streamRef.current = null;
       setError(describe(reason));
+      debugEvent("recorder", { event: "error", error_code: describe(reason) });
       setStatus("idle");
     }
   }, [stop]);

@@ -1,9 +1,12 @@
 """Reusable CPU language suggestion and explicit session-language confirmation."""
 
+import array
 import math
 import os
+import sys
 import tempfile
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
@@ -88,6 +91,10 @@ class SpeechBrainCPUClassifier:
         return cls(classifier)
 
     def classify(self, pcm_s16le):
+        label, score, _ = self.classify_ranked(pcm_s16le)
+        return label, score
+
+    def classify_ranked(self, pcm_s16le):
         import torch
 
         # Modal's pinned Linux/x86 runtime is little endian; input is PCM s16le.
@@ -95,8 +102,9 @@ class SpeechBrainCPUClassifier:
         waveform = waveform.to(dtype=torch.float32).div_(32768).unsqueeze(0)
         try:
             with self._lock, torch.inference_mode():
-                _, log_score, _, labels = self.classifier.classify_batch(waveform)
-            return labels[0], float(log_score.exp().item())
+                scores, log_score, _, labels = self.classifier.classify_batch(waveform)
+                runner_up = scores.reshape(-1).topk(2).values[1].exp().item()
+            return labels[0], float(log_score.exp().item()), float(runner_up)
         except (RuntimeError, ValueError, IndexError, TypeError) as exc:
             raise LanguageIdUnavailable("language_inference_failed") from exc
 
@@ -109,24 +117,77 @@ class LanguageDetection:
     needs_manual_selection: bool
     detected_label: str
     needs_confirmation: bool = True
+    runner_up_score: float | None = None
+    score_margin: float | None = None
+    speech_seconds: float | None = None
+    selection_ms: float | None = None
+    classifier_ms: float | None = None
+    model_load_ms: float | None = None
+    preprocess_ms: float | None = None
+
+
+def select_language_audio(pcm, limits):
+    """Energy-based selection, not a speech/noise classifier. Preserve pauses.
+
+    Choose the most active contiguous <=5 s window, then trim only its edges
+    with 100 ms padding. Never concatenate phonemes or force an unsupported label.
+    """
+    signal_level(pcm, limits)
+    samples = array.array("h")
+    samples.frombytes(pcm)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    size = SAMPLE_RATE // 50
+    threshold = 32768**2 * 10 ** (limits.active_frame_dbfs / 10)
+    active = [
+        sum(x * x for x in samples[i : i + size]) / len(samples[i : i + size])
+        >= threshold
+        for i in range(0, len(samples), size)
+    ]
+    width = min(250, len(active))
+    count = sum(active[:width])
+    best, highest = 0, count
+    for end in range(width, len(active)):
+        count += active[end] - active[end - width]
+        if count > highest:
+            best, highest = end - width + 1, count
+    indices = [i for i in range(best, best + width) if active[i]]
+    if not indices:
+        raise AudioError("silent_or_too_quiet_audio")
+    start = max(best, indices[0] - 5) * size
+    end = min(best + width, indices[-1] + 6) * size
+    selected = pcm[2 * start : 2 * end]
+    if len(selected) < SAMPLE_RATE * 2:
+        raise AudioError("language_sample_too_short")
+    return selected, sum(active[best : best + width]) / 50
 
 
 class LanguageIdentifier:
-    def __init__(self, classifier: Classifier, *, threshold=0.75, limits=None):
+    def __init__(
+        self, classifier: Classifier, *, threshold=0.75, min_margin=0.15, limits=None
+    ):
         if not 0 <= threshold <= 1 or not math.isfinite(threshold):
             raise ValueError("Invalid LID threshold")
         self.classifier = classifier
         self.threshold = threshold
+        if not math.isfinite(min_margin) or not 0 <= min_margin <= 1:
+            raise ValueError("Invalid LID margin")
+        self.min_margin = min_margin
         self.limits = limits or AudioLimits()
 
     def detect(self, audio):
         if audio.sample_rate != SAMPLE_RATE or audio.channels != 1:
             raise AudioError("language_id_requires_16khz_mono")
-        pcm = audio.pcm_s16le[: 5 * SAMPLE_RATE * 2]
-        if len(pcm) < SAMPLE_RATE * 2:
-            raise AudioError("language_sample_too_short")
-        signal_level(pcm, self.limits)
-        label, score = self.classifier.classify(pcm)
+        started = time.perf_counter()
+        pcm, speech_seconds = select_language_audio(audio.pcm_s16le, self.limits)
+        selection_ms = (time.perf_counter() - started) * 1000
+        started = time.perf_counter()
+        runner_up = None
+        if callable(getattr(type(self.classifier), "classify_ranked", None)):
+            label, score, runner_up = self.classifier.classify_ranked(pcm)
+        else:
+            label, score = self.classifier.classify(pcm)
+        classifier_ms = (time.perf_counter() - started) * 1000
         if (
             not isinstance(label, str)
             or not label
@@ -136,14 +197,30 @@ class LanguageIdentifier:
             raise LanguageIdUnavailable("invalid_language_prediction")
         if not 0 <= score <= 1:
             raise LanguageIdUnavailable("invalid_language_prediction")
+        if runner_up is not None and (
+            not isinstance(runner_up, (int, float))
+            or not math.isfinite(runner_up)
+            or not 0 <= runner_up <= score
+        ):
+            raise LanguageIdUnavailable("invalid_language_prediction")
+        margin = score - runner_up if runner_up is not None else None
         code = label.split(":", 1)[0].strip()
         supported = code in SUPPORTED_LANGUAGES
         return LanguageDetection(
             language=code if supported else None,
             score=score,
             supported=supported,
-            needs_manual_selection=not supported or score < self.threshold,
+            needs_manual_selection=(
+                not supported
+                or score < self.threshold
+                or (margin is not None and margin < self.min_margin)
+            ),
             detected_label=label,
+            runner_up_score=runner_up,
+            score_margin=margin,
+            speech_seconds=speech_seconds,
+            selection_ms=selection_ms,
+            classifier_ms=classifier_ms,
         )
 
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audioCopy } from "@/lib/audio-copy";
+import { debugEvent } from "@/lib/debug";
 import { sampleAudio } from "@/lib/sample-audio";
 import { createPlayback, type PlaybackState } from "@/lib/playback";
 import type { Language } from "@/lib/types";
@@ -44,6 +45,20 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
         return () => window.clearTimeout(id);
       },
       change(next, fallback) {
+        debugEvent("playback", {
+          event:
+            next === "loading"
+              ? fallback
+                ? "fallback"
+                : "start_requested"
+              : next === "playing"
+                ? "playing"
+                : next === "failed"
+                  ? "failed"
+                  : "stopped",
+          source: fallback ? "test_tone" : "backend",
+          language,
+        });
         setStatus(next);
         setTone(fallback);
         onPlaying(next === "loading" || next === "playing");
@@ -61,7 +76,7 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", stop);
     };
-  }, [onPlaying, stop]);
+  }, [language, onPlaying, stop]);
   useEffect(() => {
     if (disabled) stop();
   }, [disabled, stop]);
