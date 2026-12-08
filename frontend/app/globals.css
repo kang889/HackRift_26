@@ -77,6 +77,89 @@ h1:focus {
   pointer-events: none;
 }
 
+/* Session review shares Lantern's palette, with a wider handover layout. */
+@layer components {
+  .review-card {
+    @apply rounded-3xl border border-white/10 bg-surface/60 p-5 sm:p-6;
+  }
+  .review-badge {
+    @apply inline-flex min-h-7 items-center rounded-full px-3 py-1 text-xs font-bold;
+  }
+}
+.review-hero {
+  background:
+    radial-gradient(ellipse at 95% 30%, rgb(45 212 191 / 12%), transparent 60%),
+    linear-gradient(120deg, #1e2452, #131d40);
+}
+.review-orb .mascot {
+  width: 112px;
+  height: 112px;
+}
+.review-hidden,
+.review-filtered {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .review-orb .mascot {
+    width: 156px;
+    height: 156px;
+  }
+}
+@media (max-width: 380px) {
+  .review-orb .mascot {
+    width: 76px;
+    height: 76px;
+  }
+}
+@media print {
+  body,
+  .review-page {
+    background: white !important;
+    color: #172137 !important;
+  }
+  .review-toolbar,
+  .review-actions,
+  .review-controls,
+  .review-orb,
+  .review-source,
+  .review-page footer {
+    display: none !important;
+  }
+  .review-page main {
+    max-width: none;
+    padding: 0;
+  }
+  .review-page .review-hero {
+    background: none;
+    border-color: #cad0dd;
+    padding: 16px;
+  }
+  .review-page .review-sidebar {
+    position: static;
+  }
+  .review-page .review-hidden,
+  .review-page .review-filtered {
+    display: block;
+  }
+  .review-page .review-card {
+    break-inside: avoid;
+    background: white;
+    border-color: #cad0dd;
+    margin-bottom: 16px;
+  }
+  .review-page * {
+    color: #172137 !important;
+    box-shadow: none !important;
+  }
+  .review-page .review-badge {
+    border: 1px solid #cad0dd;
+  }
+  .review-page .review-summary {
+    margin-top: 24px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .face {
     animation: bob 4s ease-in-out infinite;

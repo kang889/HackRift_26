@@ -28,6 +28,7 @@ from app.language_id import (
 )
 from app.postgres_store import PostgresStore
 from app.repository import SqliteStore
+from app.review import build_review
 from app.service.client import AiServiceClient
 from app.sessions import ApiError, Engine
 from app.summary import make_summarizer
@@ -196,6 +197,12 @@ def create_app(
     @app.get("/sessions/{session_id}")
     def get_session(session_id: Patient):
         return engine.view(session_id)
+
+    @app.get("/sessions/{session_id}/review")
+    def review_session(session_id: Patient, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with engine.store.transaction(session_id) as session:
+            return build_review(session, engine.survey)
 
     @app.post("/sessions/{session_id}/detect-language")
     def detect_language(session_id: Patient, audio: Annotated[UploadFile, File()]):

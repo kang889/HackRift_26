@@ -6,6 +6,7 @@ import { debugEvent } from "@/lib/debug";
 import { createHttpApi, forgetSession, hasSavedSession } from "@/lib/http";
 import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
+import type { SessionReview } from "@/lib/review";
 import {
   type AnswerResponse,
   type Api,
@@ -26,6 +27,7 @@ import { ClipCheck } from "./ClipCheck";
 import { HoldToTalk } from "./HoldToTalk";
 import { Mascot } from "./mascot/Mascot";
 import { PromptPlayer } from "./PromptPlayer";
+import { ReviewForm } from "./ReviewForm";
 
 type Screen =
   "consent" | "language" | "question" | "confirm" | "done" | "stopped";
@@ -100,6 +102,8 @@ export function Interview() {
   const run = useRef(0);
   const [screen, setScreen] = useState<Screen>("consent");
   const [busy, setBusy] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [review, setReview] = useState<SessionReview | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [promptId, setPromptId] = useState("");
@@ -138,6 +142,8 @@ export function Interview() {
       const status = reason instanceof ApiFailure ? reason.status : -1;
       setFailure(explain(status));
       if (status === 401) {
+        setReviewOpen(false);
+        setReview(null);
         forgetSession();
         api.current = null;
         setScreen("consent");
@@ -223,7 +229,7 @@ export function Interview() {
   }, []);
   useEffect(() => {
     document.querySelector<HTMLElement>("main h1")?.focus();
-  }, [screen, promptId]);
+  }, [screen, promptId, reviewOpen]);
 
   function showQuestion(next: Question) {
     setQuestion(next);
@@ -351,6 +357,8 @@ export function Interview() {
     setClip(null);
     setFailure(null);
     setScreen("consent");
+    setReviewOpen(false);
+    setReview(null);
     setSuggestion(null);
     setLanguageHint(null);
     setQuestion(null);
@@ -410,6 +418,29 @@ export function Interview() {
     progress?.answered,
     progress?.total,
   ]);
+
+  function openReview() {
+    recorder.stop(false);
+    languageRecorder.stop(false);
+    setReview(null);
+    setReviewOpen(true);
+    void call(() => client().review(), setReview);
+  }
+
+  if (reviewOpen)
+    return (
+      <ReviewForm
+        review={review}
+        busy={busy}
+        error={failure}
+        onBack={() => {
+          setReviewOpen(false);
+          setFailure(null);
+        }}
+        onRetry={openReview}
+      />
+    );
+
   const talk = (
     <HoldToTalk
       status={currentRecorder.status}
@@ -468,6 +499,21 @@ export function Interview() {
       </header>
 
       <main className="screen" data-screen={screen}>
+        {active && screen !== "consent" && (
+          <button
+            type="button"
+            disabled={
+              busy ||
+              playing ||
+              currentRecorder.status !== "idle" ||
+              languageRecorder.checking
+            }
+            onClick={openReview}
+            className="btn-quiet min-h-14 self-end rounded-2xl px-4 text-sm font-semibold disabled:opacity-50"
+          >
+            Review recorded answers ↗
+          </button>
+        )}
         <Mascot state={state} />
         <p role="status" className="text-muted min-h-6 text-center">
           {STATUS[state]}
@@ -793,6 +839,14 @@ export function Interview() {
                 Retry notifying server
               </button>
             )}
+            <button
+              type="button"
+              className="btn btn-action"
+              disabled={busy || stopStatus === "pending"}
+              onClick={openReview}
+            >
+              Review recorded answers
+            </button>
             <button
               type="button"
               className="btn btn-quiet mt-auto"

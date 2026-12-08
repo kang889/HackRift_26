@@ -4,6 +4,7 @@ const ID = "[A-Za-z0-9_-]{1,64}";
 const ALLOWED = [
   `sessions`,
   `sessions/${ID}`,
+  `sessions/${ID}/review`,
   `sessions/${ID}/(detect-language|confirm-language|answers|stop)`,
   `sessions/${ID}/answers/${ID}/(confirm|corrections)`,
   `sessions/${ID}/questions/${ID}/(decision|accounts)`,
@@ -12,6 +13,7 @@ const ALLOWED = [
 const MAX_BYTES = 3_064_000;
 const READ_ONLY = [
   new RegExp(`^sessions/${ID}$`),
+  new RegExp(`^sessions/${ID}/review$`),
   new RegExp(`^sessions/${ID}/prompts/${ID}/audio$`),
 ];
 

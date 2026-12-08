@@ -174,6 +174,7 @@ export function createHttpApi(): Api {
       store(session);
     },
     view: () => send(""),
+    review: () => send("/review"),
     detectLanguage: (audio) => send("/detect-language", upload(audio)),
     confirmLanguage: (language) =>
       send("/confirm-language", {

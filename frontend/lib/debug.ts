@@ -102,7 +102,7 @@ export function endpointTemplate(path: string) {
   if (!match) return "/unknown";
   const tail = match[1];
   if (!tail) return "/sessions/:session";
-  if (/^(detect-language|confirm-language|answers|stop)$/.test(tail)) {
+  if (/^(detect-language|confirm-language|answers|stop|review)$/.test(tail)) {
     return `/sessions/:session/${tail}`;
   }
   if (/^answers\/[^/]+\/(confirm|corrections)$/.test(tail)) {

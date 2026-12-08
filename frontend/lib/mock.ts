@@ -1,5 +1,10 @@
 // Demo stand-in for the backend: no audio leaves the browser, nothing is stored.
 // Question translations are Fuzzook's unreviewed drafts; English otherwise.
+import {
+  REVIEW_LABELS,
+  type ReviewAnswer,
+  type ReviewStatus,
+} from "./review.ts";
 import type {
   AnswerResponse,
   Api,
@@ -45,6 +50,54 @@ export function createMockApi(delayMs = 700): Api {
   let pending: PendingAnswer | null = null;
   let clarified = false;
   let language: Language = "en";
+  let stopped = false;
+  const createdAt = new Date().toISOString();
+  const recorded = new Map<string, ReviewAnswer>();
+
+  function reviewAnswer(i: number, status: ReviewStatus): ReviewAnswer {
+    const q = QUESTIONS[i];
+    const transcript =
+      pending?.question_id === q.id && !["skipped", "declined"].includes(status)
+        ? pending.native_transcript
+        : null;
+    return {
+      question_id: q.id,
+      title: q.id.replaceAll("_", " "),
+      question: q.text,
+      status,
+      fields: [
+        {
+          name: "answer",
+          label: "Demo answer",
+          assertion: transcript ? "present" : "insufficient_detail",
+          value: transcript,
+          evidence: transcript ?? "",
+        },
+      ],
+      transcript,
+      english_translation: transcript,
+      source_language: language,
+      contributor: {
+        source: "patient",
+        entered_by: "patient",
+        relationship: null,
+      },
+      uncertainty: { explicit: status === "unsure", evidence: "" },
+      validation_issues: [],
+      decided_at: recorded.has(q.id) ? recorded.get(q.id)!.decided_at : null,
+      revision: pending?.question_id === q.id ? pending.revision : null,
+      verification: "not_reviewed",
+      needs_verification: true,
+      helper_accounts: [],
+    };
+  }
+
+  function remember(status: ReviewStatus) {
+    recorded.set(QUESTIONS[index].id, {
+      ...reviewAnswer(index, status),
+      decided_at: new Date().toISOString(),
+    });
+  }
 
   const wait = () => new Promise<void>((done) => setTimeout(done, delayMs));
   const english = (text: string) => ({
@@ -144,6 +197,15 @@ export function createMockApi(delayMs = 700): Api {
         revision += 1;
         return respond("rejected", "Okay, please answer again.");
       }
+      remember(
+        action === "confirm"
+          ? "patient_confirmed"
+          : action === "skip"
+            ? "skipped"
+            : action === "decline"
+              ? "declined"
+              : action,
+      );
       return advance(
         action === "unsure" || action === "unresolved" ? "unresolved" : "saved",
       );
@@ -158,11 +220,18 @@ export function createMockApi(delayMs = 700): Api {
       if (QUESTIONS[index]?.id !== questionId || rev !== revision) {
         throw new Error("stale_question");
       }
+      remember(
+        action === "skip"
+          ? "skipped"
+          : action === "decline"
+            ? "declined"
+            : "unresolved",
+      );
       return advance(action === "unresolved" ? "unresolved" : "saved");
     },
     async view() {
       return {
-        status: QUESTIONS[index] ? "active" : "complete",
+        status: stopped ? "stopped" : QUESTIONS[index] ? "active" : "complete",
         language,
         question: question(),
         pending_answer: pending,
@@ -173,6 +242,42 @@ export function createMockApi(delayMs = 700): Api {
     async promptAudio() {
       throw new Error("mock_has_no_audio");
     },
-    async stop() {},
+    async review() {
+      await wait();
+      const answers = QUESTIONS.map(
+        (q, i) =>
+          recorded.get(q.id) ??
+          reviewAnswer(
+            i,
+            pending?.question_id === q.id
+              ? "pending_confirmation"
+              : clarified && i === index
+                ? "incomplete"
+                : "not_answered",
+          ),
+      );
+      return {
+        session_id: "browser-demo",
+        status: stopped ? "stopped" : QUESTIONS[index] ? "active" : "complete",
+        language,
+        created_at: createdAt,
+        completed_at: null,
+        survey_version: "browser-demo",
+        clinically_reviewed: false,
+        answers,
+        not_asked: [],
+        summary_en:
+          "Browser demo only. Answers are simulated; not from your voice.\n" +
+          answers
+            .map(
+              (a) =>
+                `${a.question}: ${REVIEW_LABELS[a.status]}${a.transcript ? ` · ${a.transcript}` : ""} [paramedic review pending]`,
+            )
+            .join("\n"),
+      };
+    },
+    async stop() {
+      stopped = true;
+    },
   };
 }

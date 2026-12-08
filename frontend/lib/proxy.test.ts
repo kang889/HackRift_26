@@ -26,6 +26,44 @@ test("proxy refuses unknown routes and wrong methods before contacting backend",
     ).status,
     405,
   );
+  assert.equal(
+    (
+      await POST(
+        new Request("http://test", { method: "POST" }),
+        context("sessions/s/review"),
+      )
+    ).status,
+    405,
+  );
+});
+test("session review is a read-only private proxy route", async () => {
+  const previous = process.env.BACKEND_SHARED_SECRET;
+  const base = process.env.BACKEND_URL;
+  process.env.BACKEND_SHARED_SECRET = "server-only";
+  process.env.BACKEND_URL = "http://backend";
+  try {
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, "http://backend/sessions/s/review");
+      const headers = init!.headers as Headers;
+      assert.equal(headers.get("authorization"), "Bearer patient");
+      assert.equal(headers.get("x-backend-secret"), "server-only");
+      return Response.json({ answers: [], status: "active" });
+    };
+    const response = await GET(
+      new Request("http://test", {
+        headers: { authorization: "Bearer patient" },
+      }),
+      context("sessions/s/review"),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("x-backend-secret"), null);
+  } finally {
+    if (previous === undefined) delete process.env.BACKEND_SHARED_SECRET;
+    else process.env.BACKEND_SHARED_SECRET = previous;
+    if (base === undefined) delete process.env.BACKEND_URL;
+    else process.env.BACKEND_URL = base;
+  }
 });
 test("proxy caps streamed uploads even without content-length", async () => {
   let cancelled = false;

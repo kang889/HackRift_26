@@ -96,6 +96,29 @@ memory. The Supabase migration and PostgreSQL adapter are implemented; the hoste
 application API now uses the restricted Supabase login. A protected paramedic
 dashboard remains R5 work.
 
+## Review recorded answers
+
+Choose **Review recorded answers** during an interview or on the finished/stopped
+screen. The Lantern review form shows structured fields, original transcripts,
+English translations, evidence, uncertainty and independent paramedic verification
+status. Confirmed answers, unconfirmed drafts, skipped/declined questions and
+missing information stay distinct. This is a read-only English handover for the
+current session; opening it never confirms or changes medical facts.
+
+Use **English summary**, **Copy English summary** or **Print / save PDF** for a
+handover. Printing includes every section, even when a screen filter is active.
+The session token stays out of URLs and printed content. Review requires the same
+patient-session token as the interview; no public record list or new admin access
+is exposed. Completed interviews resume in the same tab after refresh. After Stop,
+review is available until the page is refreshed or the interview is restarted,
+because Stop removes the tab's saved token. Server-side records remain stored.
+
+The additive `GET /sessions/{session_id}/review` endpoint uses the existing patient
+and proxy guards with `Cache-Control: no-store`. Deploy the updated FastAPI API
+and frontend together for hosted use. Backend demo and browser mock modes support
+review with explicitly simulated answers. This does not complete the staff
+dashboard, clinical review or clinical verification workflow.
+
 ## Cloud deployment
 
 The questionnaire/session API is hosted at
