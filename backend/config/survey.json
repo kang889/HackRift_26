@@ -1,0 +1,75 @@
+{
+  "_note": "DRAFT for R1 engine development only. R5-01/R5-02 own the content: not clinically reviewed, English only. zh/ms/ta question texts are Fuzzook's UNREVIEWED drafts; other missing languages fall back to English. Do not machine-translate.",
+  "survey_id": "patient_history",
+  "version": "0.1-draft",
+  "reviewed": false,
+  "not_asked": [
+    "location", "type and severity", "associated symptoms", "aggravating factors",
+    "relieving factors", "radiation", "recurrence", "precipitating events",
+    "recent doctor visits, admissions and surgery",
+    "medication taken before this encounter and last dose time"
+  ],
+  "messages": {
+    "confirm": { "en": "I understood: {answer}. Is that correct?" },
+    "retry": { "en": "Sorry, I could not hear that clearly. Please answer again." },
+    "rejected": { "en": "Okay, please answer again." },
+    "complete": { "en": "Thank you. Your answers have been recorded for the paramedic." },
+    "stopped": { "en": "The interview has stopped. A paramedic will continue with you." }
+  },
+  "questions": [
+    {
+      "id": "chief_complaint",
+      "type": "free_text",
+      "critical": false,
+      "text": { "en": "What is bothering you the most today?", "zh": "您现在最不舒服的是什么？", "ms": "Apakah yang paling mengganggu anda sekarang?", "ta": "இப்போது உங்களுக்கு மிகவும் தொந்தரவாக இருப்பது என்ன?" },
+      "clarification": { "en": "Can you tell me more about what is bothering you?" },
+      "fields": [
+        { "name": "main_concern", "label": "Main concern", "description": "Main problem or symptom the patient reports", "role": "text", "required": true }
+      ]
+    },
+    {
+      "id": "onset",
+      "type": "free_text",
+      "critical": false,
+      "text": { "en": "When did this start?", "zh": "这是什么时候开始的？", "ms": "Bilakah ini bermula?", "ta": "இது எப்போது தொடங்கியது?" },
+      "clarification": { "en": "Roughly how long ago did it start?" },
+      "fields": [
+        { "name": "onset_time", "label": "When it started", "description": "When the main problem started, as reported", "role": "text", "required": true }
+      ]
+    },
+    {
+      "id": "past_medical_history",
+      "type": "free_text",
+      "critical": false,
+      "text": { "en": "Do you have any existing medical conditions?" },
+      "clarification": { "en": "Which medical conditions have you been told you have?" },
+      "fields": [
+        { "name": "conditions", "label": "Medical conditions", "description": "Known medical conditions the patient reports", "role": "text", "required": true }
+      ]
+    },
+    {
+      "id": "medications",
+      "type": "free_text",
+      "critical": true,
+      "text": { "en": "Are you taking any medication?" },
+      "clarification": { "en": "What is the name of the medicine?" },
+      "fields": [
+        { "name": "medication_class", "label": "Medicine type or form", "description": "Reported class or form, such as tablets or inhaler", "role": "medication_class", "required": false },
+        { "name": "medication_name", "label": "Medicine name", "description": "Specific medicine name", "role": "medication_name", "required": true },
+        { "name": "dosage", "label": "Dose", "description": "Amount with measurement unit", "role": "dose", "required": false },
+        { "name": "frequency", "label": "How often", "description": "How often the medicine is taken", "role": "frequency", "required": false }
+      ]
+    },
+    {
+      "id": "allergies",
+      "type": "free_text",
+      "critical": true,
+      "text": { "en": "Are you aware of any allergies?", "zh": "您知道自己有什么过敏吗？", "ms": "Adakah anda tahu jika anda mempunyai sebarang alahan?", "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?" },
+      "clarification": { "en": "What are you allergic to?" },
+      "fields": [
+        { "name": "allergen", "label": "Allergy", "description": "Substance the patient reports being allergic to", "role": "allergen", "required": true },
+        { "name": "reaction", "label": "Reaction", "description": "Reaction the patient reports", "role": "reaction", "required": false }
+      ]
+    }
+  ]
+}
