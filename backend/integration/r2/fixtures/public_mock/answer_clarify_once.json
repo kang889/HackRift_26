@@ -1,0 +1,24 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/answers",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 200,
+  "request": null,
+  "response": {
+    "status": "clarify",
+    "answer_en": "At the moment, I take some tablets every day.",
+    "next_question": null,
+    "reply": {
+      "text": "这些药片叫什么名字？",
+      "language": "zh",
+      "prompt_id": "medicines.clarify_name.v1",
+      "audio_url": "/api/voice/sessions/fictional-session-001/prompts/medicines.clarify_name.v1/audio",
+      "fallback_audio_url": "/audio/zh/medicines_clarify_name.mp3"
+    },
+    "progress": {
+      "answered": 3,
+      "total": 12
+    }
+  },
+  "suggested_ui_state": "clarifying"
+}

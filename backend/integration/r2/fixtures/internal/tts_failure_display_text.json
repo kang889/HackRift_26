@@ -1,0 +1,21 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/tts",
+  "http_status": 502,
+  "request": {
+    "text": "你报告了对青霉素过敏。是这样吗？",
+    "language": "zh",
+    "kind": "confirmation"
+  },
+  "response": {
+    "status": "error",
+    "request_id": "fx-tts-2",
+    "error": {
+      "component": "tts",
+      "code": "tts_synthesis_failed",
+      "retryable": true,
+      "fields": []
+    },
+    "fallback": "display_text"
+  }
+}

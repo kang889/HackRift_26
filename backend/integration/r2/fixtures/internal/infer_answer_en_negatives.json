@@ -1,0 +1,86 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 200,
+  "request": {
+    "audio_base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=",
+    "content_type": "audio/wav",
+    "session": {
+      "session_id": "fictional-session-001",
+      "language": "en",
+      "language_revision": 1,
+      "language_source": "manual"
+    },
+    "question": {
+      "question_id": "regular_medicines_and_allergies",
+      "question_revision": 1,
+      "questionnaire_version": "demo-0.1-unreviewed",
+      "text": "Do you take regular medicines, and do you have any known medicine allergies?",
+      "fields": [
+        {
+          "name": "regular_medicines",
+          "description": "Whether regular medicines are taken",
+          "role": "medication_name"
+        },
+        {
+          "name": "known_drug_allergies",
+          "description": "Known drug allergies",
+          "role": "allergen"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": "provisional",
+    "request_id": "fx-inf-2",
+    "session_id": "fictional-session-001",
+    "language": "en",
+    "language_revision": 1,
+    "question_id": "regular_medicines_and_allergies",
+    "question_revision": 1,
+    "native_transcript": "I do not take any regular medicines, and I have no known drug allergies.",
+    "english_translation": "I do not take any regular medicines, and I have no known drug allergies.",
+    "interpretation": {
+      "fields": {
+        "regular_medicines": {
+          "value": null,
+          "evidence": "I do not take any regular medicines",
+          "assertion": "absent"
+        },
+        "known_drug_allergies": {
+          "value": null,
+          "evidence": "I have no known drug allergies",
+          "assertion": "absent"
+        }
+      },
+      "uncertainty": {
+        "explicit": false,
+        "evidence": ""
+      },
+      "issues": [],
+      "seconds": 1.92,
+      "metadata": {
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "finish_reason": "stop",
+        "thinking_enabled": false
+      },
+      "provisional": true
+    },
+    "latencies": {
+      "whisper": 1.31,
+      "translator": 0.0,
+      "qwen": 1.92,
+      "total": 3.23
+    },
+    "metadata": {
+      "translator": {
+        "bypassed": true,
+        "http_status": null
+      }
+    },
+    "errors": [],
+    "requires_confirmation": true,
+    "patient_confirmed": false,
+    "accepted_record": false
+  }
+}

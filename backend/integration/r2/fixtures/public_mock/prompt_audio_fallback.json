@@ -1,0 +1,15 @@
+{
+  "fictional": true,
+  "endpoint": "GET /sessions/{id}/prompts/{prompt_id}/audio",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 502,
+  "request": null,
+  "response": {
+    "error": {
+      "code": "tts_synthesis_failed"
+    },
+    "fallback": "display_text",
+    "fallback_audio_url": "/audio/zh/chief_complaint.mp3"
+  },
+  "suggested_ui_state": "speaking"
+}

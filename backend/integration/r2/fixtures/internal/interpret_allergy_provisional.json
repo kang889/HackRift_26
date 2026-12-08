@@ -1,0 +1,62 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/interpret",
+  "http_status": 200,
+  "request": {
+    "english_text": "I'm allergic to penicillin, so I get a rash.",
+    "question": {
+      "question_id": "allergies",
+      "question_revision": 1,
+      "questionnaire_version": "demo-0.1-unreviewed",
+      "text": "What medicine are you allergic to and what reaction occurs?",
+      "fields": [
+        {
+          "name": "allergen",
+          "description": "Reported drug allergen",
+          "role": "allergen"
+        },
+        {
+          "name": "reaction",
+          "description": "Reported reaction",
+          "role": "reaction"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": "provisional",
+    "request_id": "fx-int-1",
+    "question_id": "allergies",
+    "question_revision": 1,
+    "interpretation": {
+      "fields": {
+        "allergen": {
+          "value": "penicillin",
+          "evidence": "I'm allergic to penicillin",
+          "assertion": "present"
+        },
+        "reaction": {
+          "value": "a rash",
+          "evidence": "so I get a rash",
+          "assertion": "present"
+        }
+      },
+      "uncertainty": {
+        "explicit": false,
+        "evidence": ""
+      },
+      "issues": [],
+      "seconds": 1.801,
+      "metadata": {
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "finish_reason": "stop",
+        "thinking_enabled": false
+      },
+      "provisional": true
+    },
+    "errors": [],
+    "requires_confirmation": true,
+    "patient_confirmed": false,
+    "accepted_record": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/tts",
+  "http_status": 200,
+  "request": {
+    "text": "您今天主要有什么不舒服？",
+    "language": "zh",
+    "kind": "questionnaire",
+    "prompt_id": "chief_complaint.v1"
+  },
+  "response": {
+    "content_type": "audio/mpeg",
+    "body": "<MP3 bytes>",
+    "headers": {
+      "X-TTS-Voice": "zh-CN-XiaoxiaoNeural",
+      "X-TTS-Locale": "zh-CN",
+      "X-TTS-Language": "zh",
+      "X-TTS-Kind": "questionnaire",
+      "X-TTS-Cached": "false",
+      "X-TTS-Seconds": "0.665"
+    }
+  }
+}

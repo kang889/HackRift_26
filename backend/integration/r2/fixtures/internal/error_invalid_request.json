@@ -1,0 +1,18 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 422,
+  "request": null,
+  "response": {
+    "status": "error",
+    "request_id": "fx-err-3",
+    "error": {
+      "component": "request",
+      "code": "invalid_request",
+      "retryable": false,
+      "fields": [
+        "body.session.language_revision"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/transcribe",
+  "http_status": 200,
+  "request": {
+    "audio_base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=",
+    "content_type": "audio/webm;codecs=opus",
+    "session": {
+      "session_id": "fictional-session-001",
+      "language": "zh",
+      "language_revision": 1,
+      "language_source": "detected"
+    }
+  },
+  "response": {
+    "status": "unresolved",
+    "request_id": "fx-asr-2",
+    "session": {
+      "session_id": "fictional-session-001",
+      "language": "zh",
+      "language_revision": 1,
+      "language_source": "detected"
+    },
+    "native_transcript": null,
+    "seconds": null,
+    "metadata": {},
+    "errors": [
+      {
+        "component": "whisper",
+        "code": "empty_transcript",
+        "retryable": false,
+        "fields": []
+      }
+    ]
+  }
+}

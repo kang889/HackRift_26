@@ -127,6 +127,16 @@ class CacheTests(unittest.TestCase):
         adapter.synthesize("question text", "en", "questionnaire")
         self.assertEqual(client.synthesize.call_count, 2)
 
+    def test_revised_wording_under_same_prompt_id_is_resynthesized(self):
+        client = ok_client()
+        adapter = AzureTtsAdapter(client)
+        adapter.synthesize("Old wording", "en", "questionnaire", prompt_id="q1")
+        result = adapter.synthesize(
+            "New wording", "en", "questionnaire", prompt_id="q1"
+        )
+        self.assertFalse(result.cached)
+        self.assertEqual(client.synthesize.call_count, 2)
+
     def test_cache_is_bounded_and_evicts_oldest(self):
         client = ok_client()
         adapter = AzureTtsAdapter(client, cache_entries=1)
@@ -195,6 +205,30 @@ class SpeechClientTests(unittest.TestCase):
             ),
         ):
             with self.assertRaisesRegex(InferenceFailure, "tts_authentication_failed"):
+                client.synthesize("text", "en-SG-LunaNeural", "en-SG")
+
+    def test_token_exchange_network_errors_map_to_safe_codes(self):
+        # Regression: token-request failures must not escape as raw exceptions.
+        for failure, code in [
+            (TimeoutError(), "tts_timeout"),
+            (OSError("private detail"), "tts_request_failed"),
+        ]:
+            client = AzureSpeechClient()
+            connection = Mock()
+            connection.request.side_effect = failure
+            with (
+                patch.dict(
+                    "os.environ",
+                    {"SPEECH_KEY": "fictional", "SPEECH_REGION": "southeastasia"},
+                    clear=True,
+                ),
+                patch(
+                    "app.inference.tts.http.client.HTTPSConnection",
+                    return_value=connection,
+                ),
+                self.subTest(code=code),
+                self.assertRaisesRegex(InferenceFailure, code),
+            ):
                 client.synthesize("text", "en-SG-LunaNeural", "en-SG")
 
     def test_synthesis_authentication_failure_clears_token(self):

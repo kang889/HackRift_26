@@ -1,0 +1,28 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/confirm-language",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 200,
+  "request": {
+    "language": "zh",
+    "source": "detected",
+    "expected_language_revision": 0
+  },
+  "response": {
+    "language": "zh",
+    "language_revision": 1,
+    "question": {
+      "id": "chief_complaint",
+      "text": "您今天主要有什么不舒服？",
+      "type": "free_text",
+      "reply": {
+        "text": "您今天主要有什么不舒服？",
+        "language": "zh",
+        "prompt_id": "chief_complaint.v1",
+        "audio_url": "/api/voice/sessions/fictional-session-001/prompts/chief_complaint.v1/audio",
+        "fallback_audio_url": "/audio/zh/chief_complaint.mp3"
+      }
+    }
+  },
+  "suggested_ui_state": "speaking"
+}

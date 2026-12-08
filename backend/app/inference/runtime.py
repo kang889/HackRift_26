@@ -150,6 +150,27 @@ class CachedInferenceRuntime:
             self.close()
             raise
 
+    def healthy(self):
+        """Input: none | Action: probe owned processes | Output: True if both alive.
+
+        A worker-level timeout deliberately kills Whisper or llama-server; the
+        caller then restarts explicitly instead of reusing a dead runtime.
+        """
+        whisper = self.whisper_engine
+        return bool(
+            self.service is not None
+            and whisper is not None
+            and whisper.process is not None
+            and whisper.process.is_alive()
+            and self.qwen_process is not None
+            and self.qwen_process.poll() is None
+        )
+
+    def restart(self):
+        """Input: none | Action: close then start | Output: this runtime."""
+        self.close()
+        return self.start()
+
     def stop_qwen(self):
         if self.qwen_process is not None:
             if self.qwen_process.poll() is None:

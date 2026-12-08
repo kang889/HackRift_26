@@ -1,0 +1,11 @@
+{
+  "fictional": true,
+  "endpoint": "GET /v1/health",
+  "http_status": 200,
+  "request": null,
+  "response": {
+    "status": "ok",
+    "service": "voice-ai-service",
+    "api_version": "v1"
+  }
+}

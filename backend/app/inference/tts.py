@@ -7,6 +7,7 @@ returns browser-playable audio with content-type metadata. It never translates,
 confirms, saves or advances the questionnaire.
 """
 
+import hashlib
 import http.client
 import os
 import re
@@ -114,13 +115,18 @@ class AzureSpeechClient:
         now = time.monotonic()
         if self._token is not None and now < self._token_expiry:
             return self._token
-        status, body = self._request(
-            self._token_host,
-            "POST",
-            "/sts/v1.0/issueToken",
-            {"Ocp-Apim-Subscription-Key": self._key},
-            b"",
-        )
+        try:
+            status, body = self._request(
+                self._token_host,
+                "POST",
+                "/sts/v1.0/issueToken",
+                {"Ocp-Apim-Subscription-Key": self._key},
+                b"",
+            )
+        except TimeoutError:
+            raise InferenceFailure("tts", "tts_timeout") from None
+        except (OSError, http.client.HTTPException):
+            raise InferenceFailure("tts", "tts_request_failed") from None
         if status != 200 or not body:
             # 401/403 indicate authentication failure; body is never exposed.
             raise InferenceFailure("tts", "tts_authentication_failed")
@@ -231,7 +237,10 @@ class AzureTtsAdapter:
         voice, locale = self.voice_for(language)
 
         cacheable = kind in CACHEABLE_KINDS and prompt_id is not None
-        cache_key = (language, voice, prompt_id) if cacheable else None
+        # Text digest in the key: revised wording under the same prompt_id never
+        # replays stale audio.
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        cache_key = (language, voice, prompt_id, digest) if cacheable else None
         if cache_key is not None:
             hit = self._cache.get(cache_key)
             if hit is not None:
