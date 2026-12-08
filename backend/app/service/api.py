@@ -361,8 +361,19 @@ def create_app(backends, settings):
         """Suggest a language (CPU SpeechBrain). Never persists or confirms."""
 
         def work(data, content_type):
+            from dataclasses import replace
+            from time import perf_counter
+
+            started = perf_counter()
             audio = backends.preprocess(data, content_type)
-            return audio, backends.detect_language(audio)
+            preprocess_ms = (perf_counter() - started) * 1000
+            detection = backends.detect_language(audio)
+            # Preserve injectable dict backends used by contract tests.
+            if isinstance(detection, dict):
+                detection = {**detection, "preprocess_ms": preprocess_ms}
+            else:
+                detection = replace(detection, preprocess_ms=preprocess_ms)
+            return audio, detection
 
         audio, detection = await run(
             "detect_language", "cpu", work, decode(body.audio_base64), body.content_type

@@ -1,5 +1,12 @@
 // Real backend client (R3-04). Same shape as lib/mock.ts.
 import { ApiFailure, type Api } from "./types.ts";
+import {
+  debugAvailable,
+  debugEvent,
+  endpointTemplate,
+  nextDebugRequest,
+  responseDebugData,
+} from "./debug.ts";
 
 const KEY = "lantern-session";
 // randomUUID is missing on plain-http LAN addresses, so avoid it.
@@ -33,6 +40,16 @@ export function createHttpApi(): Api {
   const unfinished = new Map<string, string>();
 
   async function fetchOk(path: string, init: RequestInit = {}) {
+    const debugId = nextDebugRequest();
+    const started = performance.now();
+    const endpoint = endpointTemplate(path);
+    const audio = init.body instanceof FormData ? init.body.get("audio") : null;
+    debugEvent("request", {
+      debug_id: debugId,
+      endpoint,
+      method: init.method || "GET",
+      ...(audio instanceof Blob ? { bytes: audio.size, mime: audio.type } : {}),
+    });
     let response: Response;
     try {
       response = await fetch(`/api/voice/${path}`, {
@@ -43,8 +60,35 @@ export function createHttpApi(): Api {
         },
       });
     } catch {
+      debugEvent("response", {
+        debug_id: debugId,
+        endpoint,
+        http_status: 0,
+        duration_ms: performance.now() - started,
+        error_code: "network_error",
+      });
       throw new ApiFailure(0);
     }
+    let summary = {};
+    // A clone preserves the original body and the existing public-client behavior.
+    if (
+      debugAvailable &&
+      typeof window !== "undefined" &&
+      response.headers.get("content-type")?.includes("application/json")
+    ) {
+      try {
+        summary = responseDebugData(await response.clone().json());
+      } catch {
+        /* No raw error/response text in the trace. */
+      }
+    }
+    debugEvent("response", {
+      debug_id: debugId,
+      endpoint,
+      http_status: response.status,
+      duration_ms: performance.now() - started,
+      ...summary,
+    });
     if (!response.ok) throw new ApiFailure(response.status);
     return response;
   }
@@ -59,7 +103,8 @@ export function createHttpApi(): Api {
     });
     const result = await response.json();
     if (typeof result.language_revision === "number") {
-      languageRevision = result.language_revision;
+      // A cancelled detection may arrive after a manual confirmation.
+      languageRevision = Math.max(languageRevision, result.language_revision);
     }
     return result as T;
   }

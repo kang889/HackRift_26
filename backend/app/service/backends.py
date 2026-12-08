@@ -10,7 +10,8 @@ import asyncio
 import os
 import shutil
 import threading
-from dataclasses import asdict, is_dataclass
+import time
+from dataclasses import asdict, is_dataclass, replace
 
 from app.audio import AudioPreprocessor
 from app.inference.types import InferenceFailure
@@ -98,7 +99,10 @@ class CpuBackends:
 
     def detect_language(self, audio):
         """Input: NormalizedAudio | Action: CPU LID | Output: LanguageDetection."""
-        return self._get_identifier().detect(audio)
+        started = time.perf_counter()
+        identifier = self._get_identifier()
+        load_ms = (time.perf_counter() - started) * 1000
+        return replace(identifier.detect(audio), model_load_ms=load_ms)
 
     def translate(self, text, source, target):
         """Input: text/source/target | Action: Azure via English pivot | Output: result.

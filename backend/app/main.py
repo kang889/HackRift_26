@@ -4,6 +4,7 @@ R2-07 passes the real services to create_app(); without them the matching
 routes answer 503 while manual language selection and skip/stop still work.
 """
 
+import logging
 import os
 import secrets
 import threading
@@ -191,7 +192,17 @@ def create_app(
         if identifier is None:
             raise ApiError(503, "language_detection_unavailable")
         data = audio.file.read(MAX_AUDIO_BYTES + 1)
-        return languages.detect_language(session_id, data, audio.content_type)
+        result = languages.detect_language(session_id, data, audio.content_type)
+        if os.environ.get("LANGUAGE_DIAGNOSTICS") == "1":
+            # Opt-in local debugging only: no audio, transcript or session token.
+            logging.getLogger("uvicorn.error").info(
+                "Language detection: language=%s score=%.4f supported=%s manual=%s",
+                result["language"],
+                result["score"],
+                result["supported"],
+                result["needs_manual_selection"],
+            )
+        return result
 
     @app.post("/sessions/{session_id}/confirm-language")
     def confirm_language(session_id: Patient, body: ConfirmLanguage):

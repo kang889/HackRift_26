@@ -4,6 +4,7 @@
 // audio, falling back to a test tone when there is none (demo mode, TTS down).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audioCopy } from "@/lib/audio-copy";
+import { debugEvent } from "@/lib/debug";
 import { sampleAudio } from "@/lib/sample-audio";
 import type { Language } from "@/lib/types";
 
@@ -53,6 +54,11 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
     const mine = attempt.current;
     const fail = () => {
       if (mine !== attempt.current) return;
+      debugEvent("playback", {
+        event: "failed",
+        error_code: fallback ? "fallback_audio_failed" : "primary_audio_failed",
+        language,
+      });
       if (!fallback) return void play(true);
       release();
       setStatus("failed");
@@ -60,6 +66,11 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
     // Lock recording before anything loads so the mic never hears the prompt.
     setStatus("playing");
     onPlaying(true);
+    debugEvent("playback", {
+      event: fallback ? "fallback" : "playing",
+      source: fallback ? "test_tone" : "backend",
+      language,
+    });
     setTone(fallback);
     let sound: Blob;
     try {
@@ -74,6 +85,7 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
       if (mine !== attempt.current) return;
       release();
       setStatus("idle");
+      debugEvent("playback", { event: "stopped", language });
     };
     player.onerror = fail;
     timeout.current = window.setTimeout(fail, 8000);

@@ -229,6 +229,13 @@ class LanguageDetection(Strict):
     needs_manual_selection: bool
     detected_label: str
     needs_confirmation: Literal[True] = True
+    runner_up_score: float | None = None
+    score_margin: float | None = None
+    speech_seconds: float | None = None
+    selection_ms: float | None = None
+    classifier_ms: float | None = None
+    model_load_ms: float | None = None
+    preprocess_ms: float | None = None
 
 
 class DetectLanguageResponse(Strict):

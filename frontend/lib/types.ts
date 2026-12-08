@@ -88,9 +88,13 @@ export class ApiFailure extends Error {
 // Implemented by lib/http.ts (backend) and lib/mock.ts (offline).
 export type Api = {
   createSession(): Promise<void>;
-  detectLanguage(
-    audio: Blob,
-  ): Promise<{ language: Language | null; needs_manual_selection?: boolean }>;
+  detectLanguage(audio: Blob): Promise<{
+    language: Language | null;
+    needs_manual_selection?: boolean;
+    score?: number;
+    runner_up_score?: number | null;
+    score_margin?: number | null;
+  }>;
   confirmLanguage(language: Language): Promise<{ question: Question }>;
   answer(questionId: string, audio: Blob): Promise<AnswerResponse>;
   decide(

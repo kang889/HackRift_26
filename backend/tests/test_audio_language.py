@@ -257,6 +257,51 @@ class LanguageTests(unittest.TestCase):
             ):
                 SpeechBrainCPUClassifier.from_cache(missing)
 
+    def test_selection_finds_speech_after_five_seconds_of_leading_silence(self):
+        classifier = Mock(classify=Mock(return_value=("zh: Chinese", 0.9)))
+        data = pcm(6, True) + pcm(1.5) + pcm(1, True)
+        sample = NormalizedAudio(wav_bytes(data), data, 8.5, -20)
+        result = LanguageIdentifier(classifier).detect(sample)
+        selected = classifier.classify.call_args.args[0]
+        self.assertGreaterEqual(len(selected), 16000 * 2)
+        self.assertLess(len(selected), 2 * 16000 * 2)
+        self.assertGreater(result.speech_seconds, 1)
+
+    def test_close_runner_up_requires_manual_confirmation(self):
+        class Ranked:
+            def classify_ranked(self, pcm_s16le):
+                return "zh: Chinese", 0.76, 0.2
+
+        result = LanguageIdentifier(Ranked(), min_margin=0.6).detect(audio(1.2))
+        self.assertTrue(result.needs_manual_selection)
+        self.assertAlmostEqual(result.score_margin, 0.56)
+        self.assertTrue(result.needs_confirmation)
+
+    def test_ranked_supported_and_unsupported_labels_are_not_renormalized(self):
+        class Ranked:
+            label = "zh: Chinese"
+            runner = 0.1
+
+            def classify_ranked(self, pcm_s16le):
+                return self.label, 0.9, self.runner
+
+        classifier = Ranked()
+        result = LanguageIdentifier(classifier).detect(audio(1.2))
+        self.assertFalse(result.needs_manual_selection)
+        self.assertEqual(result.runner_up_score, 0.1)
+        classifier.label = "fr: French"
+        result = LanguageIdentifier(classifier).detect(audio(1.2))
+        self.assertIsNone(result.language)
+        self.assertTrue(result.needs_manual_selection)
+        classifier.runner = math.nan
+        with self.assertRaises(LanguageIdUnavailable):
+            LanguageIdentifier(classifier).detect(audio())
+
+    def test_invalid_margin_is_rejected(self):
+        for margin in [math.nan, -0.1, 1.1]:
+            with self.assertRaises(ValueError):
+                LanguageIdentifier(None, min_margin=margin)
+
     def test_detection_does_not_persist_but_confirmation_survives_service_recreation(
         self,
     ):
