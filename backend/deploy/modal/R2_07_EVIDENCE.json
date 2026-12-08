@@ -1,0 +1,308 @@
+{
+  "checkpoint": "R2-07",
+  "kind": "standalone internal AI service deployment verification; two existing fictional clips; integration only, not an accuracy benchmark",
+  "tested_at_utc": "2026-12-08T13:21:47.445237+00:00",
+  "deployment": {
+    "workspace": "kang889",
+    "environment": "main",
+    "app_name": "voice-ai-service",
+    "app_id": "ap-PNTYSOIhIkfqNmCkyV8IAA",
+    "url": "https://kang889--voice-ai-service.us-east.modal.run",
+    "region_in_url": "us-east",
+    "state_after_verification": "deployed",
+    "tasks_after_idle": 0,
+    "left_available_for_integration": true,
+    "gateway": {
+      "gpu": null,
+      "cpu": 2.0,
+      "memory_mib": 4096,
+      "min_containers": 0,
+      "max_containers": 1,
+      "scaledown_window_s": 60,
+      "concurrent_inputs": 16
+    },
+    "gpu_worker": {
+      "gpu": "L4",
+      "cpu": 4,
+      "memory_mib": 16384,
+      "min_containers": 0,
+      "max_containers": 1,
+      "scaledown_window_s": 60,
+      "startup_timeout_s": 300
+    },
+    "secrets": [
+      "azure-translator",
+      "azure-speech",
+      "voice-ai-service-auth"
+    ],
+    "model_downloads": false,
+    "models": {
+      "seconds": 12.342979528999999,
+      "whisper_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+      "qwen_revision": "e6f794d44f9395d0184a966c27b5ae99ea356fcb",
+      "qwen_model_id": "qwen3-4b-instruct-2507-q8_0",
+      "whisper_compute_type": "float16"
+    }
+  },
+  "authentication": {
+    "results": {
+      "no_token_ready": {
+        "http_status": 401,
+        "code": "unauthorized",
+        "www_authenticate": "Bearer"
+      },
+      "wrong_token_ready": {
+        "http_status": 401,
+        "code": "unauthorized",
+        "www_authenticate": "Bearer"
+      },
+      "no_token_infer": {
+        "http_status": 401,
+        "code": "unauthorized",
+        "www_authenticate": "Bearer"
+      },
+      "wrong_token_tts": {
+        "http_status": 401,
+        "code": "unauthorized",
+        "www_authenticate": "Bearer"
+      },
+      "unknown_path_no_token": {
+        "http_status": 401,
+        "code": "unauthorized",
+        "www_authenticate": "Bearer"
+      }
+    },
+    "all_unauthorized_rejected_401": true,
+    "token_in_repository_or_report": false
+  },
+  "readiness_default": {
+    "status": "ready",
+    "gpu_inference": "not_checked",
+    "note": "Default readiness neither loads SpeechBrain nor starts the GPU."
+  },
+  "cpu_capabilities": {
+    "preprocess_zh_allergy": {
+      "duration_seconds": 3.075,
+      "rms_dbfs": -19.09,
+      "sample_rate": 16000,
+      "channels": 1,
+      "format": "pcm_s16le_wav"
+    },
+    "detect_language": {
+      "en_medication": {
+        "language": "en",
+        "score": 0.6619125008583069,
+        "supported": true,
+        "needs_manual_selection": true,
+        "detected_label": "en: English",
+        "needs_confirmation": true
+      },
+      "zh_allergy": {
+        "language": "zh",
+        "score": 0.9999748468399048,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "zh: Chinese",
+        "needs_confirmation": true
+      },
+      "note": "English clip scored 0.662 < 0.75 threshold, so the service requested manual selection as designed. Every detection requires patient confirmation."
+    },
+    "translate_forward_zh_en": "I'm allergic to penicillin, so I get a rash.",
+    "translate_reverse_en_zh": "你报告了对青霉素过敏。是这样吗？",
+    "translate_reverse_note": "Unreviewed machine translation; not verification.",
+    "tts_first": {
+      "bytes": 15840,
+      "mp3_frame_sync": "fff3",
+      "cached": "false",
+      "kind": "questionnaire",
+      "language": "zh",
+      "locale": "zh-CN",
+      "seconds": "2.151",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "content_type": "audio/mpeg",
+      "request_id": "cda0a2bfc8fe47da9d702966e6c2aead"
+    },
+    "tts_repeat_cached": {
+      "bytes": 15840,
+      "mp3_frame_sync": "fff3",
+      "cached": "true",
+      "kind": "questionnaire",
+      "language": "zh",
+      "locale": "zh-CN",
+      "seconds": "0.000",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "content_type": "audio/mpeg",
+      "request_id": "ec0c9c89f233410abab7247d90b50071"
+    },
+    "tts_invalid_language": {
+      "http_status": 422,
+      "code": "invalid_request"
+    }
+  },
+  "gpu_capabilities": {
+    "infer_cold_en_medication": {
+      "status": "provisional",
+      "native_transcript": "I take metformin, 500 mg, twice a day.",
+      "english_translation": "I take metformin, 500 mg, twice a day.",
+      "fields": {
+        "medication_name": {
+          "value": "metformin",
+          "assertion": "present"
+        },
+        "dosage": {
+          "value": "500 mg",
+          "assertion": "present"
+        },
+        "frequency": {
+          "value": "twice a day",
+          "assertion": "present"
+        }
+      },
+      "issues": [],
+      "server_latencies": {
+        "whisper": 1.3173471069999998,
+        "translator": 0.0,
+        "qwen": 2.8794526929999993,
+        "total": 4.196847121999999
+      },
+      "requires_confirmation": true,
+      "patient_confirmed": false,
+      "accepted_record": false,
+      "errors": []
+    },
+    "infer_warm_zh_allergy": {
+      "status": "provisional",
+      "native_transcript": "我对青霉素过敏,会起皮疹。",
+      "english_translation": "I'm allergic to penicillin, so I get a rash.",
+      "fields": {
+        "allergen": {
+          "value": "penicillin",
+          "assertion": "present"
+        },
+        "reaction": {
+          "value": "a rash",
+          "assertion": "present"
+        }
+      },
+      "issues": [],
+      "server_latencies": {
+        "whisper": 0.4592394120000023,
+        "translator": 0.8261676280000003,
+        "qwen": 1.654184604000001,
+        "total": 2.9396460550000008
+      },
+      "requires_confirmation": true,
+      "patient_confirmed": false,
+      "accepted_record": false,
+      "errors": []
+    },
+    "infer_warm_en_medication": {
+      "status": "provisional",
+      "native_transcript": "I take metformin, 500 mg, twice a day.",
+      "english_translation": "I take metformin, 500 mg, twice a day.",
+      "fields": {
+        "medication_name": {
+          "value": "metformin",
+          "assertion": "present"
+        },
+        "dosage": {
+          "value": "500 mg",
+          "assertion": "present"
+        },
+        "frequency": {
+          "value": "twice a day",
+          "assertion": "present"
+        }
+      },
+      "issues": [],
+      "server_latencies": {
+        "whisper": 0.49030371199999934,
+        "translator": 0.0,
+        "qwen": 2.837494187000001,
+        "total": 3.32784779
+      },
+      "requires_confirmation": true,
+      "patient_confirmed": false,
+      "accepted_record": false,
+      "errors": []
+    },
+    "transcribe_warm_zh": {
+      "status": "ok",
+      "text": "我对青霉素过敏,会起皮疹。",
+      "seconds": 0.4600485299999981
+    },
+    "interpret_warm_en": {
+      "status": "provisional",
+      "patient_confirmed": false
+    }
+  },
+  "never_confirmed": true,
+  "latency_baseline_for_r2_08": {
+    "basis": "client_seconds = wall time from a Singapore laptop to the us-east endpoint, including a new TLS connection per request and base64 upload; server_seconds from the service's own stage timings. Single observations, not a benchmark.",
+    "gateway_cold_start_health_client_s": 6.123,
+    "first_language_id_incl_speechbrain_load_client_s": 10.006,
+    "warm_language_id_client_s": 1.959,
+    "warm_preprocess_client_s": 2.393,
+    "translate_client_s": 2.374,
+    "tts_uncached_client_s": 3.371,
+    "tts_uncached_server_synthesis_s": 2.151,
+    "tts_cached_client_s": 1.305,
+    "infer_cold_client_s": 24.106,
+    "infer_cold_server_stages_s": {
+      "whisper": 1.317,
+      "translator": 0.0,
+      "qwen": 2.879,
+      "total": 4.197
+    },
+    "gpu_models_startup_s": 12.343,
+    "infer_warm_zh_client_s": 5.473,
+    "infer_warm_zh_server_stages_s": {
+      "whisper": 0.459,
+      "translator": 0.826,
+      "qwen": 1.654,
+      "total": 2.94
+    },
+    "infer_warm_en_client_s": 6.044,
+    "infer_warm_en_server_stages_s": {
+      "whisper": 0.49,
+      "translator": 0.0,
+      "qwen": 2.837,
+      "total": 3.328
+    },
+    "transcribe_warm_client_s": 2.931,
+    "interpret_warm_client_s": 4.08,
+    "observed_client_overhead_s": "about 1.3-2.7 s per request beyond server time"
+  },
+  "scale_to_zero": {
+    "containers_immediately_after": [
+      {
+        "container_id": "ta-01M9AX3XNWPD9E4EFFNR33DBPR",
+        "app_id": "ap-PNTYSOIhIkfqNmCkyV8IAA",
+        "app_name": "voice-ai-service",
+        "start_time": "2026-12-08 21:22:48+08:00"
+      },
+      {
+        "container_id": "ta-01M9AX2J6FRFRSZHYDGVA2E93R",
+        "app_id": "ap-PNTYSOIhIkfqNmCkyV8IAA",
+        "app_name": "voice-ai-service",
+        "start_time": "2026-12-08 21:21:53+08:00"
+      }
+    ],
+    "containers_after_150s_idle": [],
+    "verified": true
+  },
+  "cleanup": {
+    "temporary_test_apps": "none created for R2-07 (verification is a local script)",
+    "leftover_r2_06_ephemeral_app_ap-7HfpwX5S92mbJpaHAGPffq": "stopped (absent from app list)",
+    "first_deploy_attempt": "rejected by Modal before creating containers (web functions do not support `retries`); fixed and redeployed"
+  },
+  "cost_estimate": {
+    "currency": "USD",
+    "basis": "Upper-bound container lifetimes at configured resources and public Modal rates (L4 $0.000222/s, CPU $0.0000131/core/s, memory $0.00000222/GiB/s). Not an invoice.",
+    "gpu_container_lifetime_upper_bound_s": 120,
+    "gateway_container_lifetime_upper_bound_s": 180,
+    "estimated_compute_usd": 0.044,
+    "with_allowance_usd": 0.05,
+    "azure": "Few Translator/TTS requests within the existing resources."
+  }
+}

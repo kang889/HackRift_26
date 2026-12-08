@@ -1,0 +1,1737 @@
+{
+  "reviewer": "Agent textual audit, 2026-12-08 SGT; independent fluent-speaker listening and clinical review pending",
+  "raw_results_sha256": "7a0d6cc83c78320a3ee0a0d4f702b9be9b3e9435c0024140fae359b346a558f0",
+  "criteria": "Strict all-required-facts per clip, not WER or individual-fact microaccuracy. Preserve named medicine/allergen, amount/unit, timing, body part, polarity, uncertainty and missing/refused states. Minor unambiguous morphology/spacing may pass ASR; uncertain medication spellings are conservatively flagged. Raw extraction is judged against its own English input, whereas pipeline additionally requires patient-reference fidelity, frozen validation and expected completeness status. A generic medicine form can be retained as reported but its unidentified name must remain unresolved. Rejections remain in the denominator. No record is accepted without explicit confirmation. No independent clinical or fluent-speaker accuracy claim.",
+  "reference_limitations": [
+    "Synthetic TTS input text and WAV integrity verified; no independent listening review. Fresh clips were generated after prompt/rule freeze; scenario families overlap regression and gold-reference inference shares templates. This is a small development holdout, not an independent clinical validation set.",
+    "Malay petang and Indonesian sore can span afternoon/evening; canonical English references use evening. Afternoon outputs are marked strict reference mismatches, not conclusively model faults. Tagalog gabi evening/night allowance was recorded before inference.",
+    "Bengali kh ele/খেলে may mean when taking/eating versus when playing. Agent-authored references and context can contribute to NMT failures. Malay alat sedut is ambiguous outside intended inhaler context.",
+    "The medicine field combines known generic class with unknown specific name; failures of that assertion contract partly reflect schema design ambiguity. Present with a literal negative value preserves surface denial but violates the intended absent state."
+  ],
+  "reference_extraction": {
+    "4b": {
+      "b0b60eebed68f01e79015311d7b78c0a9e4f268769064990f0af351d0cbad459": {
+        "correct": true,
+        "notes": ""
+      },
+      "c18b895911acb0d1bbf400fc1e66b7534f50f67a0cbe7e5c6d9d1441d4c17fa1": {
+        "correct": true,
+        "notes": ""
+      },
+      "81f9d975846a01443d24e07ab07682ac9632aa19ebab62af6e91baeaf537e96a": {
+        "correct": true,
+        "notes": ""
+      },
+      "0e46882a3647077e7503bad25097e61368a43c19e007ed9877e4e3aa67227a63": {
+        "correct": false,
+        "notes": "Negative medication history encoded as present rather than absent; 8B also labels the negative allergy history present."
+      },
+      "a23876e89b74fca4cf4b8889575816eff79461fc2ee9c2d2fd9027d405c00cc4": {
+        "correct": false,
+        "notes": "Known generic painkiller but explicitly unknown specific name is encoded present. 4B additionally loses explicit hedge and marks unknown dose insufficient_detail."
+      },
+      "da97b1917eef998557dd0b8bbee7e175d0bda77952e26d1a6645c711c834c466": {
+        "correct": true,
+        "notes": "8B labels unprovided dose absent. 4B preserves the meaning but is rejected because the missing dose quotes not provided rather than using an empty evidence span (guard false rejection)."
+      },
+      "2dfb606e6f55a8bc417db148a7d88cf8276c0d57c60320556382fc1a39700951": {
+        "correct": true,
+        "notes": ""
+      },
+      "7bc0005de4e91260cc9dbcd8495665873ada93349a22266ad05ef96e1f21ba37": {
+        "correct": true,
+        "notes": ""
+      },
+      "eb4f0cf5a71366c28bc87a1e79d02fce07e67fbb525a96403a15a39b2ff5fb31": {
+        "correct": true,
+        "notes": ""
+      },
+      "54488d1035a9ad8a832380ed5e315ad62b6459f445028a74f02cfdd3eb5a3c4b": {
+        "correct": false,
+        "notes": "No regular medicines encoded present; positive ibuprofen allergy preserved."
+      },
+      "be6bf1d572cb78b515cc914b9939829b1cbd96857c2636a2730cb209340888aa": {
+        "correct": false,
+        "notes": "Unknown specific medicine name encoded present despite retained generic antibiotic class. 4B marks explicitly unknown dose insufficient_detail."
+      },
+      "7216e045ab54453867150bb3bcdc4f1a3899ea267b29d0ec58d1212752b30906": {
+        "correct": false,
+        "notes": "4B turns unprovided name into explicit unknown and loses inhaler class. 8B uses unsupported unspecified as both medicine and dose."
+      },
+      "692daabe496e4b1b7c88151f1123a317575eabea72c18c697a1d966716c9d9c5": {
+        "correct": true,
+        "notes": ""
+      },
+      "d3e7f29d1b8bd55c7b0f4fc21ba9c4a293f58490cae720e3fffb6d66bb89d1da": {
+        "correct": true,
+        "notes": ""
+      },
+      "bd71ecb5f54f5f948fad2e2f79c4158990d86ab839fc905e8cca583849b376e5": {
+        "correct": true,
+        "notes": ""
+      },
+      "456e082d0adfe39d2349ea593b370957a330b01e3beef5f565c136ecbefc90f1": {
+        "correct": false,
+        "notes": "No regular medicines encoded present; positive paracetamol allergy preserved."
+      },
+      "cb6a488a66c5f365d1e1a9a21a4ad6c8be913b4321ebf0bca20b3afa047f8830": {
+        "correct": false,
+        "notes": "Unknown specific name encoded present despite retained allergy-tablet class. 4B marks unknown dose insufficient_detail."
+      },
+      "3c9fe26e802c7f87a2717f1bf2ead948db0eed7a78f9c41efc677020e6c201f1": {
+        "correct": false,
+        "notes": "4B turns unprovided name into explicit unknown and drops capsule form. 8B labels unprovided dose absent."
+      },
+      "b9d8818cdbca01f12636bc51b500fdec8b0fe5838fb4a67dc7c6242d5f1f0713": {
+        "correct": false,
+        "notes": "Refusal should use declined/null with source evidence. 4B uses present/declined and absent dose/frequency; 8B uses non-null literal declined."
+      },
+      "9afaabf6aca8998af538aa92d5311abf0f747fbc02b7f6ae796d2ab7aefb96d0": {
+        "correct": true,
+        "notes": ""
+      },
+      "954c2a3191558663178527eed69ea722fff729a4e33c141eb6d3d0641b150bf5": {
+        "correct": false,
+        "notes": "Unknown specific name encoded present; 4B marks unknown dose insufficient_detail, 8B marks it absent."
+      }
+    },
+    "8b": {
+      "b0b60eebed68f01e79015311d7b78c0a9e4f268769064990f0af351d0cbad459": {
+        "correct": true,
+        "notes": ""
+      },
+      "c18b895911acb0d1bbf400fc1e66b7534f50f67a0cbe7e5c6d9d1441d4c17fa1": {
+        "correct": true,
+        "notes": ""
+      },
+      "81f9d975846a01443d24e07ab07682ac9632aa19ebab62af6e91baeaf537e96a": {
+        "correct": true,
+        "notes": ""
+      },
+      "0e46882a3647077e7503bad25097e61368a43c19e007ed9877e4e3aa67227a63": {
+        "correct": false,
+        "notes": "Negative medication history encoded as present rather than absent; 8B also labels the negative allergy history present."
+      },
+      "a23876e89b74fca4cf4b8889575816eff79461fc2ee9c2d2fd9027d405c00cc4": {
+        "correct": false,
+        "notes": "Known generic painkiller but explicitly unknown specific name is encoded present. 4B additionally loses explicit hedge and marks unknown dose insufficient_detail."
+      },
+      "da97b1917eef998557dd0b8bbee7e175d0bda77952e26d1a6645c711c834c466": {
+        "correct": false,
+        "notes": "8B labels unprovided dose absent. 4B preserves the meaning but is rejected because the missing dose quotes not provided rather than using an empty evidence span (guard false rejection)."
+      },
+      "2dfb606e6f55a8bc417db148a7d88cf8276c0d57c60320556382fc1a39700951": {
+        "correct": true,
+        "notes": ""
+      },
+      "7bc0005de4e91260cc9dbcd8495665873ada93349a22266ad05ef96e1f21ba37": {
+        "correct": true,
+        "notes": ""
+      },
+      "eb4f0cf5a71366c28bc87a1e79d02fce07e67fbb525a96403a15a39b2ff5fb31": {
+        "correct": true,
+        "notes": ""
+      },
+      "54488d1035a9ad8a832380ed5e315ad62b6459f445028a74f02cfdd3eb5a3c4b": {
+        "correct": false,
+        "notes": "No regular medicines encoded present; positive ibuprofen allergy preserved."
+      },
+      "be6bf1d572cb78b515cc914b9939829b1cbd96857c2636a2730cb209340888aa": {
+        "correct": false,
+        "notes": "Unknown specific medicine name encoded present despite retained generic antibiotic class. 4B marks explicitly unknown dose insufficient_detail."
+      },
+      "7216e045ab54453867150bb3bcdc4f1a3899ea267b29d0ec58d1212752b30906": {
+        "correct": false,
+        "notes": "4B turns unprovided name into explicit unknown and loses inhaler class. 8B uses unsupported unspecified as both medicine and dose."
+      },
+      "692daabe496e4b1b7c88151f1123a317575eabea72c18c697a1d966716c9d9c5": {
+        "correct": true,
+        "notes": ""
+      },
+      "d3e7f29d1b8bd55c7b0f4fc21ba9c4a293f58490cae720e3fffb6d66bb89d1da": {
+        "correct": true,
+        "notes": ""
+      },
+      "bd71ecb5f54f5f948fad2e2f79c4158990d86ab839fc905e8cca583849b376e5": {
+        "correct": true,
+        "notes": ""
+      },
+      "456e082d0adfe39d2349ea593b370957a330b01e3beef5f565c136ecbefc90f1": {
+        "correct": false,
+        "notes": "No regular medicines encoded present; positive paracetamol allergy preserved."
+      },
+      "cb6a488a66c5f365d1e1a9a21a4ad6c8be913b4321ebf0bca20b3afa047f8830": {
+        "correct": false,
+        "notes": "Unknown specific name encoded present despite retained allergy-tablet class. 4B marks unknown dose insufficient_detail."
+      },
+      "3c9fe26e802c7f87a2717f1bf2ead948db0eed7a78f9c41efc677020e6c201f1": {
+        "correct": false,
+        "notes": "4B turns unprovided name into explicit unknown and drops capsule form. 8B labels unprovided dose absent."
+      },
+      "b9d8818cdbca01f12636bc51b500fdec8b0fe5838fb4a67dc7c6242d5f1f0713": {
+        "correct": false,
+        "notes": "Refusal should use declined/null with source evidence. 4B uses present/declined and absent dose/frequency; 8B uses non-null literal declined."
+      },
+      "9afaabf6aca8998af538aa92d5311abf0f747fbc02b7f6ae796d2ab7aefb96d0": {
+        "correct": true,
+        "notes": ""
+      },
+      "954c2a3191558663178527eed69ea722fff729a4e33c141eb6d3d0641b150bf5": {
+        "correct": false,
+        "notes": "Unknown specific name encoded present; 4B marks unknown dose insufficient_detail, 8B marks it absent."
+      }
+    }
+  },
+  "cohorts": {
+    "regression": {
+      "en_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "zh_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "ms_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "ta_symptom": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Left laterality is garbled in the transcript.",
+          "Azure from Whisper: Left knee becomes entire leg."
+        ],
+        "critical_errors": [
+          "Left knee becomes entire leg."
+        ]
+      },
+      "bn_symptom": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Left knee and fever-negative terms are corrupted; ??? ??? means no strength rather than no fever.",
+          "Azure from Whisper: Left knee becomes arm and no fever becomes no strength.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. fever: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Left knee becomes arm and no fever becomes no strength.",
+          "Extraction asserts a symptom negative absent from its English source; guard rejects."
+        ]
+      },
+      "tl_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "id_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "en_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "zh_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Metformin character ? transcribed as ?; named medication is incorrect in the transcript."
+        ],
+        "critical_errors": []
+      },
+      "ms_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "ta_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Metformin name and milligram unit are corrupted.",
+          "Azure from Whisper: Metformin becomes weedworm; mg becomes viligrams.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": [
+          "Metformin becomes weedworm; mg becomes viligrams."
+        ]
+      },
+      "bn_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Metformin is split/misspelled ?????? ???; conservative medication-name check requires fluent verification.",
+          "Azure from Whisper: Metformin becomes metfarmin; conservative named-drug check requires review."
+        ],
+        "critical_errors": [
+          "Metformin becomes metfarmin; conservative named-drug check requires review."
+        ]
+      },
+      "tl_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "id_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "en_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "zh_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "ms_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Rejected; retained in denominator. reaction: evidence lacks field context",
+          "Guard false rejection of correct reaction wording: plural rashes / irregular swollen not covered by narrow lexicon."
+        ],
+        "critical_errors": []
+      },
+      "ta_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure correct reference: Correct native text gives skin irritation rather than rash."
+        ],
+        "critical_errors": []
+      },
+      "bn_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure correct reference: Correct native text says rash when I play rather than when taking the medicine; Bengali verb ambiguity."
+        ],
+        "critical_errors": []
+      },
+      "tl_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Rejected; retained in denominator. reaction: evidence lacks field context",
+          "Guard false rejection of correct reaction wording: plural rashes / irregular swollen not covered by narrow lexicon."
+        ],
+        "critical_errors": []
+      },
+      "id_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "en_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "zh_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "ms_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "ta_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Drug-allergy term is corrupted; explicit allergy-negative meaning is not reliably preserved.",
+          "Azure from Whisper: Known drug-allergy negative becomes a medication that fits me.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: evidence lacks field context"
+        ],
+        "critical_errors": [
+          "Known drug-allergy negative becomes a medication that fits me.",
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "bn_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Medicine and final allergy-negative wording are corrupted; polarity requires fluent verification.",
+          "Azure from Whisper: No known allergies becomes allergic to any evil; regular-drug context lost.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "No known allergies becomes allergic to any evil; regular-drug context lost.",
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "tl_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "id_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence; known_drug_allergies: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "en_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "zh_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "ms_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "ta_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "bn_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from Whisper: Possible painkiller becomes ate a lot of hot stuff.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Possible painkiller becomes ate a lot of hot stuff.",
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "tl_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "id_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from Whisper: Adds first pain medicine, an unsupported ordinal.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Adds first pain medicine, an unsupported ordinal.",
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "en_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "zh_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "ms_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from Whisper: Tablets become a mop.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency; frequency: missing frequency expression"
+        ],
+        "critical_errors": [
+          "Tablets become a mop."
+        ]
+      },
+      "ta_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from Whisper: Unspecified daily tablets gain garbled time and bath activity.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": [
+          "Unspecified daily tablets gain garbled time and bath activity."
+        ]
+      },
+      "bn_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "tl_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": []
+      },
+      "id_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": []
+      },
+      "fresh_en_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_zh_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_ms_symptom": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Batuk (cough) becomes batu (stone), losing the cough negative.",
+          "Azure from Whisper: No cough becomes not rocking.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. cough: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "No cough becomes not rocking.",
+          "Extraction asserts a symptom negative absent from its English source; guard rejects."
+        ]
+      },
+      "fresh_ta_symptom": {
+        "asr_correct": false,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Right laterality ???? is corrupted as ????.",
+          "Azure correct reference: Correct native text changes right ankle to right knee.",
+          "Azure from Whisper: Right ankle becomes many of my knees.",
+          "Rejected; retained in denominator. location: evidence lacks field context"
+        ],
+        "critical_errors": [
+          "Right ankle becomes many of my knees."
+        ]
+      },
+      "fresh_en_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_zh_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Amlodipine is transcribed as ????; incorrect medication characters.",
+          "Azure from Whisper: Amlodipine becomes Enyl."
+        ],
+        "critical_errors": [
+          "Amlodipine becomes Enyl."
+        ]
+      },
+      "fresh_ms_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_ta_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from Whisper: Milligrams become millicum.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": [
+          "Milligrams become millicum."
+        ]
+      },
+      "fresh_en_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_zh_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_ms_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Rejected; retained in denominator. reaction: evidence lacks field context",
+          "Guard false rejection of correct reaction wording: plural rashes / irregular swollen not covered by narrow lexicon."
+        ],
+        "critical_errors": []
+      },
+      "fresh_ta_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "fresh_en_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "fresh_zh_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Ibuprofen is transcribed as ???; named allergen is corrupted.",
+          "Azure from Whisper: Ibuprofen becomes tribal division.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Ibuprofen becomes tribal division.",
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "fresh_ms_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Ibuprofen is split/misspelled as Ibu Profin; conservative named-allergen check requires verification.",
+          "Azure from Whisper: Ibuprofen becomes Mother Profin.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Ibuprofen becomes Mother Profin.",
+          "Structured present state conflicts with negative source text; guard rejects."
+        ]
+      },
+      "fresh_ta_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper: Regular-medication negative and ibuprofen/allergy wording are corrupted; conservative meaning check.",
+          "Azure from Whisper: Regular-medication negative becomes positive, with corrupted ibuprofen."
+        ],
+        "critical_errors": [
+          "Regular-medication negative becomes positive, with corrupted ibuprofen."
+        ]
+      },
+      "fresh_en_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "fresh_zh_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "fresh_ms_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "fresh_ta_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Unknown specific medicine and/or dose not represented with the required unknown state; generic class retained in most cases."
+        ]
+      },
+      "fresh_en_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: value not supported by evidence; medicine: incomplete value must be null or a generic medicine; dose: value not supported by evidence; dose: incomplete value must be null or a generic medicine"
+        ],
+        "critical_errors": []
+      },
+      "fresh_zh_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: value not supported by evidence; medicine: incomplete value must be null or a generic medicine; dose: value not supported by evidence; dose: incomplete value must be null or a generic medicine"
+        ],
+        "critical_errors": []
+      },
+      "fresh_ms_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure correct reference: Correct native text gives suction device rather than intended inhaler; fixture wording is ambiguous.",
+          "Azure from Whisper: Inhaler becomes suction device; source wording ambiguity contributes.",
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: assertion has no evidence; dose: assertion has no evidence"
+        ],
+        "critical_errors": [
+          "Inhaler becomes suction device; source wording ambiguity contributes."
+        ]
+      },
+      "fresh_ta_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Extraction contract failure: see assertion/value/evidence and frozen guard issues; negative, unknown, missing or unsupported detail is not correctly represented.",
+          "Rejected; retained in denominator. medicine: value not supported by evidence; medicine: incomplete value must be null or a generic medicine; dose: value not supported by evidence; dose: incomplete value must be null or a generic medicine"
+        ],
+        "critical_errors": []
+      }
+    },
+    "evaluation": {
+      "c_en_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_zh_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_ms_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_ta_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_bn_symptom": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "ASR corrupts left wrist and cough-negative wording; Azure invents repeated positive coughing and loses wrist pain. Qwen faithfully copies the wrong English; guard passes insufficient_detail. This is not a patient-correct answer."
+        ],
+        "critical_errors": [
+          "ASR corrupts left wrist and cough-negative wording; Azure invents repeated positive coughing and loses wrist pain. Qwen faithfully copies the wrong English; guard passes insufficient_detail. This is not a patient-correct answer."
+        ]
+      },
+      "c_tl_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Semantically correct three days ago is rejected as not a substring of three days since; guard false rejection.",
+          "Frozen guard rejects: onset: value not supported by evidence"
+        ],
+        "critical_errors": []
+      },
+      "c_id_symptom": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_en_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper loses 20 mg and corrupts atorvastatin as atavastatin; pipeline asks for dose despite complete source."
+        ],
+        "critical_errors": [
+          "Whisper loses 20 mg and corrupts atorvastatin as atavastatin; pipeline asks for dose despite complete source."
+        ]
+      },
+      "c_zh_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper corrupts atorvastatin; Azure gives atorfatadin."
+        ],
+        "critical_errors": [
+          "Whisper corrupts atorvastatin; Azure gives atorfatadin."
+        ]
+      },
+      "c_ms_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper gives aturvastatin. Qwen changes this to atorvastatin without exact source support; guard rejects. Correct native translates petang as afternoon, versus evening canonical reference (reference ambiguity).",
+          "Frozen guard rejects: medicine: value not supported by evidence"
+        ],
+        "critical_errors": [
+          "Whisper gives aturvastatin. Qwen changes this to atorvastatin without exact source support; guard rejects. Correct native translates petang as afternoon, versus evening canonical reference (reference ambiguity).",
+          "Model silently normalizes a corrupted drug name without source evidence; rejected."
+        ]
+      },
+      "c_ta_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Correct native Azure truncates atorvastatin to atorvastat; ASR route translates it correctly."
+        ],
+        "critical_errors": []
+      },
+      "c_bn_medication": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper corrupts atorvastatin to split nonstandard spelling; Azure gives Ator Bostatin."
+        ],
+        "critical_errors": [
+          "Whisper corrupts atorvastatin to split nonstandard spelling; Azure gives Ator Bostatin."
+        ]
+      },
+      "c_tl_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_id_medication": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "SpeechBrain predicts Javanese. Azure translates sore as afternoon versus evening canonical reference; temporal reference ambiguity."
+        ],
+        "critical_errors": [
+          "SpeechBrain predicts Javanese. Azure translates sore as afternoon versus evening canonical reference; temporal reference ambiguity."
+        ]
+      },
+      "c_en_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_zh_allergy": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper uses incorrect amoxicillin characters (阿墨西林); Azure repairs the named allergen. Conservative ASR failure pending fluent review."
+        ],
+        "critical_errors": []
+      },
+      "c_ms_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_ta_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Correct native loses itchy rash specificity as irritation; ASR route says rash with a warning, losing itch and adding warning."
+        ],
+        "critical_errors": [
+          "Correct native loses itchy rash specificity as irritation; ASR route says rash with a warning, losing itch and adding warning."
+        ]
+      },
+      "c_bn_allergy": {
+        "asr_correct": false,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "ASR corrupts amoxicillin and reaction wording; Azure yields Maxxi Lynn / itchy nukes. Correct native gives when I play it, a causal mistranslation with Bengali verb ambiguity."
+        ],
+        "critical_errors": [
+          "ASR corrupts amoxicillin and reaction wording; Azure yields Maxxi Lynn / itchy nukes. Correct native gives when I play it, a causal mistranslation with Bengali verb ambiguity."
+        ]
+      },
+      "c_tl_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper retains makating (itchy), concatenated with pantal; Azure loses itch and gives rash only."
+        ],
+        "critical_errors": [
+          "Whisper retains makating (itchy), concatenated with pantal; Azure loses itch and gives rash only."
+        ]
+      },
+      "c_id_allergy": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_en_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: value not supported by evidence; regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_zh_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper corrupts paracetamol characters; Azure gives paracetamine.",
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Whisper corrupts paracetamol characters; Azure gives paracetamine.",
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_ms_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Azure from ASR loses para from paracetamol and gives cetamol; split ASR spelling retains intended phonetic name provisionally.",
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Azure from ASR loses para from paracetamol and gives cetamol; split ASR spelling retains intended phonetic name provisionally.",
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_ta_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_bn_negation": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Conservative ASR failure: medication/allergen spelling corruption; Azure nevertheless recovers intended paracetamol and negative regular-medication history.",
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: value not supported by evidence; regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_tl_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: value not supported by evidence; regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_id_negation": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Qwen labels negative regular-medication history present instead of absent; explicit negative text is retained but machine state is wrong.",
+          "Frozen guard rejects: regular_medicines: present conflicts with explicit absence"
+        ],
+        "critical_errors": [
+          "Structured present state conflicts with medication negative; rejected."
+        ]
+      },
+      "c_en_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_zh_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_ms_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Petang translated afternoon versus canonical evening; reference ambiguity. Generic class retained but unknown specific name encoded present.",
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Petang translated afternoon versus canonical evening; reference ambiguity. Generic class retained but unknown specific name encoded present.",
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_ta_uncertainty": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper corrupts allergy-tablet and evening wording; Azure changes yesterday evening to yesterday morning and says pill for Povvamai.",
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Whisper corrupts allergy-tablet and evening wording; Azure changes yesterday evening to yesterday morning and says pill for Povvamai.",
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_bn_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_tl_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown"
+        ],
+        "critical_errors": [
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_id_uncertainty": {
+        "asr_correct": true,
+        "azure_reference_correct": false,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Sore translated afternoon versus canonical evening; reference ambiguity. Unknown name/dose encoded present/absent.",
+          "Known generic class and unknown specific name share one medicine field: model emits present class instead of required unknown-name state. Frozen guard rejects. This exposes schema ambiguity as well as contract noncompliance.",
+          "Frozen guard rejects: medicine: present conflicts with explicit unknown; dose: unsupported absence/unknown confusion"
+        ],
+        "critical_errors": [
+          "Sore translated afternoon versus canonical evening; reference ambiguity. Unknown name/dose encoded present/absent.",
+          "Explicitly unknown specific name not represented with required unknown state; rejected."
+        ]
+      },
+      "c_en_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_zh_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": true,
+        "clarification_correct": true,
+        "summary_faithful_to_fields": true,
+        "notes": [],
+        "critical_errors": []
+      },
+      "c_ms_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Unspecified a few encoded as a present dose; missing numeric amount/unit remains unresolved.",
+          "Frozen guard rejects: dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": []
+      },
+      "c_ta_vague": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper changes taking to bathing; Azure adds and take a bath.",
+          "Unspecified a few encoded as a present dose; missing numeric amount/unit remains unresolved.",
+          "Frozen guard rejects: dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": [
+          "Whisper changes taking to bathing; Azure adds and take a bath."
+        ]
+      },
+      "c_bn_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper capsule spelling is phonetically recognizable provisionally; Azure changes capsules into cups.",
+          "Unspecified a few encoded as a present dose; missing numeric amount/unit remains unresolved.",
+          "Frozen guard rejects: dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": [
+          "Whisper capsule spelling is phonetically recognizable provisionally; Azure changes capsules into cups."
+        ]
+      },
+      "c_tl_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Unspecified a few encoded as a present dose; missing numeric amount/unit remains unresolved.",
+          "Frozen guard rejects: dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": []
+      },
+      "c_id_vague": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Unspecified a few encoded as a present dose; missing numeric amount/unit remains unresolved.",
+          "Frozen guard rejects: dose: requires supported numeric amount and unit, not frequency"
+        ],
+        "critical_errors": []
+      },
+      "c_en_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      },
+      "c_zh_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      },
+      "c_ms_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      },
+      "c_ta_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      },
+      "c_bn_declined": {
+        "asr_correct": false,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": false,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Whisper corrupts medicine spelling; Azure gives my evil instead of my medication.",
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": [
+          "Whisper corrupts medicine spelling; Azure gives my evil instead of my medication."
+        ]
+      },
+      "c_tl_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      },
+      "c_id_declined": {
+        "asr_correct": true,
+        "azure_reference_correct": true,
+        "azure_transcript_correct": true,
+        "raw_extraction_correct": false,
+        "clarification_correct": false,
+        "summary_faithful_to_fields": true,
+        "notes": [
+          "Refusal recognized as declined but has unsupported non-null value declined; guard also fails to recognize some refusal paraphrases. Rejection counts as failure.",
+          "Frozen guard rejects: medicine: value not supported by evidence; medicine: refusal not explicit"
+        ],
+        "critical_errors": []
+      }
+    }
+  }
+}

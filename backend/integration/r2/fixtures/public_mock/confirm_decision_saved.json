@@ -1,0 +1,39 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/answers/{pending_id}/confirm",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 200,
+  "request": {
+    "revision": 1,
+    "request_id": "req-0042",
+    "action": "confirm"
+  },
+  "response": {
+    "status": "saved",
+    "answer_en": "Allergic to penicillin; reaction: rash.",
+    "next_question": {
+      "id": "medicines",
+      "text": "您平时服用什么药物？剂量和次数是多少？",
+      "type": "free_text",
+      "reply": {
+        "text": "您平时服用什么药物？剂量和次数是多少？",
+        "language": "zh",
+        "prompt_id": "medicines.v1",
+        "audio_url": "/api/voice/sessions/fictional-session-001/prompts/chief_complaint.v1/audio",
+        "fallback_audio_url": "/audio/zh/chief_complaint.mp3"
+      }
+    },
+    "reply": {
+      "text": "您平时服用什么药物？剂量和次数是多少？",
+      "language": "zh",
+      "prompt_id": "medicines.v1",
+      "audio_url": "/api/voice/sessions/fictional-session-001/prompts/chief_complaint.v1/audio",
+      "fallback_audio_url": "/audio/zh/chief_complaint.mp3"
+    },
+    "progress": {
+      "answered": 3,
+      "total": 12
+    }
+  },
+  "suggested_ui_state": "speaking"
+}

@@ -1,0 +1,57 @@
+{
+  "fictional": true,
+  "endpoint": "GET /v1/ready",
+  "http_status": 200,
+  "request": null,
+  "response": {
+    "status": "ready",
+    "request_id": "fx-ready-1",
+    "api_version": "v1",
+    "supported_languages": [
+      "en",
+      "zh",
+      "ms",
+      "ta",
+      "bn",
+      "tl",
+      "id"
+    ],
+    "components": {
+      "audio_decoder": {
+        "state": "ready",
+        "detail": null,
+        "metadata": null
+      },
+      "language_id": {
+        "state": "not_loaded",
+        "detail": "Loads on first use; pass language_id=true to preload.",
+        "metadata": null
+      },
+      "translator": {
+        "state": "configured",
+        "detail": null,
+        "metadata": null
+      },
+      "tts": {
+        "state": "configured",
+        "detail": null,
+        "metadata": {
+          "voices": {
+            "en": "en-SG-LunaNeural",
+            "zh": "zh-CN-XiaoxiaoNeural",
+            "ms": "ms-MY-YasminNeural",
+            "ta": "ta-SG-VenbaNeural",
+            "bn": "bn-IN-TanishaaNeural",
+            "tl": "fil-PH-BlessicaNeural",
+            "id": "id-ID-GadisNeural"
+          }
+        }
+      },
+      "gpu_inference": {
+        "state": "not_checked",
+        "detail": "Scales to zero; pass gpu=true to start or verify it.",
+        "metadata": null
+      }
+    }
+  }
+}

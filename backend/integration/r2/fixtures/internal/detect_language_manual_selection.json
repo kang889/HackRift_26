@@ -1,0 +1,29 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/audio/detect-language",
+  "http_status": 200,
+  "request": {
+    "audio_base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=",
+    "content_type": "audio/mp4"
+  },
+  "response": {
+    "status": "ok",
+    "request_id": "fx-lid-2",
+    "audio": {
+      "duration_seconds": 2.4,
+      "rms_dbfs": -30.2,
+      "sample_rate": 16000,
+      "channels": 1,
+      "format": "pcm_s16le_wav"
+    },
+    "detection": {
+      "language": null,
+      "score": 0.81,
+      "supported": false,
+      "needs_manual_selection": true,
+      "detected_label": "jw: Javanese",
+      "needs_confirmation": true
+    },
+    "persisted": false
+  }
+}

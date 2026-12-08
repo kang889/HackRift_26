@@ -1,0 +1,86 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 200,
+  "request": {
+    "audio_base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=",
+    "content_type": "audio/webm;codecs=opus",
+    "session": {
+      "session_id": "fictional-session-001",
+      "language": "zh",
+      "language_revision": 1,
+      "language_source": "detected"
+    },
+    "question": {
+      "question_id": "allergies",
+      "question_revision": 1,
+      "questionnaire_version": "demo-0.1-unreviewed",
+      "text": "What medicine are you allergic to and what reaction occurs?",
+      "fields": [
+        {
+          "name": "allergen",
+          "description": "Reported drug allergen",
+          "role": "allergen"
+        },
+        {
+          "name": "reaction",
+          "description": "Reported reaction",
+          "role": "reaction"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": "provisional",
+    "request_id": "fx-inf-1",
+    "session_id": "fictional-session-001",
+    "language": "zh",
+    "language_revision": 1,
+    "question_id": "allergies",
+    "question_revision": 1,
+    "native_transcript": "我对青霉素过敏,会起皮疹。",
+    "english_translation": "I'm allergic to penicillin, so I get a rash.",
+    "interpretation": {
+      "fields": {
+        "allergen": {
+          "value": "penicillin",
+          "evidence": "I'm allergic to penicillin",
+          "assertion": "present"
+        },
+        "reaction": {
+          "value": "a rash",
+          "evidence": "so I get a rash",
+          "assertion": "present"
+        }
+      },
+      "uncertainty": {
+        "explicit": false,
+        "evidence": ""
+      },
+      "issues": [],
+      "seconds": 1.801,
+      "metadata": {
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "finish_reason": "stop",
+        "thinking_enabled": false
+      },
+      "provisional": true
+    },
+    "latencies": {
+      "whisper": 0.559,
+      "translator": 0.977,
+      "qwen": 1.801,
+      "total": 3.337
+    },
+    "metadata": {
+      "translator": {
+        "bypassed": false,
+        "http_status": 200
+      }
+    },
+    "errors": [],
+    "requires_confirmation": true,
+    "patient_confirmed": false,
+    "accepted_record": false
+  }
+}

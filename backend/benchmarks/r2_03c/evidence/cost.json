@@ -1,0 +1,13 @@
+{
+  "currency": "USD",
+  "basis": "Full app lifetimes conservatively billed at configured CPU/memory/GPU rates, including the interrupted GPU job and duplicate fixture generation; not an invoice. Azure reserve is an allowance, account F0 balance not verified.",
+  "modal_compute_usd": 0.3625,
+  "azure_and_transfer_reserve_usd": 0.5,
+  "additional_8b_storage_gib": 4.682488262653351,
+  "one_month_extra_storage_usd": 0.42142394363880153,
+  "other_contingency_usd": 0.2,
+  "tts_generation_characters": 5758,
+  "tts_generation_requests": 98,
+  "experimental_budget_usd": 2,
+  "estimated_total_with_reserves_and_one_month_storage_usd": 1.484
+}

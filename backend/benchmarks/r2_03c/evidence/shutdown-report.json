@@ -1,0 +1,127 @@
+{
+  "verified_at_sgt": "2026-12-08T17:39:44.297872",
+  "apps": [
+    {
+      "app_id": "ap-bwCNHJMwhxbMcsbO0AiGhx",
+      "description": "voice-survey-r2-03c-hybrid",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 17:18:51+08:00",
+      "stopped_at": "2026-12-08 17:32:00+08:00",
+      "app_lifetime_seconds": 789.0,
+      "estimated_full_lifetime_usd": 0.231703
+    },
+    {
+      "app_id": "ap-9u3bAz2r0YLjkK4spqLPyt",
+      "description": "voice-survey-r2-03c-hybrid",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 17:09:07+08:00",
+      "stopped_at": "2026-12-08 17:16:23+08:00",
+      "app_lifetime_seconds": 436.0,
+      "estimated_full_lifetime_usd": 0.128039
+    },
+    {
+      "app_id": "ap-zYxdl2zueyLuX2txjNDtDW",
+      "description": "voice-survey-r2-03c-fixtures",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 17:06:57+08:00",
+      "stopped_at": "2026-12-08 17:08:09+08:00",
+      "app_lifetime_seconds": 72.0,
+      "estimated_full_lifetime_usd": 0.000158
+    },
+    {
+      "app_id": "ap-mdKmJML4at0PunBwqmQvnW",
+      "description": "voice-survey-r2-03c-fixtures",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 17:01:22+08:00",
+      "stopped_at": "2026-12-08 17:05:09+08:00",
+      "app_lifetime_seconds": 227.0,
+      "estimated_full_lifetime_usd": 0.000499
+    },
+    {
+      "app_id": "ap-odBpLUdsqaVtyYDt2WlPtD",
+      "description": "voice-survey-r2-03c-prepare",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 17:01:21+08:00",
+      "stopped_at": "2026-12-08 17:02:12+08:00",
+      "app_lifetime_seconds": 51.0,
+      "estimated_full_lifetime_usd": 0.001793
+    },
+    {
+      "app_id": "ap-ipurvzgifH00rdf7NXSCuA",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:59:45+08:00",
+      "stopped_at": "2026-12-08 17:00:42+08:00",
+      "app_lifetime_seconds": 57.0,
+      "estimated_full_lifetime_usd": 0.000125
+    },
+    {
+      "app_id": "ap-dUCnCMjkd4HKIhbmhqV55M",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:48:05+08:00",
+      "stopped_at": "2026-12-08 16:48:32+08:00",
+      "app_lifetime_seconds": 27.0,
+      "estimated_full_lifetime_usd": 5.9e-05
+    },
+    {
+      "app_id": "ap-H9TJY4XTJ2VETkBMpBf12l",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:44:07+08:00",
+      "stopped_at": "2026-12-08 16:44:17+08:00",
+      "app_lifetime_seconds": 10.0,
+      "estimated_full_lifetime_usd": 2.2e-05
+    },
+    {
+      "app_id": "ap-vDmiEZBLwEbpqCHTnmVKAF",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:43:31+08:00",
+      "stopped_at": "2026-12-08 16:43:40+08:00",
+      "app_lifetime_seconds": 9.0,
+      "estimated_full_lifetime_usd": 2e-05
+    },
+    {
+      "app_id": "ap-oWj56t0WCVPVpNm5OjA9s1",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:42:43+08:00",
+      "stopped_at": "2026-12-08 16:42:51+08:00",
+      "app_lifetime_seconds": 8.0,
+      "estimated_full_lifetime_usd": 1.8e-05
+    },
+    {
+      "app_id": "ap-9AaZnV7u79M3giLxipVyTt",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:40:10+08:00",
+      "stopped_at": "2026-12-08 16:40:20+08:00",
+      "app_lifetime_seconds": 10.0,
+      "estimated_full_lifetime_usd": 2.2e-05
+    },
+    {
+      "app_id": "ap-wYLVet5jUK4dB6B7Nq78nw",
+      "description": "voice-survey-r2-03c-translator-smoke",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-08 16:36:32+08:00",
+      "stopped_at": "2026-12-08 16:37:06+08:00",
+      "app_lifetime_seconds": 34.0,
+      "estimated_full_lifetime_usd": 7.5e-05
+    }
+  ],
+  "all_stopped": true,
+  "active_tasks": 0
+}

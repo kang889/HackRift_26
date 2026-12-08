@@ -1,0 +1,209 @@
+{
+  "cpu_smoke": {
+    "gpu_allocated": false,
+    "model_downloads": false,
+    "fixture_kind": "existing fictional Azure TTS; not real-speaker/browser QA",
+    "codec_results": [
+      {
+        "input_container": "webm",
+        "input_codec": "libopus",
+        "input_sample_rate": 48000,
+        "input_channels": 2,
+        "output_parameters": [
+          16000,
+          1,
+          2
+        ],
+        "duration_seconds": 5.875,
+        "conversion_seconds": 0.2481
+      },
+      {
+        "input_container": "mp4",
+        "input_codec": "aac",
+        "input_sample_rate": 48000,
+        "input_channels": 2,
+        "output_parameters": [
+          16000,
+          1,
+          2
+        ],
+        "duration_seconds": 5.888,
+        "conversion_seconds": 0.2435
+      },
+      {
+        "input_container": "ogg",
+        "input_codec": "libvorbis",
+        "input_sample_rate": 48000,
+        "input_channels": 2,
+        "output_parameters": [
+          16000,
+          1,
+          2
+        ],
+        "duration_seconds": 5.884,
+        "conversion_seconds": 0.238
+      },
+      {
+        "input_container": "wav",
+        "input_codec": "pcm_s24le",
+        "input_sample_rate": 48000,
+        "input_channels": 2,
+        "output_parameters": [
+          16000,
+          1,
+          2
+        ],
+        "duration_seconds": 5.875,
+        "conversion_seconds": 0.2382
+      }
+    ],
+    "rejections": [
+      {
+        "case": "empty",
+        "code": "empty_audio"
+      },
+      {
+        "case": "oversized",
+        "code": "audio_too_large"
+      },
+      {
+        "case": "silent",
+        "code": "silent_or_too_quiet_audio"
+      },
+      {
+        "case": "corrupted",
+        "code": "invalid_or_corrupt_audio"
+      },
+      {
+        "case": "mismatched_mime",
+        "code": "unsupported_or_mismatched_audio_mime"
+      }
+    ],
+    "language_results": [
+      {
+        "expected": "en",
+        "language": "en",
+        "score": 0.9602795243263245,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "en: English",
+        "needs_confirmation": true,
+        "audio_sha256": "2b52b2063343c2066933cab180c95cb0ba3356adc9c46031040a7353cf73ebf0",
+        "inference_seconds": 0.1887
+      },
+      {
+        "expected": "zh",
+        "language": "zh",
+        "score": 1.0,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "zh: Chinese",
+        "needs_confirmation": true,
+        "audio_sha256": "105852871a3e73f8f194ef59d621c5e0d65a2c12ce79eb07ab419955cadee8ea",
+        "inference_seconds": 0.1278
+      },
+      {
+        "expected": "ms",
+        "language": "ms",
+        "score": 0.9999096393585205,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "ms: Malay",
+        "needs_confirmation": true,
+        "audio_sha256": "cc9f5016bfdff2c1e234f082494b284835ce4ca3eb3e3a313fc0f881285e8d33",
+        "inference_seconds": 0.1441
+      },
+      {
+        "expected": "ta",
+        "language": "ta",
+        "score": 0.9999892711639404,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "ta: Tamil",
+        "needs_confirmation": true,
+        "audio_sha256": "a4a8859fcf8a15ce61c826345d3cdc38a5eeacc45bae16760abf25554176411b",
+        "inference_seconds": 0.1454
+      },
+      {
+        "expected": "bn",
+        "language": "bn",
+        "score": 0.9998358488082886,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "bn: Bengali",
+        "needs_confirmation": true,
+        "audio_sha256": "dd03c14e4346ee89dbcbf00996e2fa05bfc777e6c30c821db1d217c714c1a13d",
+        "inference_seconds": 0.1451
+      },
+      {
+        "expected": "tl",
+        "language": "tl",
+        "score": 0.9999977350234985,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "tl: Tagalog",
+        "needs_confirmation": true,
+        "audio_sha256": "02100120af8a2d5de151dc1814270beb2a6e5906532291a235347be4d6131a26",
+        "inference_seconds": 0.1358
+      },
+      {
+        "expected": "id",
+        "language": "id",
+        "score": 0.9030172824859619,
+        "supported": true,
+        "needs_manual_selection": false,
+        "detected_label": "id: Indonesian",
+        "needs_confirmation": true,
+        "audio_sha256": "a7bab50879e2b4848b0a1da555348a9d2d7721a9ac0c1a044648c758bd8cd31e",
+        "inference_seconds": 0.1388
+      }
+    ],
+    "classifier_load_seconds": 5.2413,
+    "parameter_devices": [
+      "cpu"
+    ],
+    "audio_temporary_files_cleaned": true,
+    "ffmpeg_version": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers"
+  },
+  "shutdown": {
+    "apps": [
+      {
+        "app_id": "ap-beV3tJ2v4Cf4I0gs1YFPOt",
+        "description": "voice-survey-r2-04-audio-language",
+        "state": "stopped",
+        "tasks": "0",
+        "created_at": "2026-12-08 17:59:55+08:00",
+        "stopped_at": "2026-12-08 18:00:32+08:00",
+        "app_lifetime_seconds": 37.0,
+        "estimated_full_lifetime_cpu_usd": 0.002273
+      },
+      {
+        "app_id": "ap-O85dHMqJoljkJC3sNpKYY8",
+        "description": "voice-survey-r2-04-audio-language",
+        "state": "stopped",
+        "tasks": "0",
+        "created_at": "2026-12-08 17:58:45+08:00",
+        "stopped_at": "2026-12-08 17:59:42+08:00",
+        "app_lifetime_seconds": 57.0,
+        "estimated_full_lifetime_cpu_usd": 0.003502
+      }
+    ],
+    "gpu_allocated": false,
+    "active_tasks": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "estimated_compute": 0.005775,
+    "reserve_inclusive_estimate": 0.02,
+    "basis": "Full app lifetimes at configured 4 CPU / 4 GiB, plus conservative allowance; not invoice. Includes failed import attempt. No GPU/model downloads/Azure calls."
+  },
+  "local_validation": {
+    "total_tests": 50,
+    "new_r2_04_tests": 18,
+    "result": "PASS",
+    "ruff_lint": "PASS",
+    "format_check": "PASS",
+    "session_dependency": "Mock; real authenticated R1/R5 durable integration pending",
+    "browser_device_and_real_speaker_qa": "Not performed"
+  }
+}

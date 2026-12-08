@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 401,
+  "request": null,
+  "response": {
+    "status": "error",
+    "request_id": "fx-err-1",
+    "error": {
+      "component": "auth",
+      "code": "unauthorized",
+      "retryable": false,
+      "fields": []
+    }
+  }
+}

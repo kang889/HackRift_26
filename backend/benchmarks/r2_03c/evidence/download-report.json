@@ -1,0 +1,115 @@
+{
+  "pins": {
+    "version": 1,
+    "models": {
+      "qwen_8b": {
+        "repo": "Qwen/Qwen3-8B-GGUF",
+        "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+        "directory": "qwen3-8b-q4-k-m",
+        "files": [
+          {
+            "name": "Qwen3-8B-Q4_K_M.gguf",
+            "size": 5027783488,
+            "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+          }
+        ]
+      },
+      "whisper_large_v3": {
+        "repo": "Systran/faster-whisper-large-v3",
+        "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+        "directory": "whisper-large-v3",
+        "files": [
+          {
+            "name": "config.json",
+            "size": 2394,
+            "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+          },
+          {
+            "name": "model.bin",
+            "size": 3087284237,
+            "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+          },
+          {
+            "name": "preprocessor_config.json",
+            "size": 340,
+            "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+          },
+          {
+            "name": "tokenizer.json",
+            "size": 2480617,
+            "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+          },
+          {
+            "name": "vocabulary.json",
+            "size": 1068114,
+            "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+          }
+        ]
+      },
+      "qwen_4b": {
+        "repo": "ggml-org/Qwen3-4B-Instruct-2507-Q8_0-GGUF",
+        "revision": "e6f794d44f9395d0184a966c27b5ae99ea356fcb",
+        "directory": "qwen3-4b-instruct-2507",
+        "files": [
+          {
+            "name": "qwen3-4b-instruct-2507-q8_0.gguf",
+            "size": 4280403520,
+            "sha256": "ae916ede1c010a26955ee8ae2e908bf8815a3f135ec860439ab924701c69d5f1"
+          }
+        ]
+      }
+    }
+  },
+  "verified_files": [
+    {
+      "path": "/models/qwen3-8b-q4-k-m/Qwen3-8B-Q4_K_M.gguf",
+      "action": "downloaded",
+      "name": "Qwen3-8B-Q4_K_M.gguf",
+      "size": 5027783488,
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+    },
+    {
+      "path": "/models/whisper-large-v3/config.json",
+      "action": "reused",
+      "name": "config.json",
+      "size": 2394,
+      "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+    },
+    {
+      "path": "/models/whisper-large-v3/model.bin",
+      "action": "reused",
+      "name": "model.bin",
+      "size": 3087284237,
+      "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+    },
+    {
+      "path": "/models/whisper-large-v3/preprocessor_config.json",
+      "action": "reused",
+      "name": "preprocessor_config.json",
+      "size": 340,
+      "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+    },
+    {
+      "path": "/models/whisper-large-v3/tokenizer.json",
+      "action": "reused",
+      "name": "tokenizer.json",
+      "size": 2480617,
+      "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+    },
+    {
+      "path": "/models/whisper-large-v3/vocabulary.json",
+      "action": "reused",
+      "name": "vocabulary.json",
+      "size": 1068114,
+      "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+    },
+    {
+      "path": "/models/qwen3-4b-instruct-2507/qwen3-4b-instruct-2507-q8_0.gguf",
+      "action": "reused",
+      "name": "qwen3-4b-instruct-2507-q8_0.gguf",
+      "size": 4280403520,
+      "sha256": "ae916ede1c010a26955ee8ae2e908bf8815a3f135ec860439ab924701c69d5f1"
+    }
+  ],
+  "seconds": 34.6527
+}

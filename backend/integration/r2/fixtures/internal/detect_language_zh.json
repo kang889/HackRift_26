@@ -1,0 +1,29 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/audio/detect-language",
+  "http_status": 200,
+  "request": {
+    "audio_base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=",
+    "content_type": "audio/webm;codecs=opus"
+  },
+  "response": {
+    "status": "ok",
+    "request_id": "fx-lid-1",
+    "audio": {
+      "duration_seconds": 3.075,
+      "rms_dbfs": -21.4,
+      "sample_rate": 16000,
+      "channels": 1,
+      "format": "pcm_s16le_wav"
+    },
+    "detection": {
+      "language": "zh",
+      "score": 1.0,
+      "supported": true,
+      "needs_manual_selection": false,
+      "detected_label": "zh: Chinese",
+      "needs_confirmation": true
+    },
+    "persisted": false
+  }
+}

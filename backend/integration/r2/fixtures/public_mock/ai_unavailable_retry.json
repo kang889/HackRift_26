@@ -1,0 +1,20 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/answers",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 503,
+  "request": null,
+  "response": {
+    "status": "retry",
+    "error": {
+      "code": "ai_service_unavailable",
+      "retryable": true
+    },
+    "next_question": null,
+    "progress": {
+      "answered": 2,
+      "total": 12
+    }
+  },
+  "suggested_ui_state": "retry"
+}

@@ -1,0 +1,46 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/answers",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 200,
+  "request": null,
+  "response": {
+    "status": "pending_confirmation",
+    "answer_en": "I'm allergic to penicillin, so I get a rash.",
+    "next_question": null,
+    "reply": {
+      "text": "你报告了对青霉素过敏，会起皮疹。是这样吗？",
+      "language": "zh",
+      "prompt_id": "confirm-pending-7f3a-r1",
+      "audio_url": "/api/voice/sessions/fictional-session-001/prompts/confirm-pending-7f3a-r1/audio",
+      "fallback_audio_url": null
+    },
+    "progress": {
+      "answered": 2,
+      "total": 12
+    },
+    "pending_answer": {
+      "id": "pending-7f3a",
+      "revision": 1,
+      "question_id": "allergies",
+      "native_transcript": "我对青霉素过敏,会起皮疹。",
+      "english_translation": "I'm allergic to penicillin, so I get a rash.",
+      "provisional_interpretation": {
+        "allergen": {
+          "value": "penicillin",
+          "evidence": "I'm allergic to penicillin",
+          "assertion": "present"
+        },
+        "reaction": {
+          "value": "a rash",
+          "evidence": "so I get a rash",
+          "assertion": "present"
+        }
+      },
+      "confirmation_text": "你报告了对青霉素过敏，会起皮疹。是这样吗？",
+      "confirmation_state": "awaiting_confirmation",
+      "validation_issues": []
+    }
+  },
+  "suggested_ui_state": "awaiting_answer_confirmation"
+}

@@ -1,0 +1,21 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/translate",
+  "http_status": 200,
+  "request": {
+    "text": "我对青霉素过敏,会起皮疹。",
+    "source_language": "zh",
+    "target_language": "en"
+  },
+  "response": {
+    "status": "ok",
+    "request_id": "fx-tr-1",
+    "text": "I'm allergic to penicillin, so I get a rash.",
+    "original_text": "我对青霉素过敏,会起皮疹。",
+    "source_language": "zh",
+    "target_language": "en",
+    "bypassed": false,
+    "seconds": 0.977,
+    "provisional": true
+  }
+}

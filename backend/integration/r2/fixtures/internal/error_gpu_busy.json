@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 429,
+  "request": null,
+  "response": {
+    "status": "error",
+    "request_id": "fx-err-2",
+    "error": {
+      "component": "gpu",
+      "code": "gpu_busy",
+      "retryable": true,
+      "fields": []
+    }
+  }
+}

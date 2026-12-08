@@ -15,7 +15,7 @@ CUDA_IMAGE = (
     "5645fec64549cc35930eee9d85aafd2b0006c0c3f22632be5a1d85e2604e9749"
 )
 LLAMA_COMMIT = "073bb2c20b5b2c919469653214aaa1a9895816a2"
-image = (
+runtime_image = (
     modal.Image.from_registry(CUDA_IMAGE, add_python="3.11")
     .apt_install(
         "git",
@@ -56,8 +56,9 @@ image = (
             "OPENBLAS_NUM_THREADS": "4",
         }
     )
-    .add_local_python_source("model_runtime")
-    .add_local_file(BACKEND / "model_runtime/model-pins.json", "/opt/model-pins.json")
+)
+image = runtime_image.add_local_python_source("model_runtime").add_local_file(
+    BACKEND / "model_runtime/model-pins.json", "/opt/model-pins.json"
 )
 
 

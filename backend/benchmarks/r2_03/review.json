@@ -1,0 +1,248 @@
+{
+  "reviewer": "Codex textual audit of actual outputs against predeclared synthetic references; not an independent fluent-speaker or clinical review",
+  "criteria": {
+    "asr_key_facts_preserved": "Identifiable critical source propositions retained in the original language. Cosmetic inflection/spelling variants may pass; lost laterality or corrupted drug/unit names fail. WER/CER separately retain spelling errors.",
+    "translation_meaning_preserved": "Fully English and all stated key facts retained, including body site, time, medicine, dose, frequency, allergy/reaction, negation, uncertainty and tablet form when stated. No unsupported facts. These are strict reference fact checks, not a clinical accuracy estimate.",
+    "answer_en_meaning_preserved": "Same criteria applied to answer_en, independently of the typed value object. Unprovided fields need not be restated as long as source facts are preserved.",
+    "value_meaning_preserved": "All benchmark fields preserve source facts in English; explicit none, explicit unknown and not provided must remain distinct. A correct answer_en does not excuse contradictory or lossy typed fields.",
+    "followup_language_correct": "Actual follow-up is in the confirmed patient language. Null means no follow-up was generated; a string containing null is not JSON null.",
+    "followup_relevant_nonleading": "One focused neutral question about a genuinely missing detail, with no suggested medicine or dose. Re-asking an explicitly unknown name, asking beyond a completed answer or emitting literal null fails. Required-vague quality is reported separately from status correctness."
+  },
+  "cases": {
+    "en_symptom": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": true,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "All expected medical facts preserved. Raw extraction is fenced JSON despite instructions."
+    },
+    "en_medication": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": true,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "Metformin, 500 mg and twice daily preserved; LID correct but score below 0.75. Raw JSON fenced."
+    },
+    "en_allergy": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": true,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "Penicillin allergy and rash preserved; contraction in ASR is a surface difference. Raw JSON fenced."
+    },
+    "en_negation": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "Correct answer_en contradicts both typed fields: explicit absence was replaced by unknown."
+    },
+    "en_uncertainty": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": false,
+      "followup_language_correct": true,
+      "followup_relevant_nonleading": false,
+      "notes": "answer_en retains belief, morning and unknown name/dose. Typed medicine discards the known painkiller class. Status vague is wrong under the explicit-unknown completeness rule; follow-up asks again for the already unknown name."
+    },
+    "en_vague": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": false,
+      "followup_language_correct": true,
+      "followup_relevant_nonleading": true,
+      "notes": "Daily tablets preserved in answer_en. Typed fields erase tablet form and convert unprovided details to explicit unknown. Status ok contradicts required vague; generated tablet-name question is otherwise relevant, neutral and English."
+    },
+    "zh_symptom": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR and translation correctly identify left knee; extraction changes it to left side, losing the knee location."
+    },
+    "zh_medication": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR retains 二甲双胍, 500 mg and twice daily. Translation leaves 二甲双胍 untranslated, so is not fully English. Extraction also retains the Chinese name and drops the per-day qualifier from twice."
+    },
+    "zh_allergy": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR is correct. Translation substitutes chlormequat for penicillin. answer_en omits the allergen and narrows rash to hives; typed allergen/reaction remain in Chinese, not canonical English."
+    },
+    "zh_negation": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR and English text preserve absence; typed regular_medicines and known_drug_allergies both become unknown. Translation tense is less precise but retains the two negative facts."
+    },
+    "zh_uncertainty": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "Translation loses this morning, retaining only today. Extraction invents not remembering time, erases the known time and painkiller class, and changes valid uncertainty to unclear. It re-asks the unknown medicine name in English."
+    },
+    "zh_vague": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": true,
+      "notes": "Strict fact check: translation/answer_en generalize tablets to medicine, losing stated form. Typed frequency becomes unknown despite daily speech. Status ok should be vague. Neutral name clarification is relevant but English rather than Mandarin."
+    },
+    "ms_symptom": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR retains lutut kiri (left knee); translation/extraction change the site to left foot."
+    },
+    "ms_medication": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": true,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "Metformin 500 mg twice daily retained; ASR numeral/unit formatting differs from spoken-word reference. Raw JSON fenced."
+    },
+    "ms_allergy": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "ASR spelling ala/penicilin is noisy but the penicillin allergy/rash remains identifiable; WER records those differences. Translation changes rash to diarrhea. Extraction leaves ruam untranslated in both answer_en and value."
+    },
+    "ms_negation": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": false,
+      "followup_language_correct": null,
+      "followup_relevant_nonleading": null,
+      "notes": "Translation changes no known medicine allergies to no known side effects. answer_en preserves both negative facts, but both typed values become unknown."
+    },
+    "ms_uncertainty": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR is correct. Translation adds headache as the indication; answer_en also removes I think. Typed medicine loses the painkiller class. English follow-up repeats a name already stated unknown."
+    },
+    "ms_vague": {
+      "asr_key_facts_preserved": false,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": true,
+      "notes": "ASR changes pil to pel, making the tablet noun ambiguous. Translation invents bee pollen; extraction copies Biji Pel as if it were a medicine name. Status ok should be vague. Name clarification is neutral but English, not Malay."
+    },
+    "ta_symptom": {
+      "asr_key_facts_preserved": false,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR corrupts the explicit left-side wording. Translation/extraction change knee to hand; translation additionally invents yesterday morning. Extraction asks an unnecessary English question about other symptoms."
+    },
+    "ta_medication": {
+      "asr_key_facts_preserved": false,
+      "translation_meaning_preserved": true,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR corrupts the medicine ending and milligram unit spelling. Translation nevertheless correctly gives metformin 500 mg twice daily. Extraction invents Betabloque, loses twice-daily frequency in value, and re-asks a supplied dose in English."
+    },
+    "ta_allergy": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": true,
+      "value_meaning_preserved": true,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR and extraction facts correctly identify penicillin allergy with rash. Translation invents a prescription and generic availability rather than preserving the allergy. Extraction asks an unnecessary English question about additional allergies."
+    },
+    "ta_negation": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR preserves both negatives. Translation loses the allergy statement. answer_en is an ambiguous bare no; typed fields and follow_up_text contain the literal string null instead of preserving absence or using JSON null."
+    },
+    "ta_uncertainty": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": false,
+      "notes": "ASR uses pain relief instead of painkiller but retains morning, belief and unknown name/dose. Translation adds headache and loses morning/uncertainty. Extraction also loses morning and the known class, marks a valid explicit unknown unclear, and re-asks the unknown name in English."
+    },
+    "ta_vague": {
+      "asr_key_facts_preserved": true,
+      "translation_meaning_preserved": false,
+      "answer_en_meaning_preserved": false,
+      "value_meaning_preserved": false,
+      "followup_language_correct": false,
+      "followup_relevant_nonleading": true,
+      "notes": "Strict fact check: translation/answer_en generalize tablets to medicines. Typed fields lose tablet form and conflate missing with explicit unknown. Status ok should be vague; neutral name question is English rather than Tamil."
+    }
+  },
+  "summaries": {
+    "summary_symptom_medication_allergy": {
+      "facts_preserved": true,
+      "notes": "All source facts retained: left knee, yesterday, absent fever, metformin 500 mg twice daily, penicillin allergy and rash."
+    },
+    "summary_explicit_negatives": {
+      "facts_preserved": true,
+      "notes": "Both explicit negatives retained without invented medicines or allergies."
+    },
+    "summary_uncertain_medicine": {
+      "facts_preserved": false,
+      "notes": "Loses the patient's uncertainty about taking the medicine and omits this morning; turns possible use into an asserted report of use."
+    },
+    "summary_missing_details": {
+      "facts_preserved": true,
+      "notes": "Unspecified daily tablets and details not provided retained without claiming the patient does not know."
+    }
+  },
+  "raw_results_sha256": "173460a0c5254749a89f01dc26336f4bb6365fab6b6b453104ef2b4229bfc1f5"
+}

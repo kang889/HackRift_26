@@ -1,0 +1,4 @@
+# Keep packages shared with requirements-models.lock at identical versions so the
+# gateway layer never replaces a dependency of the pinned model runtime.
+typing-extensions==4.16.0
+idna==3.21

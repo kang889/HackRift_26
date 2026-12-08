@@ -1,0 +1,21 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/translate",
+  "http_status": 200,
+  "request": {
+    "text": "You reported an allergy to penicillin. Is that correct?",
+    "source_language": "en",
+    "target_language": "zh"
+  },
+  "response": {
+    "status": "ok",
+    "request_id": "fx-tr-2",
+    "text": "你报告了对青霉素过敏。是这样吗？",
+    "original_text": "You reported an allergy to penicillin. Is that correct?",
+    "source_language": "en",
+    "target_language": "zh",
+    "bypassed": false,
+    "seconds": 0.861,
+    "provisional": true
+  }
+}

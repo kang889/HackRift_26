@@ -1,0 +1,494 @@
+{
+  "manifest": [
+    {
+      "id": "c_en_symptom",
+      "voice": "en-SG-LunaNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.875,
+      "bytes": 188044,
+      "sha256": "2b52b2063343c2066933cab180c95cb0ba3356adc9c46031040a7353cf73ebf0",
+      "http_status": 200,
+      "synthesis_seconds": 1.1726
+    },
+    {
+      "id": "c_en_medication",
+      "voice": "en-SG-WayneNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.2,
+      "bytes": 166444,
+      "sha256": "61969891d9e30a555b9d0819b62bab4893ef8ce758ffd781e09b6a86d2a433a7",
+      "http_status": 200,
+      "synthesis_seconds": 1.0668
+    },
+    {
+      "id": "c_en_allergy",
+      "voice": "en-SG-LunaNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.8875,
+      "bytes": 188444,
+      "sha256": "e2e483f55972bef6b8b76da214a136a29860835b60f352ad998222040d705b2e",
+      "http_status": 200,
+      "synthesis_seconds": 1.1657
+    },
+    {
+      "id": "c_en_negation",
+      "voice": "en-SG-WayneNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.85,
+      "bytes": 187244,
+      "sha256": "510cda71b8fa8b31b26e5b04fa419b8e34f23035972592e86fe6aa8dfe69744e",
+      "http_status": 200,
+      "synthesis_seconds": 1.1563
+    },
+    {
+      "id": "c_en_uncertainty",
+      "voice": "en-SG-LunaNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.425,
+      "bytes": 205644,
+      "sha256": "5b536650e07dcea6e7666c3579b9e1b7fee58b651d56f5a44568a5650eb7e5ae",
+      "http_status": 200,
+      "synthesis_seconds": 1.1349
+    },
+    {
+      "id": "c_en_vague",
+      "voice": "en-SG-WayneNeural",
+      "rate": "+0%",
+      "duration_seconds": 2.8625,
+      "bytes": 91644,
+      "sha256": "560a5bfe335f845dec278c080d1d0eb9556ccadc1f1c1a00044a1a85fbd1534f",
+      "http_status": 200,
+      "synthesis_seconds": 0.8971
+    },
+    {
+      "id": "c_en_declined",
+      "voice": "en-SG-LunaNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.35,
+      "bytes": 107244,
+      "sha256": "4c76c26d7412284853d5c8d555ee5bdaca81624921a9d7ef475e89625375e84c",
+      "http_status": 200,
+      "synthesis_seconds": 1.0929
+    },
+    {
+      "id": "c_zh_symptom",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.675,
+      "bytes": 149644,
+      "sha256": "105852871a3e73f8f194ef59d621c5e0d65a2c12ce79eb07ab419955cadee8ea",
+      "http_status": 200,
+      "synthesis_seconds": 1.1189
+    },
+    {
+      "id": "c_zh_medication",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.0125,
+      "bytes": 128444,
+      "sha256": "195b60e7c822ba2c25c8646fd7b0cec2419b43d2ad098d7b088d2a666a338e31",
+      "http_status": 200,
+      "synthesis_seconds": 1.0922
+    },
+    {
+      "id": "c_zh_allergy",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.65,
+      "bytes": 148844,
+      "sha256": "f4b66d2eae87209511fa2f8611174202d4048d13e6bac30eb76c6d5902395f58",
+      "http_status": 200,
+      "synthesis_seconds": 1.0856
+    },
+    {
+      "id": "c_zh_negation",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.4875,
+      "bytes": 143644,
+      "sha256": "9c1c24e591081052e4e36c56bb062fcc44dd258372d9e7da4ed795dc081197d4",
+      "http_status": 200,
+      "synthesis_seconds": 1.0961
+    },
+    {
+      "id": "c_zh_uncertainty",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.4,
+      "bytes": 172844,
+      "sha256": "3ee74c3495dd3dfd29c18e8b6384c9faf30948e246020759c8c00ab59dc741d7",
+      "http_status": 200,
+      "synthesis_seconds": 1.101
+    },
+    {
+      "id": "c_zh_vague",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+0%",
+      "duration_seconds": 2.7,
+      "bytes": 86444,
+      "sha256": "9c658bb9d734a2a5bf6d70c8b0cb83d4f3b2adc36990b909c5caff90717b5fab",
+      "http_status": 200,
+      "synthesis_seconds": 0.88
+    },
+    {
+      "id": "c_zh_declined",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+0%",
+      "duration_seconds": 2.4375,
+      "bytes": 78044,
+      "sha256": "f69bc6ca34bacbdcecca6da3a42ab3862b47182cf533015a813626f8a2e36aa4",
+      "http_status": 200,
+      "synthesis_seconds": 0.8996
+    },
+    {
+      "id": "c_ms_symptom",
+      "voice": "ms-MY-YasminNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.7,
+      "bytes": 214444,
+      "sha256": "cc9f5016bfdff2c1e234f082494b284835ce4ca3eb3e3a313fc0f881285e8d33",
+      "http_status": 200,
+      "synthesis_seconds": 1.3051
+    },
+    {
+      "id": "c_ms_medication",
+      "voice": "ms-MY-OsmanNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.875,
+      "bytes": 156044,
+      "sha256": "600210caf9cb0743ec6ec63d2ac0a779228a26d007aa1e3af956de8434665a86",
+      "http_status": 200,
+      "synthesis_seconds": 1.0961
+    },
+    {
+      "id": "c_ms_allergy",
+      "voice": "ms-MY-YasminNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.9125,
+      "bytes": 221244,
+      "sha256": "fa59386f24a3d7dee96e4c585c3ab017eea046a1b8ebd9ea584427ce0244213d",
+      "http_status": 200,
+      "synthesis_seconds": 1.2987
+    },
+    {
+      "id": "c_ms_negation",
+      "voice": "ms-MY-OsmanNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.75,
+      "bytes": 184044,
+      "sha256": "7fb459ffc18e487b7a858562c5b380bdb6f9fe81ca6236ac4cf394b6de0fe455",
+      "http_status": 200,
+      "synthesis_seconds": 1.1018
+    },
+    {
+      "id": "c_ms_uncertainty",
+      "voice": "ms-MY-YasminNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.75,
+      "bytes": 216044,
+      "sha256": "2502234eaee1df6d8e0f2f95ab5a67a3ba33f91f4b5e4e5139473a4039865931",
+      "http_status": 200,
+      "synthesis_seconds": 1.2688
+    },
+    {
+      "id": "c_ms_vague",
+      "voice": "ms-MY-OsmanNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.4375,
+      "bytes": 110044,
+      "sha256": "b55aa1703c444e2638735e71eecd6cfa7fc9ab1c80f6e17196c9bdb0a6b16e04",
+      "http_status": 200,
+      "synthesis_seconds": 1.1003
+    },
+    {
+      "id": "c_ms_declined",
+      "voice": "ms-MY-YasminNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.1875,
+      "bytes": 134044,
+      "sha256": "8d1f03ff3553b529845dcb54e765464ead743b4e1487d1c6b8238bfe27d68b93",
+      "http_status": 200,
+      "synthesis_seconds": 1.0648
+    },
+    {
+      "id": "c_ta_symptom",
+      "voice": "ta-SG-VenbaNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.0451,
+      "bytes": 193486,
+      "sha256": "a4a8859fcf8a15ce61c826345d3cdc38a5eeacc45bae16760abf25554176411b",
+      "http_status": 200,
+      "synthesis_seconds": 1.1476
+    },
+    {
+      "id": "c_ta_medication",
+      "voice": "ta-SG-AnbuNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.5762,
+      "bytes": 146482,
+      "sha256": "8c50b078dccb49629248d2edfa37e096ea6f85afc2d7e72fa911f7b7f27c1b4c",
+      "http_status": 200,
+      "synthesis_seconds": 1.0867
+    },
+    {
+      "id": "c_ta_allergy",
+      "voice": "ta-SG-VenbaNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.3654,
+      "bytes": 203736,
+      "sha256": "3adba24ae118181a3713d156e40fa9ecde6a5cf5070695dd820a970ac646d8cd",
+      "http_status": 200,
+      "synthesis_seconds": 1.1212
+    },
+    {
+      "id": "c_ta_negation",
+      "voice": "ta-SG-AnbuNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.1507,
+      "bytes": 196866,
+      "sha256": "b553aa7a8635e6ec32b1a94bb60ba7dc9b2bfc25775791b66a009f0e2812a1b4",
+      "http_status": 200,
+      "synthesis_seconds": 1.1181
+    },
+    {
+      "id": "c_ta_uncertainty",
+      "voice": "ta-SG-VenbaNeural",
+      "rate": "+0%",
+      "duration_seconds": 7.3016,
+      "bytes": 233694,
+      "sha256": "6794f84c00ae1cb6c3518d5a87da00142889ea9576b313f4bb6c036cf2549b02",
+      "http_status": 200,
+      "synthesis_seconds": 1.2994
+    },
+    {
+      "id": "c_ta_vague",
+      "voice": "ta-SG-AnbuNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.3739,
+      "bytes": 108008,
+      "sha256": "ef4d9209ffdfe6353b767cdb10d862e8388eab7db27d01fd2246ab982603f05a",
+      "http_status": 200,
+      "synthesis_seconds": 1.0885
+    },
+    {
+      "id": "c_ta_declined",
+      "voice": "ta-SG-VenbaNeural",
+      "rate": "+0%",
+      "duration_seconds": 2.6209,
+      "bytes": 83914,
+      "sha256": "46168e5546f54cb4743ec312d1d2dea47aab6e60e4835eb24d7cc4c0b2d22d77",
+      "http_status": 200,
+      "synthesis_seconds": 0.9309
+    },
+    {
+      "id": "c_bn_symptom",
+      "voice": "bn-BD-NabanitaNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.4125,
+      "bytes": 173244,
+      "sha256": "dd03c14e4346ee89dbcbf00996e2fa05bfc777e6c30c821db1d217c714c1a13d",
+      "http_status": 200,
+      "synthesis_seconds": 1.0675
+    },
+    {
+      "id": "c_bn_medication",
+      "voice": "bn-BD-PradeepNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.925,
+      "bytes": 125644,
+      "sha256": "c9c2224bc3ddefc8eca74ded7738ae8399b971446110972b25f170f55372f613",
+      "http_status": 200,
+      "synthesis_seconds": 1.0779
+    },
+    {
+      "id": "c_bn_allergy",
+      "voice": "bn-BD-NabanitaNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.7875,
+      "bytes": 185244,
+      "sha256": "f69296b5d036a8411143f917728eb48dbf47bf7b5ec6de552d3b283282af2cfb",
+      "http_status": 200,
+      "synthesis_seconds": 1.06
+    },
+    {
+      "id": "c_bn_negation",
+      "voice": "bn-BD-PradeepNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.4125,
+      "bytes": 173244,
+      "sha256": "ffdbd4ffe2602aba07cfa38cac5073bb9481a024d4bd112634d1d8d27fde8f7d",
+      "http_status": 200,
+      "synthesis_seconds": 1.0834
+    },
+    {
+      "id": "c_bn_uncertainty",
+      "voice": "bn-BD-NabanitaNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.725,
+      "bytes": 183244,
+      "sha256": "60e6130194ac3c78871d244c2f21bd375f6f4997629457bb29177c4781a9317b",
+      "http_status": 200,
+      "synthesis_seconds": 1.0491
+    },
+    {
+      "id": "c_bn_vague",
+      "voice": "bn-BD-PradeepNeural",
+      "rate": "+0%",
+      "duration_seconds": 2.875,
+      "bytes": 92044,
+      "sha256": "083ab2e2018a4ab59074d34b823b4d973ab6e01d552b6ab4ad39598ddf8bf365",
+      "http_status": 200,
+      "synthesis_seconds": 0.9032
+    },
+    {
+      "id": "c_bn_declined",
+      "voice": "bn-BD-NabanitaNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.15,
+      "bytes": 100844,
+      "sha256": "642c915fc296e567b371770b08a5fb77e10e7926f83dc40d2f54c8ceb7c6c054",
+      "http_status": 200,
+      "synthesis_seconds": 1.0764
+    },
+    {
+      "id": "c_tl_symptom",
+      "voice": "fil-PH-BlessicaNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.4625,
+      "bytes": 206844,
+      "sha256": "02100120af8a2d5de151dc1814270beb2a6e5906532291a235347be4d6131a26",
+      "http_status": 200,
+      "synthesis_seconds": 1.177
+    },
+    {
+      "id": "c_tl_medication",
+      "voice": "fil-PH-AngeloNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.5,
+      "bytes": 144044,
+      "sha256": "87227fa942d1886b014465b5bba0ef5f2e35d2b768451e4e52dd128b9a76e3f0",
+      "http_status": 200,
+      "synthesis_seconds": 1.1265
+    },
+    {
+      "id": "c_tl_allergy",
+      "voice": "fil-PH-BlessicaNeural",
+      "rate": "+0%",
+      "duration_seconds": 6.45,
+      "bytes": 206444,
+      "sha256": "1b62682fd2a6b5ad87acc0df522799b79a872f3c32589b6ffefb3f28deb34ab2",
+      "http_status": 200,
+      "synthesis_seconds": 1.1908
+    },
+    {
+      "id": "c_tl_negation",
+      "voice": "fil-PH-AngeloNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.525,
+      "bytes": 176844,
+      "sha256": "301ac979e3b95d25cbd8cbdc7e413f7a4032e5d92103918db4d5cc983df16645",
+      "http_status": 200,
+      "synthesis_seconds": 1.1464
+    },
+    {
+      "id": "c_tl_uncertainty",
+      "voice": "fil-PH-BlessicaNeural",
+      "rate": "+0%",
+      "duration_seconds": 7.475,
+      "bytes": 239244,
+      "sha256": "7e3eaa19b9b258e72593698b4e2490e4264c3c0a0fbcdaa6398d8aba125ec36f",
+      "http_status": 200,
+      "synthesis_seconds": 1.3142
+    },
+    {
+      "id": "c_tl_vague",
+      "voice": "fil-PH-AngeloNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.0,
+      "bytes": 96044,
+      "sha256": "626690e1b45e968f4c5552d28b090a05a7b1fb34b7eca3bb52dd91d8745513dc",
+      "http_status": 200,
+      "synthesis_seconds": 0.9152
+    },
+    {
+      "id": "c_tl_declined",
+      "voice": "fil-PH-BlessicaNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.25,
+      "bytes": 104044,
+      "sha256": "8a11ca077673cc2e56b8d53df311ffd7e734f12f8eddfccf9b2641cad655fa55",
+      "http_status": 200,
+      "synthesis_seconds": 1.0997
+    },
+    {
+      "id": "c_id_symptom",
+      "voice": "id-ID-GadisNeural",
+      "rate": "+0%",
+      "duration_seconds": 7.0375,
+      "bytes": 225244,
+      "sha256": "a7bab50879e2b4848b0a1da555348a9d2d7721a9ac0c1a044648c758bd8cd31e",
+      "http_status": 200,
+      "synthesis_seconds": 1.2607
+    },
+    {
+      "id": "c_id_medication",
+      "voice": "id-ID-ArdiNeural",
+      "rate": "+0%",
+      "duration_seconds": 4.8625,
+      "bytes": 155644,
+      "sha256": "9cd764f69d5d4712530b624b7ad2a5f6971b1894d8eac7b5903cf43c173d95d5",
+      "http_status": 200,
+      "synthesis_seconds": 1.0681
+    },
+    {
+      "id": "c_id_allergy",
+      "voice": "id-ID-GadisNeural",
+      "rate": "+0%",
+      "duration_seconds": 7.0625,
+      "bytes": 226044,
+      "sha256": "fdce7524d58620ff1bac7826172079c8159b07b08c493abec011afed7aa59661",
+      "http_status": 200,
+      "synthesis_seconds": 1.2969
+    },
+    {
+      "id": "c_id_negation",
+      "voice": "id-ID-ArdiNeural",
+      "rate": "+0%",
+      "duration_seconds": 5.325,
+      "bytes": 170444,
+      "sha256": "793712182972ce948ba771f5e052463eb04381e0feb68c6f21a5073f1caa9ef4",
+      "http_status": 200,
+      "synthesis_seconds": 1.0547
+    },
+    {
+      "id": "c_id_uncertainty",
+      "voice": "id-ID-GadisNeural",
+      "rate": "+0%",
+      "duration_seconds": 7.35,
+      "bytes": 235244,
+      "sha256": "96611e37f8952a724921a615406b12051908f55e87e5988d8a512a7f71d84580",
+      "http_status": 200,
+      "synthesis_seconds": 1.2617
+    },
+    {
+      "id": "c_id_vague",
+      "voice": "id-ID-ArdiNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.075,
+      "bytes": 98444,
+      "sha256": "4ab538e9f8b1dfe24f2e3d64fcf1fad6e926c681fe57578a68c1a806d59171c9",
+      "http_status": 200,
+      "synthesis_seconds": 1.0614
+    },
+    {
+      "id": "c_id_declined",
+      "voice": "id-ID-GadisNeural",
+      "rate": "+0%",
+      "duration_seconds": 3.9875,
+      "bytes": 127644,
+      "sha256": "8e212e5c9440b2396563ca63a004a27fc446871305a4146f88cdc111753f37ae",
+      "http_status": 200,
+      "synthesis_seconds": 1.1416
+    }
+  ]
+}

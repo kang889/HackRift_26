@@ -1,0 +1,17 @@
+{
+  "fictional": true,
+  "endpoint": "POST /sessions/{id}/detect-language",
+  "contract_status": "proposed (BUILD section 7); pending R1-01 — not implemented by R2",
+  "http_status": 200,
+  "request": null,
+  "response": {
+    "language": "zh",
+    "score": 1.0,
+    "needs_confirmation": true,
+    "supported": true,
+    "needs_manual_selection": false,
+    "detected_label": "zh: Chinese",
+    "language_revision": 0
+  },
+  "suggested_ui_state": "confirming"
+}

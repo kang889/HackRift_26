@@ -1,0 +1,89 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/interpret",
+  "http_status": 200,
+  "request": {
+    "english_text": "At the moment, I take some tablets every day.",
+    "question": {
+      "question_id": "medicines",
+      "question_revision": 1,
+      "questionnaire_version": "demo-0.1-unreviewed",
+      "text": "Which medicine do you take, at what dose and how often?",
+      "fields": [
+        {
+          "name": "medication_class",
+          "description": "Reported form or generic class",
+          "role": "medication_class"
+        },
+        {
+          "name": "medication_name",
+          "description": "Specific medicine name",
+          "role": "medication_name"
+        },
+        {
+          "name": "dosage",
+          "description": "Amount with measurement unit",
+          "role": "dose"
+        },
+        {
+          "name": "frequency",
+          "description": "How often used",
+          "role": "frequency"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": "unresolved",
+    "request_id": "fx-int-2",
+    "question_id": "medicines",
+    "question_revision": 1,
+    "interpretation": {
+      "fields": {
+        "medication_class": {
+          "value": "tablets",
+          "evidence": "I take some tablets every day",
+          "assertion": "present"
+        },
+        "medication_name": {
+          "value": null,
+          "evidence": "",
+          "assertion": "insufficient_detail"
+        },
+        "dosage": {
+          "value": null,
+          "evidence": "",
+          "assertion": "insufficient_detail"
+        },
+        "frequency": {
+          "value": "every day",
+          "evidence": "I take some tablets every day",
+          "assertion": "present"
+        }
+      },
+      "uncertainty": {
+        "explicit": false,
+        "evidence": ""
+      },
+      "issues": [],
+      "seconds": 2.104,
+      "metadata": {
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "finish_reason": "stop",
+        "thinking_enabled": false
+      },
+      "provisional": true
+    },
+    "errors": [
+      {
+        "component": "qwen",
+        "code": "interpretation_requires_review",
+        "retryable": false,
+        "fields": []
+      }
+    ],
+    "requires_confirmation": true,
+    "patient_confirmed": false,
+    "accepted_record": false
+  }
+}

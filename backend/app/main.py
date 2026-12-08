@@ -1,11 +1,335 @@
-"""Minimal local API entrypoint."""
+"""HTTP routes (R1-04/05). Model, TTS and summary services are injected.
 
-from fastapi import FastAPI
+R2-07 passes the real services to create_app(); without them the matching
+routes answer 503 while manual language selection and skip/stop still work.
+"""
 
-app = FastAPI(title="Voice Survey API")
+import os
+import secrets
+import threading
+from dataclasses import asdict
+from datetime import UTC, datetime
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, File, Form, Header, Response, UploadFile
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from app import ai, demo
+from app.audio import AudioError, AudioPreprocessor
+from app.inference.tts import AzureTtsAdapter
+from app.inference.types import InferenceFailure
+from app.language_id import (
+    InvalidLanguage,
+    LanguageConflict,
+    LanguageIdUnavailable,
+    SessionLanguageService,
+)
+from app.repository import SqliteStore
+from app.service.client import AiServiceClient
+from app.sessions import ApiError, Engine
+from app.summary import make_summarizer
+from app.survey import load_survey
+
+MAX_AUDIO_BYTES = 3_000_000
+MAX_BODY_BYTES = MAX_AUDIO_BYTES + 64_000  # Multipart overhead.
+
+RequestId = Annotated[str, Field(min_length=1, max_length=128)]
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    """Report that the API process is responding."""
-    return {"status": "ok"}
+class CreateSession(BaseModel):
+    survey_id: str
+    consent: Literal[True]
+
+
+class ConfirmLanguage(BaseModel):
+    language: str
+    expected_language_revision: int | None = None
+    source: Literal["detected", "manual"] = "detected"
+
+
+class Decision(BaseModel):
+    revision: int
+    request_id: RequestId
+    action: str
+
+
+class QuestionDecision(BaseModel):
+    question_revision: int
+    request_id: RequestId
+    action: str
+
+
+class Correction(BaseModel):
+    revision: int
+    request_id: RequestId
+    native_text: Annotated[str, Field(max_length=4000)] | None = None
+    structured_correction: dict[str, dict] | None = None
+
+
+class Verification(BaseModel):
+    status: Literal["verified", "needs_correction"]
+    reviewer: Annotated[str, Field(min_length=1, max_length=80)]
+    note: Annotated[str, Field(max_length=1000)] = ""
+
+
+class BodyLimit:
+    """Reject oversized bodies while streaming, before they are buffered."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        too_large = JSONResponse({"error": "request_too_large"}, 413)
+        length = dict(scope["headers"]).get(b"content-length", b"0")
+        if not length.isdigit() or int(length) > MAX_BODY_BYTES:
+            return await too_large(scope, receive, send)
+        chunks, total, more = [], 0, True
+        while more:
+            message = await receive()
+            if message["type"] != "http.request":
+                return
+            chunks.append(message.get("body", b""))
+            total += len(chunks[-1])
+            more = message.get("more_body", False)
+            if total > MAX_BODY_BYTES:
+                return await too_large(scope, receive, send)
+        body = [{"type": "http.request", "body": b"".join(chunks), "more_body": False}]
+
+        async def replay():
+            return body.pop() if body else await receive()
+
+        await self.app(scope, replay, send)
+
+
+def _same(given, expected):
+    return secrets.compare_digest((given or "").encode(), expected.encode())
+
+
+def create_app(
+    *,
+    inference=None,
+    identifier=None,
+    preprocessor=None,
+    tts=None,
+    summarizer=None,
+    store=None,
+    survey=None,
+):
+    app = FastAPI(title="Voice Survey API")
+    app.add_middleware(BodyLimit)
+    engine = Engine(survey or load_survey(), store, inference)
+    summarizer = summarizer or make_summarizer(engine.survey)
+    preprocessor = preprocessor or AudioPreprocessor()
+    tts = tts or AzureTtsAdapter()
+    languages = SessionLanguageService(preprocessor, identifier, engine)
+
+    def error(status, code):
+        return JSONResponse({"error": code}, status)
+
+    app.add_exception_handler(ApiError, lambda _, e: error(e.status, e.code))
+    app.add_exception_handler(AudioError, lambda _, e: error(e.http_status, e.code))
+    app.add_exception_handler(LanguageConflict, lambda _, e: error(409, str(e)))
+    app.add_exception_handler(InvalidLanguage, lambda _, e: error(422, str(e)))
+    app.add_exception_handler(LanguageIdUnavailable, lambda _, e: error(503, str(e)))
+    app.add_exception_handler(InferenceFailure, lambda _, e: error(503, e.code))
+
+    # --- authorisation ---
+
+    def proxy(x_backend_secret: Annotated[str | None, Header()] = None):
+        expected = os.environ.get("BACKEND_SHARED_SECRET")
+        if not expected:  # Fail closed unless local development opts out.
+            if os.environ.get("ALLOW_NO_PROXY_SECRET") == "1":
+                return
+            raise ApiError(503, "backend_secret_not_configured")
+        if not _same(x_backend_secret, expected):
+            raise ApiError(401, "unauthorized")
+
+    def bearer(authorization):
+        scheme, _, token = (authorization or "").partition(" ")
+        return token if scheme.lower() == "bearer" else ""
+
+    def patient(
+        session_id: str,
+        _: Annotated[None, Depends(proxy)],
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        engine.authorize(session_id, bearer(authorization))
+        return session_id
+
+    def admin(
+        _: Annotated[None, Depends(proxy)],
+        authorization: Annotated[str | None, Header()] = None,
+    ):
+        expected = os.environ.get("ADMIN_TOKEN")
+        if not expected:
+            raise ApiError(503, "admin_not_configured")
+        if not _same(bearer(authorization), expected):
+            raise ApiError(401, "unauthorized")
+
+    Patient = Annotated[str, Depends(patient)]
+
+    # --- routes (sync handlers run in FastAPI's threadpool) ---
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        """Report that the API process is responding."""
+        return {"status": "ok"}
+
+    @app.post("/sessions", dependencies=[Depends(proxy)])
+    def create_session(body: CreateSession):
+        return engine.create_session(body.survey_id)
+
+    @app.get("/sessions/{session_id}")
+    def get_session(session_id: Patient):
+        return engine.view(session_id)
+
+    @app.post("/sessions/{session_id}/detect-language")
+    def detect_language(session_id: Patient, audio: Annotated[UploadFile, File()]):
+        if identifier is None:
+            raise ApiError(503, "language_detection_unavailable")
+        data = audio.file.read(MAX_AUDIO_BYTES + 1)
+        return languages.detect_language(session_id, data, audio.content_type)
+
+    @app.post("/sessions/{session_id}/confirm-language")
+    def confirm_language(session_id: Patient, body: ConfirmLanguage):
+        state = languages.confirm_language(
+            session_id,
+            body.language,
+            expected_language_revision=body.expected_language_revision,
+            source=body.source,
+        )
+        if warm := getattr(inference, "warm", None):
+            threading.Thread(target=warm, daemon=True).start()
+        return {
+            "language": state.language,
+            "language_revision": state.revision,
+            "question": engine.view(session_id)["question"],
+        }
+
+    @app.post("/sessions/{session_id}/answers")
+    def answer(
+        session_id: Patient,
+        audio: Annotated[UploadFile, File()],
+        question_id: Annotated[str, Form()],
+        request_id: Annotated[str, Form(min_length=1, max_length=128)],
+        pending_id: Annotated[str | None, Form()] = None,
+        revision: Annotated[int | None, Form()] = None,
+    ):
+        return engine.submit_audio(
+            session_id,
+            question_id,
+            request_id,
+            audio.file.read(MAX_AUDIO_BYTES + 1),
+            audio.content_type,
+            preprocessor,
+            pending_id,
+            revision,
+        )
+
+    @app.post("/sessions/{session_id}/answers/{pending_id}/confirm")
+    def decide(session_id: Patient, pending_id: str, body: Decision):
+        return engine.decide(
+            session_id, pending_id, body.revision, body.request_id, body.action
+        )
+
+    @app.post("/sessions/{session_id}/answers/{pending_id}/corrections")
+    def correct(session_id: Patient, pending_id: str, body: Correction):
+        return engine.correct(
+            session_id,
+            pending_id,
+            body.revision,
+            body.request_id,
+            body.native_text,
+            body.structured_correction,
+        )
+
+    @app.post("/sessions/{session_id}/questions/{question_id}/decision")
+    def decide_question(session_id: Patient, question_id: str, body: QuestionDecision):
+        return engine.decide_question(
+            session_id,
+            question_id,
+            body.question_revision,
+            body.request_id,
+            body.action,
+        )
+
+    @app.post("/sessions/{session_id}/stop")
+    def stop(session_id: Patient):
+        return engine.stop(session_id)
+
+    @app.get("/sessions/{session_id}/prompts/{prompt_id}/audio")
+    def prompt_audio(session_id: Patient, prompt_id: str):
+        # Only server-stored prompt text is ever spoken.
+        with engine.store.transaction(session_id) as s:
+            prompt = s.prompts.get(prompt_id)
+        if prompt is None:
+            raise ApiError(404, "prompt_not_found")
+        speech = tts.synthesize(
+            prompt["text"],
+            prompt["language"],
+            prompt["kind"],
+            prompt_id=prompt.get("cache_key"),
+        )
+        return Response(
+            speech.audio,
+            media_type=speech.content_type,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.post("/sessions/{session_id}/summary")
+    def summary(session_id: Patient):
+        with engine.store.transaction(session_id) as s:
+            if s.status != "complete":
+                raise ApiError(409, "session_not_complete")
+        return {"status": "ok", "summary_en": summarizer(s), "method": "template"}
+
+    @app.get("/admin/responses", dependencies=[Depends(admin)])
+    def responses(offset: int = 0, limit: int = 20):
+        offset, limit = max(offset, 0), min(max(limit, 1), 100)
+        hidden = {"token_hash", "requests", "prompts"}
+        return {
+            "offset": offset,
+            "responses": [
+                {
+                    **{k: v for k, v in asdict(s).items() if k not in hidden},
+                    "summary_en": summarizer(s),
+                }
+                for s in engine.store.page(offset, limit)
+            ],
+        }
+
+    @app.post(
+        "/admin/sessions/{session_id}/answers/{question_id}/verification",
+        dependencies=[Depends(admin)],
+    )
+    def verify(session_id: str, question_id: str, body: Verification):
+        # Recorded beside the patient's answer; it never edits that answer.
+        with engine.store.transaction(session_id) as s:
+            record = s.answers.get(question_id)
+            if record is None:
+                raise ApiError(404, "answer_not_found")
+            record["paramedic_verification_status"] = body.status
+            record["paramedic_reviewer"] = body.reviewer
+            record["paramedic_note"] = body.note
+            record["paramedic_reviewed_at"] = datetime.now(UTC).isoformat()
+        return {"status": body.status}
+
+    return app
+
+
+def _from_environment():
+    if os.environ.get("DEMO_MODE") == "1":
+        options = demo.services()
+    elif os.environ.get("AI_SERVICE_TOKEN"):
+        options = ai.services(AiServiceClient())  # Also reads AI_SERVICE_URL.
+    else:
+        options = {}
+    if path := os.environ.get("SURVEY_DB"):
+        options["store"] = SqliteStore(path)
+    return create_app(**options)
+
+
+app = _from_environment()

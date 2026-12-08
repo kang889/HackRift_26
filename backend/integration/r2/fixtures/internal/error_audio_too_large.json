@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/answers/infer",
+  "http_status": 413,
+  "request": null,
+  "response": {
+    "status": "error",
+    "request_id": "fx-err-4",
+    "error": {
+      "component": "audio",
+      "code": "audio_too_large",
+      "retryable": false,
+      "fields": []
+    }
+  }
+}

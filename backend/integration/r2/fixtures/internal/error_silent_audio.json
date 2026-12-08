@@ -1,0 +1,16 @@
+{
+  "fictional": true,
+  "endpoint": "POST /v1/audio/detect-language",
+  "http_status": 422,
+  "request": null,
+  "response": {
+    "status": "error",
+    "request_id": "fx-err-5",
+    "error": {
+      "component": "audio",
+      "code": "silent_or_too_quiet_audio",
+      "retryable": false,
+      "fields": []
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "checkpoint": "R2-06",
+  "description": "Azure Speech TTS adapter CPU-only smoke test",
+  "tested_at_utc": "2026-12-08T12:21:15.204660+00:00",
+  "secret": "azure-speech",
+  "cpu_only": true,
+  "gpu": null,
+  "modal_app_id": "ap-SPMzgSS1VeIEk1K6Jgs0lI",
+  "modal_app_state": "stopped",
+  "modal_tasks": 0,
+  "scale_to_zero": true,
+  "output_format": "audio-24khz-48kbitrate-mono-mp3",
+  "content_type": "audio/mpeg",
+  "success": true,
+  "verified_languages": ["en", "zh", "ms", "ta", "bn", "tl", "id"],
+  "confirmation_not_cached": true,
+  "samples": [
+    {"language": "en", "voice": "en-SG-LunaNeural", "locale": "en-SG", "bytes": 16848, "synthesis_seconds": 1.473, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "zh", "voice": "zh-CN-XiaoxiaoNeural", "locale": "zh-CN", "bytes": 15840, "synthesis_seconds": 0.665, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "ms", "voice": "ms-MY-YasminNeural", "locale": "ms-MY", "bytes": 21888, "synthesis_seconds": 0.702, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "ta", "voice": "ta-SG-VenbaNeural", "locale": "ta-SG", "bytes": 12960, "synthesis_seconds": 0.716, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "bn", "voice": "bn-IN-TanishaaNeural", "locale": "bn-IN", "bytes": 17568, "synthesis_seconds": 0.717, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "tl", "voice": "fil-PH-BlessicaNeural", "locale": "fil-PH", "bytes": 18432, "synthesis_seconds": 0.682, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true},
+    {"language": "id", "voice": "id-ID-GadisNeural", "locale": "id-ID", "bytes": 19584, "synthesis_seconds": 0.686, "cache_hit_on_repeat": true, "mp3_frame_sync": "0xFFF3", "success": true}
+  ],
+  "local_tests": {"framework": "unittest", "new_r2_06_tests": 20, "total_backend_tests": 95, "all_passed": true},
+  "notes": "Fictional non-sensitive prompts only. Prior en/zh/ms/ta voices reused from the R2-01 smoke; bn/tl/id voices (bn-IN-TanishaaNeural, fil-PH-BlessicaNeural, id-ID-GadisNeural) were verified available and synthesized successfully in this run. Synthesis latency is a single smoke observation, not a benchmark. Audio was heard-check pending; successful synthesis does not establish pronunciation or clinical-language quality."
+}

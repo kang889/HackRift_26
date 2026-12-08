@@ -1,0 +1,134 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+// Limits match R2-04 (backend/app/audio.py).
+const MAX_BYTES = 3_000_000;
+const MIN_MS = 300;
+const MAX_MS = 19_500;
+const MIME_TYPES = [
+  "audio/webm;codecs=opus",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+  "audio/webm",
+];
+
+export type RecorderStatus = "idle" | "starting" | "recording";
+// Keys into audio-copy, plus "short" which only hold-to-talk needs.
+export type RecorderError =
+  | "denied"
+  | "missing"
+  | "busy"
+  | "failed"
+  | "unsupported"
+  | "empty"
+  | "oversized"
+  | "short";
+
+function describe(error: unknown): RecorderError {
+  const name = error instanceof DOMException ? error.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+  if (name === "NotFoundError") return "missing";
+  if (name === "NotReadableError") return "busy";
+  return "failed";
+}
+
+export function useRecorder(onRecorded: (audio: Blob) => void) {
+  const [status, setStatus] = useState<RecorderStatus>("idle");
+  const [error, setError] = useState<RecorderError | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  // Bumped on release/cancel so a late permission grant never starts recording.
+  const attempt = useRef(0);
+  const discard = useRef(false);
+  const deliver = useRef(onRecorded);
+
+  useEffect(() => {
+    deliver.current = onRecorded;
+  }, [onRecorded]);
+
+  const stop = useCallback((keep: boolean = true) => {
+    attempt.current += 1;
+    window.clearTimeout(timer.current);
+    discard.current = !keep;
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    else setStatus("idle");
+  }, []);
+
+  const start = useCallback(async () => {
+    if (recorder.current?.state === "recording") return;
+    setError(null);
+    // mediaDevices is missing on plain http except localhost.
+    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
+      setError("unsupported");
+      return;
+    }
+    const mine = ++attempt.current;
+    setStatus("starting");
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (reason) {
+      setError(describe(reason));
+      setStatus("idle");
+      return;
+    }
+    const release = () => stream.getTracks().forEach((track) => track.stop());
+    if (mine !== attempt.current) {
+      release();
+      return;
+    }
+    try {
+      const next = new MediaRecorder(stream, {
+        mimeType: MIME_TYPES.find((type) =>
+          MediaRecorder.isTypeSupported(type),
+        ),
+        audioBitsPerSecond: 64_000,
+      });
+      const chunks: Blob[] = [];
+      const started = performance.now();
+      next.ondataavailable = (event) => chunks.push(event.data);
+      next.onstop = () => {
+        release();
+        setStatus("idle");
+        if (discard.current) return;
+        const audio = new Blob(chunks, { type: next.mimeType });
+        if (audio.size === 0) {
+          setError("empty");
+        } else if (performance.now() - started < MIN_MS) {
+          setError("short");
+        } else if (audio.size > MAX_BYTES) {
+          setError("oversized");
+        } else {
+          deliver.current(audio);
+        }
+      };
+      // An unplugged microphone still delivers what was captured.
+      stream.getAudioTracks()[0]?.addEventListener("ended", () => stop());
+      discard.current = false;
+      next.start();
+      recorder.current = next;
+      setStatus("recording");
+      timer.current = window.setTimeout(() => stop(), MAX_MS);
+    } catch (reason) {
+      release();
+      setError(describe(reason));
+      setStatus("idle");
+    }
+  }, [stop]);
+
+  useEffect(() => {
+    // Release the microphone on tab switch, navigation or unmount.
+    const cancel = () => stop(false);
+    const hidden = () => document.hidden && cancel();
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", cancel);
+    return () => {
+      cancel();
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", cancel);
+    };
+  }, [stop]);
+
+  return { status, error, start, stop };
+}

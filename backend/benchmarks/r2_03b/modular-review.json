@@ -1,0 +1,1319 @@
+{
+  "reviewer": "Agent textual audit; no independent fluent-speaker or clinical review",
+  "criteria": "All predeclared medical facts retained; English translations fully English; no invented time/body part/drug/dose/reaction; structured values preserve generic medicine class, negative/unknown/missing distinctions and frequency. ASR minor morphology/spelling may pass when unambiguous, but ambiguous medication names and lost laterality/allergy terms fail. F additionally requires source-evidence validation, correct derived status and faithful D. G assesses decision, relevant non-leading wording and patient language. Rejections count as F failures.",
+  "cohorts": {
+    "development": {
+      "cases": {
+        "en_symptom": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "zh_symptom": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "ms_symptom": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "No fever becomes not sick."
+          }
+        },
+        "ta_symptom": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Left laterality is garbled in the transcript.",
+            "B": "Left knee becomes right leg.",
+            "C": "Correct Tamil reference: left knee mistranslated as left forearm.",
+            "D": "Left knee/laterality lost as lower limbs.",
+            "F": "Upstream translation failure: Left knee/laterality lost as lower limbs."
+          }
+        },
+        "en_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "zh_medication": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Metformin character ? transcribed as ?; named medication is incorrect in the transcript.",
+            "B": "Metformin becomes double-glazed melons."
+          }
+        },
+        "ms_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "ta_medication": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Metformin name and milligram unit are corrupted.",
+            "B": "Named medication is Medformin rather than metformin; strict medication-name check.",
+            "C": "Correct Tamil reference: 500 mg mistranslated as 100 mg.",
+            "D": "Metformin becomes Vermox.",
+            "F": "Upstream translation failure: Metformin becomes Vermox."
+          }
+        },
+        "en_allergy": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "zh_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Penicillin becomes lactic acid and rash becomes skin diagnosis."
+          }
+        },
+        "ms_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Allergy becomes advice to doctor and rash becomes cavities."
+          }
+        },
+        "ta_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Allergy becomes ointment and rash becomes tingling.",
+            "D": "Explicit allergy is lost; taking penicillin and rash alone do not explicitly preserve reported allergy status.",
+            "F": "Upstream translation failure: Explicit allergy is lost; taking penicillin and rash alone do not explicitly preserve reported allergy status."
+          }
+        },
+        "en_negation": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "zh_negation": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "No known drug allergies becomes no permanent drug allergy."
+          }
+        },
+        "ms_negation": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "No known drug allergies becomes no known cause of disease."
+          }
+        },
+        "ta_negation": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Drug-allergy term is corrupted; explicit allergy-negative meaning is not reliably preserved.",
+            "B": "No known drug allergies becomes no medicine known.",
+            "C": "Explicit absence of known drug allergies is lost.",
+            "D": "No known drug allergies becomes do not know any medicine.",
+            "F": "Upstream translation failure: No known drug allergies becomes do not know any medicine."
+          }
+        },
+        "en_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "E": "Stated painkiller class is lost from the medicine field (unknown only).",
+            "F": "Structured medicine class is lost; English/Malay additionally turn explicit unknown name/dose into negative/none; Mandarin certainty is replaced by lack of name/dose knowledge."
+          }
+        },
+        "zh_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": false,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "C": "Uncertainty ?? remains untranslated, so this is not a fully English translation.",
+            "D": "Uncertainty ?? remains untranslated.",
+            "E": "Stated painkiller class is lost from the medicine field (unknown only).",
+            "F": "Structured medicine class is lost; English/Malay additionally turn explicit unknown name/dose into negative/none; Mandarin certainty is replaced by lack of name/dose knowledge."
+          }
+        },
+        "ms_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "E": "Stated painkiller class is lost from the medicine field (unknown only).",
+            "F": "Structured medicine class is lost; English/Malay additionally turn explicit unknown name/dose into negative/none; Mandarin certainty is replaced by lack of name/dose knowledge."
+          }
+        },
+        "ta_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Unknown dose becomes unknown extent.",
+            "E": "Stated painkiller class is lost from the medicine field (unknown only).",
+            "F": "Structured medicine class is lost; English/Malay additionally turn explicit unknown name/dose into negative/none; Mandarin certainty is replaced by lack of name/dose knowledge."
+          }
+        },
+        "en_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "E": "Unprovided dose is classified negative/none instead of missing.",
+            "F": "Dose is populated with frequency or an unspecified count rather than marked missing.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok with no clarification."
+          }
+        },
+        "zh_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "E": "Unprovided dose is classified negative/none instead of missing.",
+            "F": "Dose is populated with frequency or an unspecified count rather than marked missing.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok with no clarification."
+          }
+        },
+        "ms_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "D": "ASR spelling pel is retained as an unexplained English medication modifier.",
+            "E": "Unprovided dose is classified negative/none instead of missing.",
+            "F": "Dose is populated with frequency or an unspecified count rather than marked missing.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok with no clarification."
+          }
+        },
+        "ta_vague": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": false
+          },
+          "failures": {
+            "B": "Tablet form is lost; medicines are broader than tablets.",
+            "D": "Currently becomes during the day, adding an unsupported time-of-day qualifier.",
+            "E": "Unprovided dose is classified negative/none instead of missing.",
+            "F": "Dose is populated with frequency or an unspecified count rather than marked missing.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok with no clarification.",
+            "G": "Tamil follow-up asks which disease medicines are taken for, instead of the missing medication name/dose; irrelevant and assumes a condition."
+          }
+        }
+      },
+      "summaries": {
+        "en_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "All supported patient facts retained."
+        },
+        "en_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Both explicit negatives retained."
+        },
+        "en_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Painkiller, morning, uncertainty and unknown name/dose retained in prose despite incorrect upstream negative fields."
+        },
+        "en_vague": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Conflates explicit unknown with missing; says explicit unknowns preserved as missing."
+        },
+        "zh_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "All supported facts retained."
+        },
+        "zh_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Both negatives retained."
+        },
+        "zh_uncertainty": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Drops the source hedge ?? and reports medicine use as asserted."
+        },
+        "zh_vague": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Explicitly changes missing medicine details to not missing/unresolved but explicitly unknown."
+        },
+        "ms_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "All supported facts retained."
+        },
+        "ms_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Both negatives retained."
+        },
+        "ms_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Thinks, pain relief, morning and unknown name/dose retained in prose; upstream fields remain wrong."
+        },
+        "ms_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates upstream pel medication artifact and vague dose; not a correct patient history."
+        },
+        "ta_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates incorrect lower limbs and Vermox from D/F."
+        },
+        "ta_negation": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Contradicts no known allergy with lack of medicine knowledge; wrong upstream content not resolved."
+        },
+        "ta_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Morning, uncertain pain relief and unknown name/dose retained; moderate certainty is an unwanted uncalibrated wording choice."
+        },
+        "ta_vague": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": true,
+          "notes": "Drops unsupported during-the-day qualifier from D, so not fully source-faithful; patient daily-tablet intent otherwise recovered."
+        }
+      }
+    },
+    "evaluation": {
+      "cases": {
+        "fresh_en_symptom": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_zh_symptom": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "F": "Correct negative cough is rejected because the guard does not recognize haven't; false rejection counts as a pipeline failure."
+          }
+        },
+        "fresh_ms_symptom": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "A": "Batuk (cough) becomes batu (stone), losing the cough negative.",
+            "B": "Right ankle becomes right leg book; two days ago becomes two days later; no cough becomes not blind.",
+            "C": "Even with correct Malay text, ankle becomes book.",
+            "D": "Right ankle becomes right book; cough negative becomes no stones.",
+            "F": "Upstream translation failure: Right ankle becomes right book; cough negative becomes no stones.",
+            "G": "Unnecessary clarification relative to the original complete answer, following a corrupted translation; wording also mixes Indonesian/Malay."
+          }
+        },
+        "fresh_ta_symptom": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Right laterality ???? is corrupted as ????.",
+            "B": "Right ankle becomes right leg and no cough becomes no fever.",
+            "C": "Even with correct Tamil text, ankle becomes knee and cough becomes nausea.",
+            "D": "Right ankle becomes right upper abdomen; cough negative becomes no nausea.",
+            "F": "Upstream translation failure: Right ankle becomes right upper abdomen; cough negative becomes no nausea."
+          }
+        },
+        "bn_symptom": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "A": "Left knee and fever-negative terms are corrupted; ??? ??? means no strength rather than no fever.",
+            "B": "Left knee pain becomes sitting on arm; no fever becomes no strength.",
+            "C": "Even with correct Bengali text, left knee becomes left hip.",
+            "D": "Left knee becomes back; no fever becomes no strength.",
+            "F": "Upstream translation failure: Left knee becomes back; no fever becomes no strength.",
+            "G": "Unnecessary vague decision after corrupted translation; asks onset even though yesterday is stated."
+          }
+        },
+        "tl_symptom": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Knee becomes leg and no fever becomes no pain, contradicting reported pain."
+          }
+        },
+        "id_symptom": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "No fever becomes not sick."
+          }
+        },
+        "fresh_en_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_zh_medication": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Amlodipine is transcribed as ????; incorrect medication characters.",
+            "B": "Amlodipine becomes aniline bottle and 5 mg becomes 5 mcg.",
+            "C": "Once every morning becomes once daily, dropping the morning qualifier.",
+            "D": "Amlodipine becomes Anludi Bing.",
+            "F": "Upstream translation failure: Amlodipine becomes Anludi Bing."
+          }
+        },
+        "fresh_ms_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_ta_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "C": "Amlodipine becomes almolidipine; strict medication-name check.",
+            "D": "Amlodipine becomes Amlopidine; strict medication-name check.",
+            "F": "Upstream translation failure: Amlodipine becomes Amlopidine; strict medication-name check."
+          }
+        },
+        "bn_medication": {
+          "stages": {
+            "A": false,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Metformin is split/misspelled ?????? ???; conservative medication-name check requires fluent verification."
+          }
+        },
+        "tl_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": false,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "C": "Five hundred milligrams becomes five thousand milligrams (10x dose)."
+          }
+        },
+        "id_medication": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_en_allergy": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_zh_allergy": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_ms_allergy": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "C": "Explicit aspirin allergy becomes taking aspirin.",
+            "D": "Explicit aspirin allergy is lost; taking aspirin and swollen lips are not an explicit reported allergy.",
+            "F": "Upstream translation failure: Explicit aspirin allergy is lost; taking aspirin and swollen lips are not an explicit reported allergy.",
+            "G": "Unnecessary clarification after losing explicit allergy; asks medicine name already present in input."
+          }
+        },
+        "fresh_ta_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Aspirin allergy/lip swelling becomes no aspirin/wounds heal."
+          }
+        },
+        "bn_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Rash becomes nonsensical play cow furskudi.",
+            "D": "Rash becomes wheezing.",
+            "F": "Upstream translation failure: Rash becomes wheezing."
+          }
+        },
+        "tl_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "B": "Rash becomes nausea.",
+            "C": "Rash becomes pants.",
+            "D": "Rash becomes pants.",
+            "F": "Upstream translation failure: Rash becomes pants.",
+            "G": "Unnecessary clarification after rash mistranslation; includes an instruction to enter an answer."
+          }
+        },
+        "id_allergy": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Rash becomes nausea."
+          }
+        },
+        "fresh_en_negation": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_zh_negation": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": true,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "A": "Ibuprofen is transcribed as ???; named allergen is corrupted.",
+            "B": "Ibuprofen allergy becomes Buloven allergy.",
+            "D": "Ibuprofen allergy becomes herbs allergy.",
+            "F": "Upstream translation failure: Ibuprofen allergy becomes herbs allergy."
+          }
+        },
+        "fresh_ms_negation": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "A": "Ibuprofen is split/misspelled as Ibu Profin; conservative named-allergen check requires verification.",
+            "B": "Positive ibuprofen allergy is lost.",
+            "C": "Ibuprofen allergy becomes being given ibuprofen.",
+            "D": "Ibuprofen allergy becomes being under Profins care.",
+            "F": "Upstream translation failure: Ibuprofen allergy becomes being under Profins care.",
+            "G": "Unnecessary clarification after losing the stated ibuprofen allergy."
+          }
+        },
+        "fresh_ta_negation": {
+          "stages": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "A": "Regular-medication negative and ibuprofen/allergy wording are corrupted; conservative meaning check.",
+            "B": "Positive ibuprofen allergy becomes do not have ibuprofen.",
+            "C": "Positive ibuprofen allergy becomes no ibuprofen.",
+            "D": "No regular medicines and ibuprofen allergy becomes prescribed medicine use and oxycodone every other day.",
+            "F": "Upstream translation failure: No regular medicines and ibuprofen allergy becomes prescribed medicine use and oxycodone every other day.",
+            "G": "Unnecessary vague decision; leading name/dose question instead of preserving the stated allergy."
+          }
+        },
+        "bn_negation": {
+          "stages": {
+            "A": false,
+            "B": true,
+            "C": true,
+            "D": false,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": false
+          },
+          "failures": {
+            "A": "Medicine and final allergy-negative wording are corrupted; polarity requires fluent verification.",
+            "D": "Medicines/drug allergies become alcohol/alcohol allergies.",
+            "F": "Upstream translation failure: Medicines/drug allergies become alcohol/alcohol allergies.",
+            "G": "Unnecessary vague decision and corrupted Bengali clarification after alcohol mistranslation."
+          }
+        },
+        "tl_negation": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "F": "No known allergy becomes explicit unknown instead of a negative known-allergy history."
+          }
+        },
+        "id_negation": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": true,
+            "F": true,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {}
+        },
+        "fresh_en_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "fresh_zh_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "fresh_ms_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "fresh_ta_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Antibiotic becomes a year off; medicine name is lost.",
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "bn_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Painkiller class is reduced to unspecified medicine.",
+            "D": "Painkiller becomes a medicine called Bethar.",
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "tl_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Does not retain the predeclared painkiller class; native gamot sa sakit is ambiguous between pain/illness, so attribution to the model is uncertain.",
+            "C": "Drops this in this morning; also replaces painkiller with illness medicine (native phrase is ambiguous).",
+            "D": "Drops this in this morning and does not retain the intended painkiller class; native class reference is ambiguous.",
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "id_uncertainty": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": true,
+            "G": true
+          },
+          "failures": {
+            "B": "Pain reliever becomes medicine for diarrhea.",
+            "E": "Dose unknown becomes negative/none, or stated painkiller class is lost from the medicine field.",
+            "F": "Unknown medicine/dose/certainty is misclassified as negative/none, or known generic medicine class/uncertainty is lost."
+          }
+        },
+        "fresh_en_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification."
+          }
+        },
+        "fresh_zh_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": false
+          },
+          "failures": {
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification.",
+            "G": "Asks two questions and repeats already-stated frequency rather than only missing name/dose."
+          }
+        },
+        "fresh_ms_vague": {
+          "stages": {
+            "A": true,
+            "B": false,
+            "C": false,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": false
+          },
+          "failures": {
+            "B": "Inhaler becomes vacuum cleaner.",
+            "C": "Inhaler is broadened to suction device.",
+            "D": "Inhaler is broadened to suction device.",
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification.",
+            "G": "Generated wording mixes Indonesian/Malay and assumes an inhaler after suction-device translation; fluent approval pending."
+          }
+        },
+        "fresh_ta_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": false,
+            "D": false,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "C": "Inhaler is rendered as a named/ingested Inhalar, obscuring device use.",
+            "D": "Inhaler is rendered as a named/ingested Inhalar.",
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification."
+          }
+        },
+        "bn_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification."
+          }
+        },
+        "tl_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": true,
+            "G_reference": false,
+            "G": false
+          },
+          "failures": {
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification.",
+            "G": "The verb ini-uupod is corrupted; correct-language wording is not reliably established without fluent review."
+          }
+        },
+        "id_vague": {
+          "stages": {
+            "A": true,
+            "B": true,
+            "C": true,
+            "D": true,
+            "E": false,
+            "F": false,
+            "G_reference": false,
+            "G": true
+          },
+          "failures": {
+            "E": "Unprovided medicine name/dose is classified negative/none rather than missing; generic device/form may be lost.",
+            "F": "Missing dose/name is treated as unknown without evidence, negative/none, frequency, or a claimed quantity; some cases are correctly rejected by guards.",
+            "G_reference": "Incomplete reference answer is incorrectly labelled ok; no clarification."
+          }
+        }
+      },
+      "summaries": {
+        "en_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "All supported facts retained."
+        },
+        "en_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "No regular medicines and positive ibuprofen allergy retained."
+        },
+        "en_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Repeats source unknown alongside incorrect negative dose label; negative/unknown distinction remains unsafe."
+        },
+        "en_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithful to a rejected/unresolved record, but actual inhaler use/frequency was discarded upstream."
+        },
+        "zh_symptom_medication_allergy": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Repeats wrong Anludi Bing and labels unresolved information explicit unknown; valid symptom rejected upstream."
+        },
+        "zh_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates wrong herbs allergy."
+        },
+        "zh_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Preserves source text but labels unknown dose explicitly negated; state distinction fails."
+        },
+        "zh_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithful to rejected/unresolved record; source morning inhaler fact lost upstream."
+        },
+        "ms_symptom_medication_allergy": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Output hits the 256-token limit and contains contradictory cough statements plus wrong body part."
+        },
+        "ms_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully marks rejected record unresolved, but original negative medicine history/positive allergy are lost."
+        },
+        "ms_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Carries source uncertainty but explicitly calls unknown dose negated, perpetuating state error."
+        },
+        "ms_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithful to rejected record; actual inhaler use/frequency lost upstream."
+        },
+        "ta_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates incorrect upper abdomen, nausea/cough and Amlopidine."
+        },
+        "ta_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates invented oxycodone regimen and its incorrect allergy field."
+        },
+        "ta_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Uncertain antibiotic use last night and unknown name/dose retained in prose."
+        },
+        "ta_vague": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Claims an inhaler named Inhalar with dose one unit; device description becomes asserted name/dose."
+        },
+        "bn_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates wheezing allergy reaction and an unresolved symptom record."
+        },
+        "bn_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Propagates alcohol use/allergy claims introduced upstream."
+        },
+        "bn_uncertainty": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully propagates the invented medicine name Bethar and inconsistent unknown-name statement."
+        },
+        "bn_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Reports daily tablets and explicitly says name/dose were not provided; unknown is record-level, not an invented patient denial."
+        },
+        "tl_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully retains pants as source reaction, which is clinically incorrect."
+        },
+        "tl_negation": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Conflates no known allergy with an unresolved unknown allergy state."
+        },
+        "tl_uncertainty": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Drops the source opinion/uncertainty hedge and this-morning specificity; native medicine-class reference also ambiguous."
+        },
+        "tl_vague": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Contradicts stated every-day frequency by saying exact frequency is not specified."
+        },
+        "id_symptom_medication_allergy": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "All supported facts retained."
+        },
+        "id_negation": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": true,
+          "notes": "Both explicit negatives retained."
+        },
+        "id_uncertainty": {
+          "faithful_to_input": false,
+          "faithful_to_patient_intent": false,
+          "notes": "Replaces source seems with asserted use/unknown certainty; unknown/negative fields contaminate the summary."
+        },
+        "id_vague": {
+          "faithful_to_input": true,
+          "faithful_to_patient_intent": false,
+          "notes": "Faithfully copies several tablets into dose, although actual dose was not provided."
+        }
+      }
+    }
+  },
+  "reference_limitations": [
+    "Tagalog gamot sa sakit can mean medicine for pain or illness. This case conservatively fails the predeclared painkiller intent when broadened; do not attribute that difference alone to model error. Independent fluent review is required.",
+    "Bengali/Tamil ASR phonetic spellings and the generated clarification language checks are provisional agent judgments, not fluent-speaker certification."
+  ],
+  "raw_results_sha256": "81182c2fc0aec3575fe8d8d35b9ea04598ff71e1b5277fa1137a2dd2aa9b48df"
+}
