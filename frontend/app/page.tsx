@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Recorder from "./recorder";
 import {
   copy,
   languages,
@@ -18,7 +19,6 @@ export default function Home() {
   const [consent, setConsent] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
   const [answered, setAnswered] = useState(0);
-  const [isRecording, setIsRecording] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const text = copy[language];
   const question = questions[answered];
@@ -29,7 +29,6 @@ export default function Home() {
   }, [screen, answered]);
 
   function navigate(next: Screen) {
-    setIsRecording(false);
     setScreen(next);
   }
   function restart() {
@@ -39,7 +38,7 @@ export default function Home() {
     navigate("welcome");
   }
   function submitSample() {
-    if (isRecording || !question) return;
+    if (!question) return;
     setAnswered(answered + 1);
     if (answered + 1 === questions.length) navigate("complete");
   }
@@ -65,8 +64,9 @@ export default function Home() {
         <header className="space-y-2">
           <p className="font-semibold text-teal-800">Voice history assistant</p>
           <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-            Demo only — fictional answers, no microphone access or saved data.
-            Draft wording and translations require team review.
+            Demo only — use fictional answers. Optional microphone recordings
+            stay temporarily in this tab and are never uploaded. Draft wording
+            and translations require team review.
           </p>
         </header>
         <div
@@ -97,7 +97,8 @@ export default function Home() {
                 />
                 <span>
                   I understand this is a demonstration and agree to continue
-                  using fictional information.
+                  using fictional information. If I start recording, I agree to
+                  temporary microphone capture for local playback.
                 </span>
               </label>
               <button
@@ -167,27 +168,14 @@ export default function Home() {
               <p className="text-sm text-slate-600">
                 {text.question} {answered + 1} / {questions.length}
               </p>
-              <p role="status" className="rounded-xl bg-slate-100 p-4">
-                {isRecording ? text.listening : text.idle}
-              </p>
-              <button
-                className={button}
-                aria-pressed={isRecording}
-                onClick={() => setIsRecording(!isRecording)}
-              >
-                {isRecording ? text.end : text.start}
-              </button>
+              <Recorder key={question.id} />
               <div className="space-y-2 rounded-xl bg-teal-50 p-4">
                 <p className="text-sm font-semibold text-teal-800">
                   {text.sample}
                 </p>
                 <p>{question.answer[language]}</p>
               </div>
-              <button
-                className={primary}
-                disabled={isRecording}
-                onClick={submitSample}
-              >
+              <button className={primary} onClick={submitSample}>
                 {text.next}
               </button>
               <button className={button} onClick={() => navigate("language")}>
