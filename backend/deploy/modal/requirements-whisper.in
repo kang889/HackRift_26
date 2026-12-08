@@ -1,0 +1,9 @@
+# Separate benchmark image; Python 3.11, Linux x86-64, CUDA 12 + cuDNN 9.
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cublas-cu12==12.4.5.8
+psutil==7.0.0
+# Preserve the successfully tested SpeechBrain/Torch CPU environment when combined.
+numpy==1.26.4
+huggingface-hub==0.36.0

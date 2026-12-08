@@ -1,0 +1,393 @@
+{
+  "supported_languages": {
+    "en": true,
+    "zh": true,
+    "ms": true,
+    "ta": true,
+    "bn": true,
+    "tl": true,
+    "id": true
+  },
+  "cases": [
+    {
+      "id": "en_symptom",
+      "language": "en",
+      "output": "My left knee has hurt since yesterday. I have no fever.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "en_medication",
+      "language": "en",
+      "output": "I take metformin, five hundred milligrams, twice a day.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "en_allergy",
+      "language": "en",
+      "output": "I am allergic to penicillin. It gives me a rash.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "en_negation",
+      "language": "en",
+      "output": "I do not take any regular medicines, and I have no known drug allergies.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "en_uncertainty",
+      "language": "en",
+      "output": "I think I took a painkiller this morning, but I do not know its name or dose.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "en_vague",
+      "language": "en",
+      "output": "At the moment, I take some tablets every day.",
+      "http_status": null,
+      "bypassed": true,
+      "seconds": 0.0,
+      "characters": 0
+    },
+    {
+      "id": "zh_symptom",
+      "language": "zh",
+      "characters": 17,
+      "bypassed": false,
+      "output": "My left knee has been hurting since yesterday. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 1.194
+    },
+    {
+      "id": "zh_medication",
+      "language": "zh",
+      "characters": 19,
+      "bypassed": false,
+      "output": "I take metformin twice a day, 500 mg each time.",
+      "http_status": 200,
+      "seconds": 2.1534
+    },
+    {
+      "id": "zh_allergy",
+      "language": "zh",
+      "characters": 13,
+      "bypassed": false,
+      "output": "I'm allergic to penicillin, so I get a rash.",
+      "http_status": 200,
+      "seconds": 1.0882
+    },
+    {
+      "id": "zh_negation",
+      "language": "zh",
+      "characters": 22,
+      "bypassed": false,
+      "output": "I have no long-term medications and no known drug allergies.",
+      "http_status": 200,
+      "seconds": 1.0673
+    },
+    {
+      "id": "zh_uncertainty",
+      "language": "zh",
+      "characters": 23,
+      "bypassed": false,
+      "output": "I think I took painkillers this morning, but I don't know the name or dosage.",
+      "http_status": 200,
+      "seconds": 1.1242
+    },
+    {
+      "id": "zh_vague",
+      "language": "zh",
+      "characters": 13,
+      "bypassed": false,
+      "output": "I now take some pills every day.",
+      "http_status": 200,
+      "seconds": 1.1469
+    },
+    {
+      "id": "ms_symptom",
+      "language": "ms",
+      "characters": 54,
+      "bypassed": false,
+      "output": "My left knee has been hurting since yesterday. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 1.136
+    },
+    {
+      "id": "ms_medication",
+      "language": "ms",
+      "characters": 63,
+      "bypassed": false,
+      "output": "I take metformin, five hundred milligrams, twice a day.",
+      "http_status": 200,
+      "seconds": 2.0433
+    },
+    {
+      "id": "ms_allergy",
+      "language": "ms",
+      "characters": 54,
+      "bypassed": false,
+      "output": "I'm allergic to penicillin. The medication causes rashes.",
+      "http_status": 200,
+      "seconds": 1.0899
+    },
+    {
+      "id": "ms_negation",
+      "language": "ms",
+      "characters": 82,
+      "bypassed": false,
+      "output": "I am not on medication regularly, and I have no known drug allergies.",
+      "http_status": 200,
+      "seconds": 1.3602
+    },
+    {
+      "id": "ms_uncertainty",
+      "language": "ms",
+      "characters": 93,
+      "bypassed": false,
+      "output": "I think I took pain medication this morning, but I don't know the name or dosage.",
+      "http_status": 200,
+      "seconds": 1.1055
+    },
+    {
+      "id": "ms_vague",
+      "language": "ms",
+      "characters": 60,
+      "bypassed": false,
+      "output": "At the moment, I take a few pills every day.",
+      "http_status": 200,
+      "seconds": 1.1836
+    },
+    {
+      "id": "ta_symptom",
+      "language": "ta",
+      "characters": 75,
+      "bypassed": false,
+      "output": "Since yesterday, I have had pain in my left knee. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 2.047
+    },
+    {
+      "id": "ta_medication",
+      "language": "ta",
+      "characters": 78,
+      "bypassed": false,
+      "output": "I take five hundred milligrams of metformin twice daily.",
+      "http_status": 200,
+      "seconds": 1.1941
+    },
+    {
+      "id": "ta_allergy",
+      "language": "ta",
+      "characters": 72,
+      "bypassed": false,
+      "output": "I am allergic to penicillin. When I take it, it causes skin irritation.",
+      "http_status": 200,
+      "seconds": 1.9819
+    },
+    {
+      "id": "ta_negation",
+      "language": "ta",
+      "characters": 90,
+      "bypassed": false,
+      "output": "I don't usually take any medication. As far as I know, there is no allergy to any medication.",
+      "http_status": 200,
+      "seconds": 2.0732
+    },
+    {
+      "id": "ta_uncertainty",
+      "language": "ta",
+      "characters": 95,
+      "bypassed": false,
+      "output": "I think I took pain relief this morning. But I don't know its name or dosage.",
+      "http_status": 200,
+      "seconds": 1.1228
+    },
+    {
+      "id": "ta_vague",
+      "language": "ta",
+      "characters": 57,
+      "bypassed": false,
+      "output": "Currently, I take a few pills daily.",
+      "http_status": 200,
+      "seconds": 2.0272
+    },
+    {
+      "id": "bn_symptom",
+      "language": "bn",
+      "characters": 55,
+      "bypassed": false,
+      "output": "My left knee has been hurting since yesterday. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 1.1238
+    },
+    {
+      "id": "bn_medication",
+      "language": "bn",
+      "characters": 45,
+      "bypassed": false,
+      "output": "I take 500 milligrams of metformin twice a day.",
+      "http_status": 200,
+      "seconds": 2.0302
+    },
+    {
+      "id": "bn_allergy",
+      "language": "bn",
+      "characters": 56,
+      "bypassed": false,
+      "output": "I am allergic to penicillin. I get a rash when I play.",
+      "http_status": 200,
+      "seconds": 2.0973
+    },
+    {
+      "id": "bn_negation",
+      "language": "bn",
+      "characters": 70,
+      "bypassed": false,
+      "output": "I don't take any medication regularly. As far as I know, I don't have an allergy to any medication.",
+      "http_status": 200,
+      "seconds": 0.1338
+    },
+    {
+      "id": "bn_uncertainty",
+      "language": "bn",
+      "characters": 69,
+      "bypassed": false,
+      "output": "I think I took pain meds this morning, but I don't know the name or dosage.",
+      "http_status": 200,
+      "seconds": 1.1146
+    },
+    {
+      "id": "bn_vague",
+      "language": "bn",
+      "characters": 31,
+      "bypassed": false,
+      "output": "I take some tablets every day.",
+      "http_status": 200,
+      "seconds": 1.0916
+    },
+    {
+      "id": "tl_symptom",
+      "language": "tl",
+      "characters": 62,
+      "bypassed": false,
+      "output": "My left knee has been hurting since yesterday. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 1.1075
+    },
+    {
+      "id": "tl_medication",
+      "language": "tl",
+      "characters": 79,
+      "bypassed": false,
+      "output": "I take metformin, five hundred milligrams, twice a day.",
+      "http_status": 200,
+      "seconds": 1.119
+    },
+    {
+      "id": "tl_allergy",
+      "language": "tl",
+      "characters": 78,
+      "bypassed": false,
+      "output": "I'm allergic to penicillin. I get rashes when I drink it.",
+      "http_status": 200,
+      "seconds": 2.0213
+    },
+    {
+      "id": "tl_negation",
+      "language": "tl",
+      "characters": 80,
+      "bypassed": false,
+      "output": "I don't take any regular medication. I also don't know of any allergy to medicine.",
+      "http_status": 200,
+      "seconds": 0.1137
+    },
+    {
+      "id": "tl_uncertainty",
+      "language": "tl",
+      "characters": 98,
+      "bypassed": false,
+      "output": "I think I took pain medicine this morning, but I don't know the name or dosage.",
+      "http_status": 200,
+      "seconds": 0.1315
+    },
+    {
+      "id": "tl_vague",
+      "language": "tl",
+      "characters": 39,
+      "bypassed": false,
+      "output": "I take a few tablets every day.",
+      "http_status": 200,
+      "seconds": 0.1135
+    },
+    {
+      "id": "id_symptom",
+      "language": "id",
+      "characters": 54,
+      "bypassed": false,
+      "output": "My left knee has been hurting since yesterday. I don't have a fever.",
+      "http_status": 200,
+      "seconds": 2.0451
+    },
+    {
+      "id": "id_medication",
+      "language": "id",
+      "characters": 59,
+      "bypassed": false,
+      "output": "I take metformin, five hundred milligrams, twice a day.",
+      "http_status": 200,
+      "seconds": 1.0771
+    },
+    {
+      "id": "id_allergy",
+      "language": "id",
+      "characters": 71,
+      "bypassed": false,
+      "output": "I am allergic to penicillin. I had a rash after taking it.",
+      "http_status": 200,
+      "seconds": 0.3085
+    },
+    {
+      "id": "id_negation",
+      "language": "id",
+      "characters": 79,
+      "bypassed": false,
+      "output": "I don't take routine medication. I don't have any known drug allergies.",
+      "http_status": 200,
+      "seconds": 1.099
+    },
+    {
+      "id": "id_uncertainty",
+      "language": "id",
+      "characters": 93,
+      "bypassed": false,
+      "output": "It seems I took pain relief this morning, but I don't know the name or dosage.",
+      "http_status": 200,
+      "seconds": 1.0683
+    },
+    {
+      "id": "id_vague",
+      "language": "id",
+      "characters": 39,
+      "bypassed": false,
+      "output": "I take a few tablets every day.",
+      "http_status": 200,
+      "seconds": 1.1337
+    }
+  ],
+  "credentials_returned": false,
+  "api_version": "3.0"
+}

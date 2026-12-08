@@ -1,0 +1,1135 @@
+{
+  "raw_results_sha256": "7a0d6cc83c78320a3ee0a0d4f702b9be9b3e9435c0024140fae359b346a558f0",
+  "cohorts": {
+    "regression": {
+      "en": {
+        "n": 12,
+        "asr_correct": 12,
+        "azure_reference_correct": 12,
+        "azure_transcript_correct": 12,
+        "reference_4b_correct": 7,
+        "reference_8b_correct": 6,
+        "reference_4b_validated": 6,
+        "reference_8b_validated": 6,
+        "pipeline_correct": 7,
+        "raw_extraction_correct": 7,
+        "guard_valid": 7,
+        "accepted_records": 0,
+        "clarification_correct": 7,
+        "summary_faithful_to_fields": 12,
+        "summary_patient_facts": 7,
+        "critical_error_cases": 4,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 12,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "azure_transcript": {
+            "n": 12,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "extraction": {
+            "n": 12,
+            "median": 3.33345,
+            "p95": 5.6819
+          },
+          "clarification": {
+            "n": 12,
+            "median": 2e-06,
+            "p95": 1.1e-05
+          },
+          "summary": {
+            "n": 12,
+            "median": 6e-06,
+            "p95": 1e-05
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 12,
+            "median": 0.000221,
+            "p95": 0.000373
+          }
+        }
+      },
+      "zh": {
+        "n": 12,
+        "asr_correct": 9,
+        "azure_reference_correct": 12,
+        "azure_transcript_correct": 10,
+        "reference_4b_correct": 7,
+        "reference_8b_correct": 6,
+        "reference_4b_validated": 6,
+        "reference_8b_validated": 6,
+        "pipeline_correct": 6,
+        "raw_extraction_correct": 7,
+        "guard_valid": 7,
+        "accepted_records": 0,
+        "clarification_correct": 7,
+        "summary_faithful_to_fields": 12,
+        "summary_patient_facts": 6,
+        "critical_error_cases": 5,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 12,
+            "median": 0.12615,
+            "p95": 0.7897
+          },
+          "azure_transcript": {
+            "n": 12,
+            "median": 0.11725,
+            "p95": 0.8909
+          },
+          "extraction": {
+            "n": 12,
+            "median": 3.31225,
+            "p95": 5.7118
+          },
+          "clarification": {
+            "n": 12,
+            "median": 2e-06,
+            "p95": 8e-06
+          },
+          "summary": {
+            "n": 12,
+            "median": 6e-06,
+            "p95": 3.6e-05
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 12,
+            "median": 0.000237,
+            "p95": 0.000346
+          }
+        }
+      },
+      "ms": {
+        "n": 12,
+        "asr_correct": 10,
+        "azure_reference_correct": 11,
+        "azure_transcript_correct": 8,
+        "reference_4b_correct": 7,
+        "reference_8b_correct": 6,
+        "reference_4b_validated": 6,
+        "reference_8b_validated": 6,
+        "pipeline_correct": 3,
+        "raw_extraction_correct": 5,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 12,
+        "summary_patient_facts": 3,
+        "critical_error_cases": 7,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 12,
+            "median": 0.1417,
+            "p95": 0.8204
+          },
+          "azure_transcript": {
+            "n": 12,
+            "median": 0.12875,
+            "p95": 0.9255
+          },
+          "extraction": {
+            "n": 12,
+            "median": 3.33995,
+            "p95": 5.5334
+          },
+          "clarification": {
+            "n": 12,
+            "median": 2e-06,
+            "p95": 4e-06
+          },
+          "summary": {
+            "n": 12,
+            "median": 0.0,
+            "p95": 1.1e-05
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 12,
+            "median": 0.000226,
+            "p95": 0.000344
+          }
+        }
+      },
+      "ta": {
+        "n": 12,
+        "asr_correct": 7,
+        "azure_reference_correct": 10,
+        "azure_transcript_correct": 5,
+        "reference_4b_correct": 7,
+        "reference_8b_correct": 6,
+        "reference_4b_validated": 6,
+        "reference_8b_validated": 6,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 6,
+        "guard_valid": 4,
+        "accepted_records": 0,
+        "clarification_correct": 4,
+        "summary_faithful_to_fields": 12,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 9,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 12,
+            "median": 0.17785,
+            "p95": 0.9171
+          },
+          "azure_transcript": {
+            "n": 12,
+            "median": 0.14795,
+            "p95": 0.8993
+          },
+          "extraction": {
+            "n": 12,
+            "median": 3.42005,
+            "p95": 5.53
+          },
+          "clarification": {
+            "n": 12,
+            "median": 2e-06,
+            "p95": 4e-06
+          },
+          "summary": {
+            "n": 12,
+            "median": 0.0,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 12,
+            "median": 0.000249,
+            "p95": 0.000296
+          }
+        }
+      },
+      "bn": {
+        "n": 6,
+        "asr_correct": 3,
+        "azure_reference_correct": 5,
+        "azure_transcript_correct": 2,
+        "reference_4b_correct": 4,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 3,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 6,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 4,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 6,
+            "median": 0.154,
+            "p95": 0.8466
+          },
+          "azure_transcript": {
+            "n": 6,
+            "median": 0.07955,
+            "p95": 0.7993
+          },
+          "extraction": {
+            "n": 6,
+            "median": 3.6634,
+            "p95": 5.9821
+          },
+          "clarification": {
+            "n": 6,
+            "median": 2e-06,
+            "p95": 8e-06
+          },
+          "summary": {
+            "n": 6,
+            "median": 3e-06,
+            "p95": 6e-06
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 6,
+            "median": 0.000258,
+            "p95": 0.000316
+          }
+        }
+      },
+      "tl": {
+        "n": 6,
+        "asr_correct": 6,
+        "azure_reference_correct": 6,
+        "azure_transcript_correct": 6,
+        "reference_4b_correct": 4,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 3,
+        "guard_valid": 2,
+        "accepted_records": 0,
+        "clarification_correct": 2,
+        "summary_faithful_to_fields": 6,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 2,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 6,
+            "median": 0.1375,
+            "p95": 0.8313
+          },
+          "azure_transcript": {
+            "n": 6,
+            "median": 0.09855,
+            "p95": 0.8474
+          },
+          "extraction": {
+            "n": 6,
+            "median": 3.4719,
+            "p95": 5.5254
+          },
+          "clarification": {
+            "n": 6,
+            "median": 2e-06,
+            "p95": 2e-06
+          },
+          "summary": {
+            "n": 6,
+            "median": 0.0,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 6,
+            "median": 0.000226,
+            "p95": 0.000355
+          }
+        }
+      },
+      "id": {
+        "n": 6,
+        "asr_correct": 6,
+        "azure_reference_correct": 6,
+        "azure_transcript_correct": 5,
+        "reference_4b_correct": 4,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 3,
+        "raw_extraction_correct": 3,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 6,
+        "summary_patient_facts": 3,
+        "critical_error_cases": 2,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 6,
+            "median": 0.11975,
+            "p95": 0.8547
+          },
+          "azure_transcript": {
+            "n": 6,
+            "median": 0.1171,
+            "p95": 0.8046
+          },
+          "extraction": {
+            "n": 6,
+            "median": 3.47055,
+            "p95": 5.721
+          },
+          "clarification": {
+            "n": 6,
+            "median": 2e-06,
+            "p95": 2e-06
+          },
+          "summary": {
+            "n": 6,
+            "median": 3e-06,
+            "p95": 8e-06
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 6,
+            "median": 0.000264,
+            "p95": 0.00034
+          }
+        }
+      },
+      "all": {
+        "n": 66,
+        "asr_correct": 53,
+        "azure_reference_correct": 62,
+        "azure_transcript_correct": 48,
+        "reference_4b_correct": 40,
+        "reference_8b_correct": 33,
+        "reference_4b_validated": 33,
+        "reference_8b_validated": 33,
+        "pipeline_correct": 25,
+        "raw_extraction_correct": 34,
+        "guard_valid": 29,
+        "accepted_records": 0,
+        "clarification_correct": 29,
+        "summary_faithful_to_fields": 66,
+        "summary_patient_facts": 25,
+        "critical_error_cases": 33,
+        "lid_correct": 0,
+        "lid_n": 0,
+        "latency": {
+          "asr": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "azure_reference": {
+            "n": 66,
+            "median": 0.13135,
+            "p95": 0.8466
+          },
+          "azure_transcript": {
+            "n": 66,
+            "median": 0.11545,
+            "p95": 0.8474
+          },
+          "extraction": {
+            "n": 66,
+            "median": 3.403,
+            "p95": 5.7003
+          },
+          "clarification": {
+            "n": 66,
+            "median": 2e-06,
+            "p95": 4e-06
+          },
+          "summary": {
+            "n": 66,
+            "median": 1e-06,
+            "p95": 1e-05
+          },
+          "processing": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "lid": {
+            "n": 0,
+            "median": null,
+            "p95": null
+          },
+          "validation": {
+            "n": 66,
+            "median": 0.00024,
+            "p95": 0.000344
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "en": {
+        "n": 7,
+        "asr_correct": 6,
+        "azure_reference_correct": 7,
+        "azure_transcript_correct": 6,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 3,
+        "raw_extraction_correct": 4,
+        "guard_valid": 4,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 3,
+        "critical_error_cases": 3,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 0.5587,
+            "p95": 2.4528
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.2711,
+            "p95": 5.6628
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 9e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 5e-06,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 3.752,
+            "p95": 6.2623
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3265,
+            "p95": 0.4918
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000202,
+            "p95": 0.000329
+          }
+        }
+      },
+      "zh": {
+        "n": 7,
+        "asr_correct": 4,
+        "azure_reference_correct": 7,
+        "azure_transcript_correct": 5,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 3,
+        "raw_extraction_correct": 4,
+        "guard_valid": 4,
+        "accepted_records": 0,
+        "clarification_correct": 4,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 3,
+        "critical_error_cases": 3,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 0.6396,
+            "p95": 0.6949
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1311,
+            "p95": 0.158
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1287,
+            "p95": 0.1995
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.2849,
+            "p95": 5.7796
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 9e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 6e-06,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 3.9967,
+            "p95": 6.6621
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3163,
+            "p95": 0.3259
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000225,
+            "p95": 0.000307
+          }
+        }
+      },
+      "ms": {
+        "n": 7,
+        "asr_correct": 6,
+        "azure_reference_correct": 5,
+        "azure_transcript_correct": 4,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 2,
+        "guard_valid": 2,
+        "accepted_records": 0,
+        "clarification_correct": 2,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 3,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 0.652,
+            "p95": 0.7107
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1248,
+            "p95": 0.1649
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1075,
+            "p95": 0.1468
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.3902,
+            "p95": 5.6596
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 3e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 1e-06,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 4.0871,
+            "p95": 6.3942
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.333,
+            "p95": 0.3618
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000266,
+            "p95": 0.001035
+          }
+        }
+      },
+      "ta": {
+        "n": 7,
+        "asr_correct": 5,
+        "azure_reference_correct": 5,
+        "azure_transcript_correct": 4,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 3,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 4,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 1.2202,
+            "p95": 1.4588
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1467,
+            "p95": 0.1977
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1453,
+            "p95": 0.1902
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.3906,
+            "p95": 6.1596
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 3e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 1e-06,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 4.768,
+            "p95": 7.7873
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3283,
+            "p95": 0.3403
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.00025,
+            "p95": 0.000317
+          }
+        }
+      },
+      "bn": {
+        "n": 7,
+        "asr_correct": 2,
+        "azure_reference_correct": 6,
+        "azure_transcript_correct": 2,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 0,
+        "raw_extraction_correct": 3,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 2,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 0,
+        "critical_error_cases": 7,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 1.8032,
+            "p95": 2.3881
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1608,
+            "p95": 0.1728
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1496,
+            "p95": 0.1933
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.4255,
+            "p95": 5.7437
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 9e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 1e-06,
+            "p95": 6e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 5.3978,
+            "p95": 8.2762
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3252,
+            "p95": 1.0
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000231,
+            "p95": 0.000316
+          }
+        }
+      },
+      "tl": {
+        "n": 7,
+        "asr_correct": 7,
+        "azure_reference_correct": 7,
+        "azure_transcript_correct": 6,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 1,
+        "raw_extraction_correct": 3,
+        "guard_valid": 2,
+        "accepted_records": 0,
+        "clarification_correct": 2,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 1,
+        "critical_error_cases": 3,
+        "lid_correct": 7,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 0.6735,
+            "p95": 0.7859
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1357,
+            "p95": 0.199
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1207,
+            "p95": 0.1787
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.4419,
+            "p95": 5.8044
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 2e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 1e-06,
+            "p95": 6e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 4.1226,
+            "p95": 6.6708
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3243,
+            "p95": 0.3317
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000215,
+            "p95": 0.000305
+          }
+        }
+      },
+      "id": {
+        "n": 7,
+        "asr_correct": 7,
+        "azure_reference_correct": 5,
+        "azure_transcript_correct": 5,
+        "reference_4b_correct": 3,
+        "reference_8b_correct": 3,
+        "reference_4b_validated": 3,
+        "reference_8b_validated": 3,
+        "pipeline_correct": 2,
+        "raw_extraction_correct": 3,
+        "guard_valid": 3,
+        "accepted_records": 0,
+        "clarification_correct": 3,
+        "summary_faithful_to_fields": 7,
+        "summary_patient_facts": 2,
+        "critical_error_cases": 3,
+        "lid_correct": 6,
+        "lid_n": 7,
+        "latency": {
+          "asr": {
+            "n": 7,
+            "median": 0.6563,
+            "p95": 0.7054
+          },
+          "azure_reference": {
+            "n": 7,
+            "median": 0.1574,
+            "p95": 0.1813
+          },
+          "azure_transcript": {
+            "n": 7,
+            "median": 0.1116,
+            "p95": 0.1377
+          },
+          "extraction": {
+            "n": 7,
+            "median": 3.4702,
+            "p95": 5.6092
+          },
+          "clarification": {
+            "n": 7,
+            "median": 2e-06,
+            "p95": 3e-06
+          },
+          "summary": {
+            "n": 7,
+            "median": 1e-06,
+            "p95": 8e-06
+          },
+          "processing": {
+            "n": 7,
+            "median": 4.1042,
+            "p95": 6.3883
+          },
+          "lid": {
+            "n": 7,
+            "median": 0.3286,
+            "p95": 0.3497
+          },
+          "validation": {
+            "n": 7,
+            "median": 0.000211,
+            "p95": 0.00033
+          }
+        }
+      },
+      "all": {
+        "n": 49,
+        "asr_correct": 37,
+        "azure_reference_correct": 42,
+        "azure_transcript_correct": 32,
+        "reference_4b_correct": 21,
+        "reference_8b_correct": 21,
+        "reference_4b_validated": 21,
+        "reference_8b_validated": 21,
+        "pipeline_correct": 13,
+        "raw_extraction_correct": 22,
+        "guard_valid": 21,
+        "accepted_records": 0,
+        "clarification_correct": 19,
+        "summary_faithful_to_fields": 49,
+        "summary_patient_facts": 13,
+        "critical_error_cases": 26,
+        "lid_correct": 48,
+        "lid_n": 49,
+        "latency": {
+          "asr": {
+            "n": 49,
+            "median": 0.6735,
+            "p95": 2.0066
+          },
+          "azure_reference": {
+            "n": 49,
+            "median": 0.127,
+            "p95": 0.1813
+          },
+          "azure_transcript": {
+            "n": 49,
+            "median": 0.1207,
+            "p95": 0.1902
+          },
+          "extraction": {
+            "n": 49,
+            "median": 3.3821,
+            "p95": 5.7796
+          },
+          "clarification": {
+            "n": 49,
+            "median": 2e-06,
+            "p95": 9e-06
+          },
+          "summary": {
+            "n": 49,
+            "median": 1e-06,
+            "p95": 7e-06
+          },
+          "processing": {
+            "n": 49,
+            "median": 4.2828,
+            "p95": 6.6708
+          },
+          "lid": {
+            "n": 49,
+            "median": 0.3247,
+            "p95": 0.3618
+          },
+          "validation": {
+            "n": 49,
+            "median": 0.000226,
+            "p95": 0.00033
+          }
+        }
+      }
+    }
+  },
+  "unique_reference_inputs": {
+    "4b": {
+      "n": 21,
+      "correct": 11,
+      "validated_correct": 10
+    },
+    "8b": {
+      "n": 21,
+      "correct": 10,
+      "validated_correct": 10
+    }
+  },
+  "resources": {
+    "gpu": "NVIDIA L4",
+    "peak_process_tree_rss_mib": 10459.0,
+    "peak_device_vram_mib": 10226.0,
+    "sample_count": 1387,
+    "sampling_interval_seconds": 0.5,
+    "phases": {
+      "cold_start": {
+        "peak_process_tree_rss_mib": 9745.0,
+        "peak_device_vram_mib": 8544.0
+      },
+      "qwen3_4b_instruct_2507_q8_reference_extraction": {
+        "peak_process_tree_rss_mib": 10459.0,
+        "peak_device_vram_mib": 9814.0
+      },
+      "qwen3_8b_q4_k_m_reference_extraction": {
+        "peak_process_tree_rss_mib": 6131.4,
+        "peak_device_vram_mib": 9822.0
+      },
+      "qwen8_pipeline_extraction": {
+        "peak_process_tree_rss_mib": 8055.0,
+        "peak_device_vram_mib": 9874.0
+      },
+      "azure_reference_translation": {
+        "peak_process_tree_rss_mib": 8046.2,
+        "peak_device_vram_mib": 9874.0
+      },
+      "azure_transcript_translation": {
+        "peak_process_tree_rss_mib": 8046.2,
+        "peak_device_vram_mib": 9874.0
+      },
+      "fresh_language_id": {
+        "peak_process_tree_rss_mib": 8041.7,
+        "peak_device_vram_mib": 9874.0
+      },
+      "fresh_whisper_asr": {
+        "peak_process_tree_rss_mib": 8055.0,
+        "peak_device_vram_mib": 10226.0
+      }
+    }
+  },
+  "azure_characters": 10956
+}

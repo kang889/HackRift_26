@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "models": {
+    "meralion_3b": {
+      "repo": "MERaLiON/MERaLiON-2-3B-GGUF",
+      "revision": "c7a766d74b763eaa8135fc69e9dfc7faadf1178f",
+      "directory": "meralion",
+      "files": [
+        {
+          "name": "meralion-3b-decoder-q4_k_m.gguf",
+          "size": 1708582208,
+          "sha256": "9140cffb8a48776ad49bf9cdb4cf30c999016f3cb477e426af97eb9ad4ea1190"
+        },
+        {
+          "name": "meralion-3b-decoder-q8_0.gguf",
+          "size": 2784494912,
+          "sha256": "df834b9ed3fa3b0f17ada471bcdad757c41670df5e3068a32a4e1a25c2da9f26"
+        },
+        {
+          "name": "meralion-3b-mmproj-f16.gguf",
+          "size": 1717988192,
+          "sha256": "a1810da1ab4f4b4c90d7713325014da74fda5b8a8785a88f0512f4f3796e0dec"
+        }
+      ]
+    },
+    "meralion_10b": {
+      "repo": "MERaLiON/MERaLiON-2-10B-GGUF",
+      "revision": "0b5dedfda875a18065e2d86329f317520e9798f1",
+      "directory": "meralion-10b",
+      "files": [
+        {
+          "name": "meralion-10b-decoder-q8_0.gguf",
+          "size": 9827148448,
+          "sha256": "5a6b1fe6fce4a5cbe9a6018d1a4b49716a0ac9d7aaf438e49c77843648e1f363"
+        },
+        {
+          "name": "meralion-10b-mmproj-f16.gguf",
+          "size": 1734377312,
+          "sha256": "c656d8abd788979d46ac6aefee0cae16417c9fb9b0faca9ce93ef886abb667c8"
+        }
+      ]
+    },
+    "whisper_large_v3": {
+      "repo": "Systran/faster-whisper-large-v3",
+      "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+      "directory": "whisper-large-v3",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 2394,
+          "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+        },
+        {
+          "name": "model.bin",
+          "size": 3087284237,
+          "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "size": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        },
+        {
+          "name": "vocabulary.json",
+          "size": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      ]
+    }
+  }
+}

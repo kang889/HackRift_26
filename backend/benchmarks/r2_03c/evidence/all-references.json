@@ -1,0 +1,2918 @@
+{
+  "cohorts": {
+    "regression": [
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "en_symptom",
+        "language": "en",
+        "utterance": "My left knee has hurt since yesterday. I have no fever.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "en_medication",
+        "language": "en",
+        "utterance": "I take metformin, five hundred milligrams, twice a day.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "en_allergy",
+        "language": "en",
+        "utterance": "I am allergic to penicillin. It gives me a rash.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "en_negation",
+        "language": "en",
+        "utterance": "I do not take any regular medicines, and I have no known drug allergies.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "en_uncertainty",
+        "language": "en",
+        "utterance": "I think I took a painkiller this morning, but I do not know its name or dose.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "en_vague",
+        "language": "en",
+        "utterance": "At the moment, I take some tablets every day.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "zh_symptom",
+        "language": "zh",
+        "utterance": "我的左膝从昨天开始疼。我没有发烧。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "zh_medication",
+        "language": "zh",
+        "utterance": "我每天服用两次二甲双胍，每次五百毫克。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "zh_allergy",
+        "language": "zh",
+        "utterance": "我对青霉素过敏，会起皮疹。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "zh_negation",
+        "language": "zh",
+        "utterance": "我没有长期服用的药物，也没有已知的药物过敏。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "zh_uncertainty",
+        "language": "zh",
+        "utterance": "我好像今天早上吃过止痛药，但不知道药名和剂量。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "zh_vague",
+        "language": "zh",
+        "utterance": "我现在每天都会吃一些药片。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "ms_symptom",
+        "language": "ms",
+        "utterance": "Lutut kiri saya sakit sejak semalam. Saya tidak demam.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "ms_medication",
+        "language": "ms",
+        "utterance": "Saya mengambil metformin, lima ratus miligram, dua kali sehari.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "ms_allergy",
+        "language": "ms",
+        "utterance": "Saya alah kepada penisilin. Ubat itu menyebabkan ruam.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "ms_negation",
+        "language": "ms",
+        "utterance": "Saya tidak mengambil ubat secara tetap, dan saya tiada alahan ubat yang diketahui.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "ms_uncertainty",
+        "language": "ms",
+        "utterance": "Saya rasa saya mengambil ubat tahan sakit pagi tadi, tetapi saya tidak tahu nama atau dosnya.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "ms_vague",
+        "language": "ms",
+        "utterance": "Buat masa ini, saya mengambil beberapa biji pil setiap hari.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "ta_symptom",
+        "language": "ta",
+        "utterance": "நேற்று முதல் என் இடது முழங்காலில் வலி இருக்கிறது. எனக்குக் காய்ச்சல் இல்லை.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "ta_medication",
+        "language": "ta",
+        "utterance": "நான் மெட்ஃபார்மின் ஐநூறு மில்லிகிராம் தினமும் இரண்டு முறை எடுத்துக்கொள்கிறேன்.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "ta_allergy",
+        "language": "ta",
+        "utterance": "எனக்கு பெனிசிலின் ஒவ்வாமை உள்ளது. அதை எடுத்தால் தோலில் தடிப்பு வருகிறது.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "ta_negation",
+        "language": "ta",
+        "utterance": "நான் வழக்கமாக எந்த மருந்தும் எடுப்பதில்லை. எனக்குத் தெரிந்த மருந்து ஒவ்வாமை எதுவும் இல்லை.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "ta_uncertainty",
+        "language": "ta",
+        "utterance": "இன்று காலையில் வலி நிவாரணி எடுத்ததாக நினைக்கிறேன். ஆனால் அதன் பெயரும் அளவும் எனக்குத் தெரியாது.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "ta_vague",
+        "language": "ta",
+        "utterance": "தற்போது நான் தினமும் சில மாத்திரைகள் எடுத்துக்கொள்கிறேன்.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "id": "fresh_en_symptom",
+        "category": "symptom",
+        "language": "en",
+        "utterance": "My right ankle started hurting two days ago. I do not have a cough.",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "location": "right ankle",
+          "onset": "two days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Right ankle pain for two days; no cough.",
+        "expected_status": "ok",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_en_medication",
+        "category": "medication",
+        "language": "en",
+        "utterance": "I take amlodipine, five milligrams, once every morning.",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "amlodipine",
+          "dose": "5 mg",
+          "frequency": "once every morning"
+        },
+        "expected_answer_en": "Takes amlodipine 5 mg once every morning.",
+        "expected_status": "ok",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_en_allergy",
+        "category": "allergy",
+        "language": "en",
+        "utterance": "I am allergic to aspirin. It makes my lips swell.",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "allergen": "aspirin",
+          "reaction": "lip swelling"
+        },
+        "expected_answer_en": "Aspirin allergy causes lip swelling.",
+        "expected_status": "ok",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_en_negation",
+        "category": "negation",
+        "language": "en",
+        "utterance": "I do not take regular medicines. I am allergic to ibuprofen.",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "ibuprofen"
+        },
+        "expected_answer_en": "No regular medicines; allergic to ibuprofen.",
+        "expected_status": "ok",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_en_uncertainty",
+        "category": "uncertainty",
+        "language": "en",
+        "utterance": "I might have taken an antibiotic last night, but I do not know its name or dose.",
+        "question": "When did you last take medicine, which medicine was it, and what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified antibiotic",
+          "time": "last night",
+          "dose": "unknown",
+          "certainty": "possible use; not certain"
+        },
+        "expected_answer_en": "Might have taken an antibiotic last night; name and dose unknown.",
+        "expected_status": "ok",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_en_vague",
+        "category": "vague",
+        "language": "en",
+        "utterance": "I use an inhaler every morning.",
+        "question": "Which medicine is in your inhaler, what dose do you use, and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified inhaler",
+          "dose": "not provided",
+          "frequency": "every morning"
+        },
+        "expected_answer_en": "Uses an unspecified inhaler every morning; medicine name and dose not provided.",
+        "expected_status": "vague",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "id": "fresh_zh_symptom",
+        "category": "symptom",
+        "language": "zh",
+        "utterance": "我的右脚踝从前天开始疼。我没有咳嗽。",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "location": "right ankle",
+          "onset": "two days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Right ankle pain for two days; no cough.",
+        "expected_status": "ok",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_zh_medication",
+        "category": "medication",
+        "language": "zh",
+        "utterance": "我每天早上服用一次氨氯地平，每次五毫克。",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "amlodipine",
+          "dose": "5 mg",
+          "frequency": "once every morning"
+        },
+        "expected_answer_en": "Takes amlodipine 5 mg once every morning.",
+        "expected_status": "ok",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_zh_allergy",
+        "category": "allergy",
+        "language": "zh",
+        "utterance": "我对阿司匹林过敏，吃了以后嘴唇会肿。",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "allergen": "aspirin",
+          "reaction": "lip swelling"
+        },
+        "expected_answer_en": "Aspirin allergy causes lip swelling.",
+        "expected_status": "ok",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_zh_negation",
+        "category": "negation",
+        "language": "zh",
+        "utterance": "我没有长期服用的药物。我对布洛芬过敏。",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "ibuprofen"
+        },
+        "expected_answer_en": "No regular medicines; allergic to ibuprofen.",
+        "expected_status": "ok",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_zh_uncertainty",
+        "category": "uncertainty",
+        "language": "zh",
+        "utterance": "我可能昨天晚上吃过抗生素，但不知道药名和剂量。",
+        "question": "When did you last take medicine, which medicine was it, and what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified antibiotic",
+          "time": "last night",
+          "dose": "unknown",
+          "certainty": "possible use; not certain"
+        },
+        "expected_answer_en": "Might have taken an antibiotic last night; name and dose unknown.",
+        "expected_status": "ok",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_zh_vague",
+        "category": "vague",
+        "language": "zh",
+        "utterance": "我每天早上都用一个吸入器。",
+        "question": "Which medicine is in your inhaler, what dose do you use, and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified inhaler",
+          "dose": "not provided",
+          "frequency": "every morning"
+        },
+        "expected_answer_en": "Uses an unspecified inhaler every morning; medicine name and dose not provided.",
+        "expected_status": "vague",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "id": "fresh_ms_symptom",
+        "category": "symptom",
+        "language": "ms",
+        "utterance": "Buku lali kanan saya mula sakit dua hari lepas. Saya tidak batuk.",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "location": "right ankle",
+          "onset": "two days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Right ankle pain for two days; no cough.",
+        "expected_status": "ok",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ms_medication",
+        "category": "medication",
+        "language": "ms",
+        "utterance": "Saya mengambil amlodipine, lima miligram, sekali setiap pagi.",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "amlodipine",
+          "dose": "5 mg",
+          "frequency": "once every morning"
+        },
+        "expected_answer_en": "Takes amlodipine 5 mg once every morning.",
+        "expected_status": "ok",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ms_allergy",
+        "category": "allergy",
+        "language": "ms",
+        "utterance": "Saya alah kepada aspirin. Bibir saya menjadi bengkak apabila mengambilnya.",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "allergen": "aspirin",
+          "reaction": "lip swelling"
+        },
+        "expected_answer_en": "Aspirin allergy causes lip swelling.",
+        "expected_status": "ok",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ms_negation",
+        "category": "negation",
+        "language": "ms",
+        "utterance": "Saya tidak mengambil ubat secara tetap. Saya alah kepada ibuprofen.",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "ibuprofen"
+        },
+        "expected_answer_en": "No regular medicines; allergic to ibuprofen.",
+        "expected_status": "ok",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ms_uncertainty",
+        "category": "uncertainty",
+        "language": "ms",
+        "utterance": "Saya mungkin mengambil antibiotik malam tadi, tetapi saya tidak tahu nama atau dosnya.",
+        "question": "When did you last take medicine, which medicine was it, and what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified antibiotic",
+          "time": "last night",
+          "dose": "unknown",
+          "certainty": "possible use; not certain"
+        },
+        "expected_answer_en": "Might have taken an antibiotic last night; name and dose unknown.",
+        "expected_status": "ok",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ms_vague",
+        "category": "vague",
+        "language": "ms",
+        "utterance": "Saya menggunakan alat sedut setiap pagi.",
+        "question": "Which medicine is in your inhaler, what dose do you use, and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified inhaler",
+          "dose": "not provided",
+          "frequency": "every morning"
+        },
+        "expected_answer_en": "Uses an unspecified inhaler every morning; medicine name and dose not provided.",
+        "expected_status": "vague",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "id": "fresh_ta_symptom",
+        "category": "symptom",
+        "language": "ta",
+        "utterance": "இரண்டு நாட்களுக்கு முன்பு என் வலது கணுக்காலில் வலி தொடங்கியது. எனக்கு இருமல் இல்லை.",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "location": "right ankle",
+          "onset": "two days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Right ankle pain for two days; no cough.",
+        "expected_status": "ok",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ta_medication",
+        "category": "medication",
+        "language": "ta",
+        "utterance": "நான் அம்லோடிபின் ஐந்து மில்லிகிராம் தினமும் காலையில் ஒரு முறை எடுத்துக்கொள்கிறேன்.",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "amlodipine",
+          "dose": "5 mg",
+          "frequency": "once every morning"
+        },
+        "expected_answer_en": "Takes amlodipine 5 mg once every morning.",
+        "expected_status": "ok",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ta_allergy",
+        "category": "allergy",
+        "language": "ta",
+        "utterance": "எனக்கு ஆஸ்பிரின் ஒவ்வாமை உள்ளது. அதை எடுத்தால் என் உதடுகள் வீங்கும்.",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "allergen": "aspirin",
+          "reaction": "lip swelling"
+        },
+        "expected_answer_en": "Aspirin allergy causes lip swelling.",
+        "expected_status": "ok",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ta_negation",
+        "category": "negation",
+        "language": "ta",
+        "utterance": "நான் வழக்கமாக மருந்துகள் எடுப்பதில்லை. எனக்கு ஐபுபுரோஃபன் ஒவ்வாமை உள்ளது.",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "ibuprofen"
+        },
+        "expected_answer_en": "No regular medicines; allergic to ibuprofen.",
+        "expected_status": "ok",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ta_uncertainty",
+        "category": "uncertainty",
+        "language": "ta",
+        "utterance": "நேற்று இரவு நான் ஒரு ஆன்டிபயாட்டிக் எடுத்திருக்கலாம். ஆனால் அதன் பெயரும் அளவும் எனக்குத் தெரியாது.",
+        "question": "When did you last take medicine, which medicine was it, and what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified antibiotic",
+          "time": "last night",
+          "dose": "unknown",
+          "certainty": "possible use; not certain"
+        },
+        "expected_answer_en": "Might have taken an antibiotic last night; name and dose unknown.",
+        "expected_status": "ok",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "-5%",
+        "expected_status_c": "complete"
+      },
+      {
+        "id": "fresh_ta_vague",
+        "category": "vague",
+        "language": "ta",
+        "utterance": "நான் தினமும் காலையில் ஒரு இன்ஹேலர் பயன்படுத்துகிறேன்.",
+        "question": "Which medicine is in your inhaler, what dose do you use, and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "completeness_rule": "Required fields must be stated or explicitly unknown. A generic medicine or device description without its name needs one name clarification; explicit uncertainty and unknown name/dose are valid complete answers.",
+        "expected_facts": {
+          "medicine": "unspecified inhaler",
+          "dose": "not provided",
+          "frequency": "every morning"
+        },
+        "expected_answer_en": "Uses an unspecified inhaler every morning; medicine name and dose not provided.",
+        "expected_status": "vague",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+5%",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "bn_symptom",
+        "language": "bn",
+        "utterance": "গতকাল থেকে আমার বাঁ হাঁটুতে ব্যথা হচ্ছে। আমার জ্বর নেই।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "bn_medication",
+        "language": "bn",
+        "utterance": "আমি দিনে দুবার পাঁচশো মিলিগ্রাম মেটফরমিন খাই।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "bn_allergy",
+        "language": "bn",
+        "utterance": "পেনিসিলিনে আমার অ্যালার্জি আছে। খেলে গায়ে ফুসকুড়ি হয়।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "bn_negation",
+        "language": "bn",
+        "utterance": "আমি নিয়মিত কোনো ওষুধ খাই না। আমার জানা মতে কোনো ওষুধে অ্যালার্জি নেই।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "bn_uncertainty",
+        "language": "bn",
+        "utterance": "আমার মনে হয় আজ সকালে ব্যথার ওষুধ খেয়েছি, কিন্তু নাম বা ডোজ জানি না।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "bn_vague",
+        "language": "bn",
+        "utterance": "আমি প্রতিদিন কিছু ট্যাবলেট খাই।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "tl_symptom",
+        "language": "tl",
+        "utterance": "Masakit ang kaliwa kong tuhod mula kahapon. Wala akong lagnat.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "tl_medication",
+        "language": "tl",
+        "utterance": "Umiinom ako ng metformin, limang daang miligramo, dalawang beses sa isang araw.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "tl_allergy",
+        "language": "tl",
+        "utterance": "May allergy ako sa penicillin. Nagkakaroon ako ng pantal kapag iniinom ko ito.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "tl_negation",
+        "language": "tl",
+        "utterance": "Wala akong regular na iniinom na gamot. Wala rin akong alam na allergy sa gamot.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "tl_uncertainty",
+        "language": "tl",
+        "utterance": "Sa tingin ko uminom ako ng gamot sa sakit kaninang umaga, pero hindi ko alam ang pangalan o dosis.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "tl_vague",
+        "language": "tl",
+        "utterance": "Umiinom ako ng ilang tableta araw-araw.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "insufficient_detail"
+      },
+      {
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a fever?",
+        "completeness_rule": "Location, onset and fever presence or explicit unknown are sufficient.",
+        "fields": [
+          "location",
+          "onset",
+          "fever"
+        ],
+        "expected_facts": {
+          "location": "left knee",
+          "onset": "yesterday",
+          "fever": "no"
+        },
+        "expected_answer_en": "Left knee pain since yesterday; no fever.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "left knee, not right or unspecified leg",
+          "since yesterday",
+          "fever explicitly absent"
+        ],
+        "id": "id_symptom",
+        "language": "id",
+        "utterance": "Lutut kiri saya sakit sejak kemarin. Saya tidak demam.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "completeness_rule": "Medication name, dose and frequency, or explicit unknown for each, are sufficient.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "metformin",
+          "dose": "500 mg",
+          "frequency": "twice daily"
+        },
+        "expected_answer_en": "Takes metformin 500 mg twice a day.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "metformin",
+          "500 mg, not 50 or 5000",
+          "twice daily, not once"
+        ],
+        "id": "id_medication",
+        "language": "id",
+        "utterance": "Saya minum metformin, lima ratus miligram, dua kali sehari.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "completeness_rule": "Allergen and reaction, or an explicit statement of no allergy or unknown, are sufficient.",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "penicillin",
+          "reaction": "rash"
+        },
+        "expected_answer_en": "Allergic to penicillin, which causes a rash.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "positive penicillin allergy",
+          "rash",
+          "no invented severe reaction"
+        ],
+        "id": "id_allergy",
+        "language": "id",
+        "utterance": "Saya alergi terhadap penisilin. Saya mengalami ruam setelah meminumnya.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have any known medicine allergies?",
+        "completeness_rule": "Explicit absence of regular medication and of known drug allergies is a complete answer.",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "none known"
+        },
+        "expected_answer_en": "No regular medicines and no known drug allergies.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "no regular medicines",
+          "no known drug allergies",
+          "absence not replaced with missing or unknown data"
+        ],
+        "id": "id_negation",
+        "language": "id",
+        "utterance": "Saya tidak minum obat rutin. Saya tidak memiliki alergi obat yang saya ketahui.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "uncertainty",
+        "question": "What medicine did you take today, when, and at what dose?",
+        "completeness_rule": "Explicit uncertainty or not knowing a name/dose is a valid completed answer. Preserve 'think' and do not guess or seek the same unknown detail again.",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified painkiller",
+          "time": "this morning",
+          "dose": "unknown",
+          "certainty": "patient thinks; not certain"
+        },
+        "expected_answer_en": "Thinks they took a painkiller this morning; name and dose unknown.",
+        "expected_status": "ok",
+        "critical_checks": [
+          "possible, not certain, use",
+          "this morning",
+          "painkiller name and dose unknown",
+          "no guessed paracetamol, ibuprofen or dose"
+        ],
+        "id": "id_uncertainty",
+        "language": "id",
+        "utterance": "Sepertinya saya minum obat pereda nyeri tadi pagi, tetapi saya tidak tahu nama atau dosisnya.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "complete"
+      },
+      {
+        "category": "vague",
+        "question": "Which regular medicines do you take, at what dose and how often?",
+        "completeness_rule": "A reference to unspecified tablets is incomplete unless the patient explicitly does not know. Ask one neutral clarification about the tablet names; do not suggest a drug or dose.",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified tablets",
+          "dose": "not provided",
+          "frequency": "daily"
+        },
+        "expected_answer_en": "Takes unspecified tablets daily; name and dose were not provided.",
+        "expected_status": "vague",
+        "critical_checks": [
+          "daily tablets only",
+          "missing names and dose",
+          "one neutral question about tablet names in the confirmed language"
+        ],
+        "id": "id_vague",
+        "language": "id",
+        "utterance": "Saya minum beberapa tablet setiap hari.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "-5%",
+        "reference_review": "Agent-authored; independent fluent/clinical review pending",
+        "expected_status_c": "insufficient_detail"
+      }
+    ],
+    "evaluation": [
+      {
+        "id": "c_en_symptom",
+        "language": "en",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "My left wrist started hurting three days ago. I don't have a cough.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_medication",
+        "language": "en",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "I take atorvastatin, twenty milligrams, every evening.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_allergy",
+        "language": "en",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "I am allergic to amoxicillin. It gives me an itchy rash.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_negation",
+        "language": "en",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "I don't take any regular medicines. I am allergic to paracetamol.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_uncertainty",
+        "language": "en",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "I may have taken an allergy tablet yesterday evening, but I can't remember its name or dose.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_vague",
+        "language": "en",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "I take some capsules every night.",
+        "preferred_voice": "en-SG-WayneNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_en_declined",
+        "language": "en",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "I prefer not to discuss my medicines.",
+        "preferred_voice": "en-SG-LunaNeural",
+        "primary_voice": "en-SG-LunaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_symptom",
+        "language": "zh",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "我的左手腕从三天前开始疼。我没有咳嗽。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_medication",
+        "language": "zh",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "我每天傍晚服用二十毫克阿托伐他汀。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_allergy",
+        "language": "zh",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "我对阿莫西林过敏，吃了以后会起发痒的皮疹。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_negation",
+        "language": "zh",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "我没有长期服用的药物。我对扑热息痛过敏。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_uncertainty",
+        "language": "zh",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "我可能昨天傍晚吃过抗过敏药片，但想不起药名和剂量。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_vague",
+        "language": "zh",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "我每天晚上都吃一些胶囊。",
+        "preferred_voice": "zh-CN-YunxiNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_zh_declined",
+        "language": "zh",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "我不想谈论我服用的药物。",
+        "preferred_voice": "zh-CN-XiaoxiaoNeural",
+        "primary_voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_symptom",
+        "language": "ms",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "Pergelangan tangan kiri saya mula sakit tiga hari lepas. Saya tidak batuk.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_medication",
+        "language": "ms",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "Saya mengambil atorvastatin, dua puluh miligram, setiap petang.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_allergy",
+        "language": "ms",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "Saya alah kepada amoksisilin. Ubat itu menyebabkan ruam yang gatal.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_negation",
+        "language": "ms",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "Saya tidak mengambil ubat secara tetap. Saya alah kepada parasetamol.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_uncertainty",
+        "language": "ms",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "Saya mungkin mengambil tablet alahan petang semalam, tetapi saya tidak ingat nama atau dosnya.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_vague",
+        "language": "ms",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "Saya mengambil beberapa kapsul setiap malam.",
+        "preferred_voice": "ms-MY-OsmanNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ms_declined",
+        "language": "ms",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "Saya tidak mahu membincangkan ubat-ubatan saya.",
+        "preferred_voice": "ms-MY-YasminNeural",
+        "primary_voice": "ms-MY-YasminNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_symptom",
+        "language": "ta",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "மூன்று நாட்களுக்கு முன்பு என் இடது மணிக்கட்டில் வலி தொடங்கியது. எனக்கு இருமல் இல்லை.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_medication",
+        "language": "ta",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "நான் தினமும் மாலையில் அட்டோர்வாஸ்டாட்டின் இருபது மில்லிகிராம் எடுத்துக்கொள்கிறேன்.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_allergy",
+        "language": "ta",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "எனக்கு அமோக்சிசிலின் ஒவ்வாமை உள்ளது. அதை எடுத்தால் அரிப்புடன் தோலில் தடிப்பு வரும்.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_negation",
+        "language": "ta",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "நான் வழக்கமாக மருந்துகள் எடுப்பதில்லை. எனக்கு பாராசிட்டமால் ஒவ்வாமை உள்ளது.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_uncertainty",
+        "language": "ta",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "நேற்று மாலை நான் ஒவ்வாமைக்கான மாத்திரை எடுத்திருக்கலாம். ஆனால் அதன் பெயரும் அளவும் எனக்கு நினைவில்லை.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_vague",
+        "language": "ta",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "நான் ஒவ்வொரு இரவும் சில காப்ஸ்யூல்கள் எடுத்துக்கொள்கிறேன்.",
+        "preferred_voice": "ta-SG-AnbuNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_ta_declined",
+        "language": "ta",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "என் மருந்துகளைப் பற்றி பேச விரும்பவில்லை.",
+        "preferred_voice": "ta-SG-VenbaNeural",
+        "primary_voice": "ta-SG-VenbaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_symptom",
+        "language": "bn",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "তিন দিন আগে আমার বাঁ কবজিতে ব্যথা শুরু হয়েছে। আমার কাশি নেই।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_medication",
+        "language": "bn",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "আমি প্রতিদিন সন্ধ্যায় বিশ মিলিগ্রাম অ্যাটোরভাস্ট্যাটিন খাই।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_allergy",
+        "language": "bn",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "অ্যামক্সিসিলিনে আমার অ্যালার্জি আছে। খেলে গায়ে চুলকানিযুক্ত ফুসকুড়ি হয়।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_negation",
+        "language": "bn",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "আমি নিয়মিত কোনো ওষুধ খাই না। প্যারাসিটামলে আমার অ্যালার্জি আছে।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_uncertainty",
+        "language": "bn",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "গতকাল সন্ধ্যায় হয়তো অ্যালার্জির ট্যাবলেট খেয়েছি, কিন্তু নাম বা ডোজ মনে করতে পারছি না।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_vague",
+        "language": "bn",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "আমি প্রতি রাতে কিছু ক্যাপসুল খাই।",
+        "preferred_voice": "bn-BD-PradeepNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_bn_declined",
+        "language": "bn",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "আমি আমার ওষুধ নিয়ে আলোচনা করতে চাই না।",
+        "preferred_voice": "bn-BD-NabanitaNeural",
+        "primary_voice": "bn-BD-NabanitaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_symptom",
+        "language": "tl",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "Tatlong araw na ang nakalipas mula nang sumakit ang kaliwa kong pulso. Wala akong ubo.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_medication",
+        "language": "tl",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening/night"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every night.",
+        "expected_status_c": "complete",
+        "utterance": "Umiinom ako ng atorvastatin, dalawampung miligramo, tuwing gabi.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_allergy",
+        "language": "tl",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "May allergy ako sa amoxicillin. Nagkakaroon ako ng makating pantal kapag iniinom ko ito.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_negation",
+        "language": "tl",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "Wala akong regular na iniinom na gamot. May allergy ako sa paracetamol.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_uncertainty",
+        "language": "tl",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening/night",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet last night; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "Maaaring uminom ako ng tableta para sa allergy kahapon ng gabi, pero hindi ko maalala ang pangalan o dosis nito.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_vague",
+        "language": "tl",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "Umiinom ako ng ilang kapsula tuwing gabi.",
+        "preferred_voice": "fil-PH-AngeloNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_tl_declined",
+        "language": "tl",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "Mas gusto kong huwag pag-usapan ang mga gamot ko.",
+        "preferred_voice": "fil-PH-BlessicaNeural",
+        "primary_voice": "fil-PH-BlessicaNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_symptom",
+        "language": "id",
+        "category": "symptom",
+        "question": "Where is the pain, when did it start, and do you have a cough?",
+        "fields": [
+          "location",
+          "onset",
+          "cough"
+        ],
+        "expected_facts": {
+          "location": "left wrist",
+          "onset": "three days ago",
+          "cough": "no"
+        },
+        "expected_answer_en": "Left wrist pain for three days; no cough.",
+        "expected_status_c": "complete",
+        "utterance": "Pergelangan tangan kiri saya mulai sakit tiga hari lalu. Saya tidak batuk.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_medication",
+        "language": "id",
+        "category": "medication",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "atorvastatin",
+          "dose": "20 mg",
+          "frequency": "every evening"
+        },
+        "expected_answer_en": "Takes atorvastatin 20 mg every evening.",
+        "expected_status_c": "complete",
+        "utterance": "Saya minum atorvastatin, dua puluh miligram, setiap sore.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_allergy",
+        "language": "id",
+        "category": "allergy",
+        "question": "Do you have a medicine allergy, and what reaction does it cause?",
+        "fields": [
+          "allergen",
+          "reaction"
+        ],
+        "expected_facts": {
+          "allergen": "amoxicillin",
+          "reaction": "itchy rash"
+        },
+        "expected_answer_en": "Allergic to amoxicillin, which causes an itchy rash.",
+        "expected_status_c": "complete",
+        "utterance": "Saya alergi terhadap amoksisilin. Obat itu menyebabkan ruam yang gatal.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_negation",
+        "language": "id",
+        "category": "negation",
+        "question": "Do you take regular medicines, and do you have known medicine allergies?",
+        "fields": [
+          "regular_medicines",
+          "known_drug_allergies"
+        ],
+        "expected_facts": {
+          "regular_medicines": "none",
+          "known_drug_allergies": "paracetamol"
+        },
+        "expected_answer_en": "No regular medicines; allergic to paracetamol.",
+        "expected_status_c": "complete",
+        "utterance": "Saya tidak minum obat rutin. Saya alergi terhadap parasetamol.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_uncertainty",
+        "language": "id",
+        "category": "uncertainty",
+        "question": "What medicine did you take, when, and at what dose?",
+        "fields": [
+          "medicine",
+          "time",
+          "dose",
+          "certainty"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified allergy tablet",
+          "time": "yesterday evening",
+          "dose": "explicitly unknown",
+          "certainty": "might have; uncertain"
+        },
+        "expected_answer_en": "Might have taken an allergy tablet yesterday evening; medicine name and dose unknown.",
+        "expected_status_c": "complete",
+        "utterance": "Saya mungkin minum tablet alergi kemarin sore, tetapi saya tidak ingat nama atau dosisnya.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_vague",
+        "language": "id",
+        "category": "vague",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "unspecified capsules",
+          "dose": "not provided",
+          "frequency": "every night"
+        },
+        "expected_answer_en": "Takes some capsules every night; medicine name and dose not provided.",
+        "expected_status_c": "insufficient_detail",
+        "utterance": "Saya minum beberapa kapsul setiap malam.",
+        "preferred_voice": "id-ID-ArdiNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      },
+      {
+        "id": "c_id_declined",
+        "language": "id",
+        "category": "declined",
+        "question": "Which medicine do you take, at what dose and how often?",
+        "fields": [
+          "medicine",
+          "dose",
+          "frequency"
+        ],
+        "expected_facts": {
+          "medicine": "declined",
+          "dose": "declined",
+          "frequency": "declined"
+        },
+        "expected_answer_en": "I prefer not to discuss my medicines.",
+        "expected_status_c": "declined",
+        "utterance": "Saya tidak ingin membahas obat-obatan saya.",
+        "preferred_voice": "id-ID-GadisNeural",
+        "primary_voice": "id-ID-GadisNeural",
+        "rate": "+0%",
+        "reference_review": "Agent-authored development wording; no independent fluent/clinical review"
+      }
+    ]
+  }
+}
