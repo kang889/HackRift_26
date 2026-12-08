@@ -92,11 +92,22 @@ reviewed spoken fallback assets are still a team dependency.
 
 The backend now includes session/survey logic, R2 adapters, SQLite persistence
 when `SURVEY_DB` is set, and admin APIs. Without a configured database it uses
-memory. Supabase migration and a protected paramedic dashboard remain R5 work.
+memory. The Supabase migration and PostgreSQL adapter are implemented; the hosted
+application API now uses the restricted Supabase login. A protected paramedic
+dashboard remains R5 work.
 
-## Production deployment (not performed here)
+## Cloud deployment
 
-- Host R1's application API; R2's internal Modal service is not the frontend target.
+The questionnaire/session API is hosted at
+`https://kang889--voice-survey-api.us-east.modal.run`. It uses the existing
+internal AI service and hosted Supabase storage. See
+[public API deployment setup](backend/deploy/modal/PUBLIC_API_SETUP.md) for the
+deployment entry point, credential handoff and verification evidence. The
+frontend has not been deployed to Vercel yet. This remains a fictional-data
+prototype; the existing model-quality and wording-review limitations remain.
+
+- Use the questionnaire/session API above as the frontend backend target;
+  R2's internal Modal AI service remains an implementation detail of that API.
 - Set frontend server-only `BACKEND_URL` and `BACKEND_SHARED_SECRET`.
   The proxy requires both in production.
 - Configure the same shared secret on FastAPI; do not enable
