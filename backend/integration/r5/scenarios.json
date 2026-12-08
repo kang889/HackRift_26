@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "survey_version": "0.2-draft",
+  "fictional": true,
+  "usage": "Synthetic speech and draft reference meanings for integration testing. Handover expectations for patient facts assume explicit confirmation. Independent helper accounts are not patient-confirmed.",
+  "cases": [
+    {
+      "id": "en_daily_tablet",
+      "language": "en",
+      "question_id": "medications",
+      "category": "unknown",
+      "transcript": "I take a tablet every morning. I don't know the name.",
+      "english_meaning": "One tablet every morning. The patient does not know its name.",
+      "audio": "audio/en_daily_tablet.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "helper",
+        "relationship": "bystander"
+      },
+      "expected": {
+        "fields": {
+          "medication_class": {
+            "value": "tablet",
+            "assertion": "present"
+          },
+          "medication_name": {
+            "value": null,
+            "assertion": "unknown"
+          },
+          "frequency": {
+            "value": "every morning",
+            "assertion": "present"
+          }
+        },
+        "next_step": "request_confirmation",
+        "handover": "Patient-reported, entered by a bystander. Takes a tablet every morning. Name unknown. Strength not supplied."
+      }
+    },
+    {
+      "id": "zh_reported_rash",
+      "language": "zh",
+      "question_id": "allergies",
+      "category": "clear",
+      "transcript": "我对青霉素过敏，用了以后会起皮疹。",
+      "english_meaning": "I am allergic to penicillin. I get a rash after using it.",
+      "audio": "audio/zh_reported_rash.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "patient",
+        "relationship": null
+      },
+      "expected": {
+        "fields": {
+          "allergen": {
+            "value": "penicillin",
+            "assertion": "present"
+          },
+          "reaction": {
+            "value": "rash",
+            "assertion": "present"
+          }
+        },
+        "next_step": "request_confirmation",
+        "handover": "Patient reports penicillin allergy with a rash. Requires paramedic verification."
+      }
+    },
+    {
+      "id": "ms_vague_onset",
+      "language": "ms",
+      "question_id": "onset",
+      "category": "vague",
+      "transcript": "Baru-baru ini.",
+      "english_meaning": "Recently.",
+      "audio": "audio/ms_vague_onset.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "patient",
+        "relationship": null
+      },
+      "expected": {
+        "fields": {
+          "onset_time": {
+            "value": null,
+            "assertion": "insufficient_detail"
+          }
+        },
+        "next_step": "clarify_once",
+        "handover": "Onset uncertain. Keep timing unresolved if the clarification gives no further detail."
+      }
+    },
+    {
+      "id": "ta_no_known_allergy",
+      "language": "ta",
+      "question_id": "allergies",
+      "category": "negated",
+      "transcript": "எனக்குத் தெரிந்தவரை எனக்கு எந்த ஒவ்வாமையும் இல்லை.",
+      "english_meaning": "I have no allergies that I know of.",
+      "audio": "audio/ta_no_known_allergy.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "helper",
+        "relationship": "family"
+      },
+      "expected": {
+        "fields": {
+          "allergen": {
+            "value": null,
+            "assertion": "absent"
+          }
+        },
+        "next_step": "request_confirmation",
+        "handover": "Patient reports no known allergies. Entered by a family member. Clinical verification pending."
+      }
+    },
+    {
+      "id": "bn_declined_history",
+      "language": "bn",
+      "question_id": "past_medical_history",
+      "category": "declined",
+      "transcript": "আমি আমার আগের রোগ সম্পর্কে বলতে চাই না।",
+      "english_meaning": "I prefer not to discuss my past illnesses.",
+      "audio": "audio/bn_declined_history.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "patient",
+        "relationship": null
+      },
+      "expected": {
+        "fields": {
+          "conditions": {
+            "value": null,
+            "assertion": "declined"
+          }
+        },
+        "next_step": "offer_decline",
+        "handover": "Patient declined to give medical history. Leave conditions unspecified."
+      }
+    },
+    {
+      "id": "tl_off_topic",
+      "language": "tl",
+      "question_id": "onset",
+      "category": "off_topic",
+      "transcript": "Nasa bag ang susi ko.",
+      "english_meaning": "My key is in the bag.",
+      "audio": "audio/tl_off_topic.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "patient",
+        "relationship": null
+      },
+      "expected": {
+        "fields": {
+          "onset_time": {
+            "value": null,
+            "assertion": "insufficient_detail"
+          }
+        },
+        "next_step": "clarify_once",
+        "handover": "No onset time established. Leave unresolved if the single clarification is unsuccessful."
+      }
+    },
+    {
+      "id": "id_patient_no_medicine",
+      "language": "id",
+      "question_id": "medications",
+      "category": "contradictory",
+      "transcript": "Saya tidak minum obat apa pun.",
+      "english_meaning": "I do not take any medicine.",
+      "audio": "audio/id_patient_no_medicine.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "helper",
+        "relationship": "caregiver"
+      },
+      "expected": {
+        "fields": {
+          "medication_name": {
+            "value": null,
+            "assertion": "absent"
+          }
+        },
+        "next_step": "request_confirmation",
+        "handover": "Patient reports taking no medication, entered by caregiver.",
+        "scenario": "disputed_medicine"
+      }
+    },
+    {
+      "id": "id_helper_report",
+      "language": "id",
+      "question_id": "medications",
+      "category": "contradictory",
+      "transcript": "Saya melihat dia minum satu tablet pagi ini. Saya tidak tahu namanya.",
+      "english_meaning": "I saw the patient take one tablet this morning. I do not know its name.",
+      "audio": "audio/id_helper_report.wav",
+      "contributor": {
+        "source": "helper",
+        "entered_by": "helper",
+        "relationship": "caregiver"
+      },
+      "expected": {
+        "fields": {
+          "medication_class": {
+            "value": "tablet",
+            "assertion": "present"
+          },
+          "medication_name": {
+            "value": null,
+            "assertion": "unknown"
+          },
+          "last_taken": {
+            "value": "this morning",
+            "assertion": "present"
+          }
+        },
+        "next_step": "retain_separate_account",
+        "handover": "Caregiver reports seeing one tablet taken this morning. Name unknown. Preserve the patient's conflicting account and flag the disagreement.",
+        "scenario": "disputed_medicine"
+      }
+    },
+    {
+      "id": "en_corrected_onset",
+      "language": "en",
+      "question_id": "onset",
+      "category": "correction",
+      "transcript": "Yesterday, not today.",
+      "english_meaning": "It started yesterday, not today.",
+      "audio": "audio/en_corrected_onset.wav",
+      "contributor": {
+        "source": "patient",
+        "entered_by": "patient",
+        "relationship": null
+      },
+      "expected": {
+        "fields": {
+          "onset_time": {
+            "value": "yesterday",
+            "assertion": "present"
+          }
+        },
+        "next_step": "request_new_revision_confirmation",
+        "handover": "After the corrected revision is confirmed, show yesterday. The superseded interpretation of today must not appear as current.",
+        "prior_draft": "today"
+      }
+    }
+  ]
+}

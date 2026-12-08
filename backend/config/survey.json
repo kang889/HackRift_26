@@ -1,75 +1,498 @@
 {
-  "_note": "DRAFT for R1 engine development only. R5-01/R5-02 own the content: not clinically reviewed, English only. zh/ms/ta question texts are Fuzzook's UNREVIEWED drafts; other missing languages fall back to English. Do not machine-translate.",
+  "_note": "R5 questionnaire draft for fictional demo cases. Language and clinical review pending. The questions array is the active demo sequence. Extended items are inventoried for review only.",
   "survey_id": "patient_history",
-  "version": "0.1-draft",
+  "version": "0.2-draft",
   "reviewed": false,
   "not_asked": [
-    "location", "type and severity", "associated symptoms", "aggravating factors",
-    "relieving factors", "radiation", "recurrence", "precipitating events",
-    "recent doctor visits, admissions and surgery",
-    "medication taken before this encounter and last dose time"
+    "Symptom location",
+    "Symptom description",
+    "Pain or discomfort severity",
+    "Associated symptoms",
+    "Aggravating factors",
+    "Relieving factors",
+    "Spread of symptoms",
+    "Previous similar episodes",
+    "Events before onset",
+    "Recent doctor visits",
+    "Hospital admissions",
+    "Surgery",
+    "Medicines taken for this episode",
+    "Missed doses or changes",
+    "Last food or drink"
   ],
   "messages": {
-    "confirm": { "en": "I understood: {answer}. Is that correct?" },
-    "retry": { "en": "Sorry, I could not hear that clearly. Please answer again." },
-    "rejected": { "en": "Okay, please answer again." },
-    "complete": { "en": "Thank you. Your answers have been recorded for the paramedic." },
-    "stopped": { "en": "The interview has stopped. A paramedic will continue with you." }
+    "confirm": {
+      "en": "I understood: {answer}. Is that correct?"
+    },
+    "retry": {
+      "en": "Sorry, I could not hear that clearly. Please answer again."
+    },
+    "rejected": {
+      "en": "Okay, please answer again."
+    },
+    "complete": {
+      "en": "Thank you. Your answers have been recorded for the paramedic."
+    },
+    "stopped": {
+      "en": "The interview has stopped. A paramedic will continue with you."
+    }
   },
   "questions": [
     {
       "id": "chief_complaint",
       "type": "free_text",
       "critical": false,
-      "text": { "en": "What is bothering you the most today?", "zh": "您现在最不舒服的是什么？", "ms": "Apakah yang paling mengganggu anda sekarang?", "ta": "இப்போது உங்களுக்கு மிகவும் தொந்தரவாக இருப்பது என்ன?" },
-      "clarification": { "en": "Can you tell me more about what is bothering you?" },
+      "text": {
+        "en": "What is bothering you the most today?",
+        "zh": "您现在最不舒服的是什么？",
+        "ms": "Apakah yang paling mengganggu anda sekarang?",
+        "ta": "இப்போது உங்களுக்கு மிகவும் தொந்தரவாக இருப்பது என்ன?"
+      },
+      "clarification": {
+        "en": "Can you tell me more about what is bothering you?"
+      },
       "fields": [
-        { "name": "main_concern", "label": "Main concern", "description": "Main problem or symptom the patient reports", "role": "text", "required": true }
+        {
+          "name": "main_concern",
+          "label": "Main concern",
+          "description": "Main problem or symptom the patient reports",
+          "role": "text",
+          "required": true
+        }
       ]
     },
     {
       "id": "onset",
       "type": "free_text",
       "critical": false,
-      "text": { "en": "When did this start?", "zh": "这是什么时候开始的？", "ms": "Bilakah ini bermula?", "ta": "இது எப்போது தொடங்கியது?" },
-      "clarification": { "en": "Roughly how long ago did it start?" },
+      "text": {
+        "en": "When did this start?",
+        "zh": "这是什么时候开始的？",
+        "ms": "Bilakah ini bermula?",
+        "ta": "இது எப்போது தொடங்கியது?"
+      },
+      "clarification": {
+        "en": "Roughly how long ago did it start?"
+      },
       "fields": [
-        { "name": "onset_time", "label": "When it started", "description": "When the main problem started, as reported", "role": "text", "required": true }
+        {
+          "name": "onset_time",
+          "label": "When it started",
+          "description": "When the main problem started, as reported",
+          "role": "text",
+          "required": true
+        }
       ]
     },
     {
       "id": "past_medical_history",
       "type": "free_text",
       "critical": false,
-      "text": { "en": "Do you have any existing medical conditions?" },
-      "clarification": { "en": "Which medical conditions have you been told you have?" },
+      "text": {
+        "en": "Do you have any existing medical conditions?"
+      },
+      "clarification": {
+        "en": "Which medical conditions have you been told you have?"
+      },
       "fields": [
-        { "name": "conditions", "label": "Medical conditions", "description": "Known medical conditions the patient reports", "role": "text", "required": true }
+        {
+          "name": "conditions",
+          "label": "Medical conditions",
+          "description": "Known medical conditions the patient reports",
+          "role": "text",
+          "required": true
+        }
       ]
     },
     {
       "id": "medications",
       "type": "free_text",
       "critical": true,
-      "text": { "en": "Are you taking any medication?" },
-      "clarification": { "en": "What is the name of the medicine?" },
+      "text": {
+        "en": "Are you taking any medication?"
+      },
+      "clarification": {
+        "en": "What is the name of the medicine?"
+      },
       "fields": [
-        { "name": "medication_class", "label": "Medicine type or form", "description": "Reported class or form, such as tablets or inhaler", "role": "medication_class", "required": false },
-        { "name": "medication_name", "label": "Medicine name", "description": "Specific medicine name", "role": "medication_name", "required": true },
-        { "name": "dosage", "label": "Dose", "description": "Amount with measurement unit", "role": "dose", "required": false },
-        { "name": "frequency", "label": "How often", "description": "How often the medicine is taken", "role": "frequency", "required": false }
+        {
+          "name": "medication_class",
+          "label": "Medicine type or form",
+          "description": "Reported class or form, such as tablets or inhaler",
+          "role": "medication_class",
+          "required": false
+        },
+        {
+          "name": "medication_name",
+          "label": "Medicine name",
+          "description": "Specific medicine name as reported. A class, form, or unknown name does not identify a particular medicine.",
+          "role": "medication_name",
+          "required": true
+        },
+        {
+          "name": "dosage",
+          "label": "Dose",
+          "description": "Amount with measurement unit",
+          "role": "dose",
+          "required": false
+        },
+        {
+          "name": "frequency",
+          "label": "How often",
+          "description": "How often the medicine is taken",
+          "role": "frequency",
+          "required": false
+        },
+        {
+          "name": "dose_unit",
+          "label": "Dose unit",
+          "description": "Unit explicitly stated for the reported dose. Leave unknown if the unit was not given.",
+          "role": "text",
+          "required": false
+        },
+        {
+          "name": "last_taken",
+          "label": "Last taken",
+          "description": "Reported time the medicine was last taken, including approximate time.",
+          "role": "text",
+          "required": false
+        }
       ]
     },
     {
       "id": "allergies",
       "type": "free_text",
       "critical": true,
-      "text": { "en": "Are you aware of any allergies?", "zh": "您知道自己有什么过敏吗？", "ms": "Adakah anda tahu jika anda mempunyai sebarang alahan?", "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?" },
-      "clarification": { "en": "What are you allergic to?" },
+      "text": {
+        "en": "Are you aware of any allergies?",
+        "zh": "您知道自己有什么过敏吗？",
+        "ms": "Adakah anda tahu jika anda mempunyai sebarang alahan?",
+        "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?"
+      },
+      "clarification": {
+        "en": "What are you allergic to?"
+      },
       "fields": [
-        { "name": "allergen", "label": "Allergy", "description": "Substance the patient reports being allergic to", "role": "allergen", "required": true },
-        { "name": "reaction", "label": "Reaction", "description": "Reaction the patient reports", "role": "reaction", "required": false }
+        {
+          "name": "allergen",
+          "label": "Allergy",
+          "description": "Substance the patient reports being allergic to",
+          "role": "allergen",
+          "required": true
+        },
+        {
+          "name": "reaction",
+          "label": "Reaction",
+          "description": "Reaction the patient reports",
+          "role": "reaction",
+          "required": false
+        }
       ]
     }
-  ]
+  ],
+  "extended_questions": [
+    {
+      "id": "location",
+      "label": "Symptom location",
+      "text": {
+        "en": "Where do you feel it?"
+      },
+      "applicability": "When the location is relevant to the concern",
+      "fields": [
+        {
+          "name": "body_location",
+          "label": "Symptom location",
+          "description": "When the location is relevant to the concern. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "character",
+      "label": "Symptom description",
+      "text": {
+        "en": "How would you describe what you feel?"
+      },
+      "applicability": "When the patient can describe the symptom",
+      "fields": [
+        {
+          "name": "description",
+          "label": "Symptom description",
+          "description": "When the patient can describe the symptom. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "severity",
+      "label": "Pain or discomfort severity",
+      "text": {
+        "en": "How strong is the discomfort?"
+      },
+      "applicability": "When the patient reports pain or discomfort",
+      "fields": [
+        {
+          "name": "reported_severity",
+          "label": "Pain or discomfort severity",
+          "description": "When the patient reports pain or discomfort. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "associated_symptoms",
+      "label": "Associated symptoms",
+      "text": {
+        "en": "Have you noticed any other symptoms?"
+      },
+      "applicability": "When discussing the current episode",
+      "fields": [
+        {
+          "name": "other_symptoms",
+          "label": "Associated symptoms",
+          "description": "When discussing the current episode. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "aggravating_factors",
+      "label": "Aggravating factors",
+      "text": {
+        "en": "What makes it worse, if anything?"
+      },
+      "applicability": "When a change in symptoms is reported or relevant",
+      "fields": [
+        {
+          "name": "aggravating_factors",
+          "label": "Aggravating factors",
+          "description": "When a change in symptoms is reported or relevant. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "relieving_factors",
+      "label": "Relieving factors",
+      "text": {
+        "en": "What makes it better, if anything?"
+      },
+      "applicability": "When a change in symptoms is reported or relevant",
+      "fields": [
+        {
+          "name": "relieving_factors",
+          "label": "Relieving factors",
+          "description": "When a change in symptoms is reported or relevant. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "radiation",
+      "label": "Spread of symptoms",
+      "text": {
+        "en": "Does the feeling spread anywhere else?"
+      },
+      "applicability": "When a symptom has a location",
+      "fields": [
+        {
+          "name": "spread",
+          "label": "Spread of symptoms",
+          "description": "When a symptom has a location. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "recurrence",
+      "label": "Previous similar episodes",
+      "text": {
+        "en": "Has this happened before?"
+      },
+      "applicability": "When discussing the current episode",
+      "fields": [
+        {
+          "name": "previous_episodes",
+          "label": "Previous similar episodes",
+          "description": "When discussing the current episode. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "preceding_events",
+      "label": "Events before onset",
+      "text": {
+        "en": "What happened just before this started?"
+      },
+      "applicability": "When discussing the current episode",
+      "fields": [
+        {
+          "name": "event",
+          "label": "Events before onset",
+          "description": "When discussing the current episode. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "recent_care",
+      "label": "Recent doctor visits",
+      "text": {
+        "en": "Have you seen a doctor recently?"
+      },
+      "applicability": "Optional history detail, dates and reasons as known",
+      "fields": [
+        {
+          "name": "visits",
+          "label": "Recent doctor visits",
+          "description": "Optional history detail, dates and reasons as known. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "hospital_admissions",
+      "label": "Hospital admissions",
+      "text": {
+        "en": "Have you stayed in hospital before?"
+      },
+      "applicability": "Optional history detail, including admissions in the past five years when known",
+      "fields": [
+        {
+          "name": "admissions",
+          "label": "Hospital admissions",
+          "description": "Optional history detail, including admissions in the past five years when known. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "label": "Surgery",
+      "text": {
+        "en": "Have you had any operations?"
+      },
+      "applicability": "Optional history detail, dates and reasons as known",
+      "fields": [
+        {
+          "name": "operations",
+          "label": "Surgery",
+          "description": "Optional history detail, dates and reasons as known. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "episode_medicines",
+      "label": "Medicines taken for this episode",
+      "text": {
+        "en": "Have you taken anything for this problem?"
+      },
+      "applicability": "Include only medicines actually reported for this episode",
+      "fields": [
+        {
+          "name": "episode_medicines",
+          "label": "Medicines taken for this episode",
+          "description": "Include only medicines actually reported for this episode. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "medication_changes",
+      "label": "Missed doses or changes",
+      "text": {
+        "en": "Has anything changed in how you take your medicines?"
+      },
+      "applicability": "When a medicine is reported",
+      "fields": [
+        {
+          "name": "reported_changes",
+          "label": "Missed doses or changes",
+          "description": "When a medicine is reported. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "last_intake",
+      "label": "Last food or drink",
+      "text": {
+        "en": "When did you last eat or drink?"
+      },
+      "applicability": "Optional additional context if the patient wishes to continue",
+      "fields": [
+        {
+          "name": "intake",
+          "label": "Last food or drink",
+          "description": "Optional additional context if the patient wishes to continue. Preserve the contributor's own account.",
+          "role": "text",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "contributor_contract": {
+    "scope": "Per account and answer revision. Proposed for the assisted-entry flow.",
+    "source": [
+      "patient",
+      "helper"
+    ],
+    "entered_by": [
+      "patient",
+      "helper"
+    ],
+    "helper_relationship": "Relationship as supplied by the helper, including bystander.",
+    "source_kind": [
+      "self_report",
+      "personal_knowledge",
+      "observation"
+    ],
+    "disagreement": "Keep separate attributed accounts linked to the same question; flag disputed. Never promote a helper-only account to patient_confirmed."
+  },
+  "answer_contract": {
+    "source": [
+      "native_transcript",
+      "english_translation"
+    ],
+    "provisional": "provisional_interpretation.fields",
+    "field_assertions": [
+      "present",
+      "absent",
+      "unknown",
+      "declined",
+      "insufficient_detail"
+    ],
+    "field_shape": {
+      "value": "Reported text or null",
+      "evidence": "Source excerpt",
+      "assertion": "One field_assertion"
+    },
+    "uncertainty": "Preserve explicit uncertainty and its source evidence independently of field values.",
+    "not_asked": "Unreached and extended-only items have no answer record.",
+    "decision_states": [
+      "patient_confirmed",
+      "unsure",
+      "skipped",
+      "declined",
+      "unresolved"
+    ],
+    "confirmation": "Only an explicit decision on the current pending ID and revision can establish a patient-confirmed value.",
+    "verification": "paramedic_verification_status is separate from the patient's decision."
+  }
 }
