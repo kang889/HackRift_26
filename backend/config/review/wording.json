@@ -1,0 +1,418 @@
+{
+  "survey_version": "0.2-draft",
+  "wording_version": "0.2-review.1",
+  "usage": "Unreviewed wording for fictional cases only. Review for clinical meaning, native wording and spoken delivery before promotion.",
+  "clinical_review": {
+    "status": "pending",
+    "reviewer": null,
+    "date": null
+  },
+  "language_review": {
+    "en": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "zh": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "ms": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "ta": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "bn": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "tl": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    },
+    "id": {
+      "status": "pending",
+      "reviewer": null,
+      "date": null
+    }
+  },
+  "prompts": {
+    "chief_complaint.patient": {
+      "en": "What is bothering you the most today?",
+      "zh": "您今天最不舒服的是什么？",
+      "ms": "Apakah yang paling mengganggu anda hari ini?",
+      "ta": "இன்று உங்களை மிகவும் தொந்தரவு செய்வது என்ன?",
+      "bn": "আজ আপনার সবচেয়ে বেশি কী সমস্যা হচ্ছে?",
+      "tl": "Ano ang pinakanakakaabala sa iyo ngayon?",
+      "id": "Apa yang paling mengganggu Anda hari ini?"
+    },
+    "chief_complaint.helper": {
+      "en": "What problem have you noticed or been told about?",
+      "zh": "您注意到什么问题，或者对方告诉了您什么？",
+      "ms": "Apakah masalah yang anda perhatikan atau yang diberitahu kepada anda?",
+      "ta": "நீங்கள் என்ன பிரச்சினையைக் கவனித்தீர்கள் அல்லது உங்களிடம் என்ன சொன்னார்கள்?",
+      "bn": "আপনি কী সমস্যা লক্ষ করেছেন বা আপনাকে কী বলা হয়েছে?",
+      "tl": "Anong problema ang napansin mo o sinabi sa iyo?",
+      "id": "Masalah apa yang Anda perhatikan atau yang disampaikan kepada Anda?"
+    },
+    "chief_complaint.clarify": {
+      "en": "Can you tell me more about the problem?",
+      "zh": "能再说说这个问题吗？",
+      "ms": "Boleh ceritakan lagi tentang masalah itu?",
+      "ta": "அந்தப் பிரச்சினையைப் பற்றி இன்னும் கொஞ்சம் சொல்ல முடியுமா?",
+      "bn": "সমস্যাটা সম্পর্কে আর একটু বলবেন?",
+      "tl": "Maaari mo bang ikuwento pa ang problema?",
+      "id": "Bisa ceritakan lebih lanjut tentang masalah itu?"
+    },
+    "onset.patient": {
+      "en": "When did this start?",
+      "zh": "这是什么时候开始的？",
+      "ms": "Bilakah ini bermula?",
+      "ta": "இது எப்போது தொடங்கியது?",
+      "bn": "এটা কখন শুরু হয়েছিল?",
+      "tl": "Kailan ito nagsimula?",
+      "id": "Kapan ini mulai terjadi?"
+    },
+    "onset.helper": {
+      "en": "Do you know when this started?",
+      "zh": "您知道这是什么时候开始的吗？",
+      "ms": "Adakah anda tahu bila ini bermula?",
+      "ta": "இது எப்போது தொடங்கியது என்று உங்களுக்குத் தெரியுமா?",
+      "bn": "আপনি কি জানেন এটা কখন শুরু হয়েছিল?",
+      "tl": "Alam mo ba kung kailan ito nagsimula?",
+      "id": "Apakah Anda tahu kapan ini mulai terjadi?"
+    },
+    "onset.clarify": {
+      "en": "About how long ago did it start?",
+      "zh": "大约多久以前开始的？",
+      "ms": "Kira-kira berapa lama dahulu ia bermula?",
+      "ta": "தொடங்கி சுமார் எவ்வளவு நேரம் ஆகிறது?",
+      "bn": "আনুমানিক কতক্ষণ আগে শুরু হয়েছিল?",
+      "tl": "Mga gaano na katagal mula nang nagsimula ito?",
+      "id": "Kira-kira sudah berapa lama sejak keluhan ini mulai?"
+    },
+    "past_medical_history.patient": {
+      "en": "Do you have any existing medical conditions?",
+      "zh": "您有什么已知的疾病吗？",
+      "ms": "Adakah anda mempunyai sebarang penyakit yang diketahui?",
+      "ta": "உங்களுக்கு ஏற்கெனவே ஏதேனும் நோய் உள்ளதா?",
+      "bn": "আপনার আগে থেকে কোনো রোগ আছে কি?",
+      "tl": "Mayroon ka bang dati nang karamdaman?",
+      "id": "Apakah Anda memiliki penyakit yang sudah diketahui?"
+    },
+    "past_medical_history.helper": {
+      "en": "Do you know of any medical conditions the patient has?",
+      "zh": "您知道患者有哪些疾病吗？",
+      "ms": "Adakah anda tahu jika pesakit mempunyai sebarang penyakit?",
+      "ta": "நோயாளிக்கு ஏதேனும் நோய் இருப்பது உங்களுக்குத் தெரியுமா?",
+      "bn": "রোগীর আগে থেকে কোনো রোগ আছে কি না আপনি জানেন?",
+      "tl": "May alam ka bang dating karamdaman ng pasyente?",
+      "id": "Apakah Anda mengetahui penyakit yang dimiliki pasien?"
+    },
+    "past_medical_history.clarify": {
+      "en": "Which condition, if known?",
+      "zh": "如果知道的话，是什么疾病？",
+      "ms": "Jika diketahui, apakah penyakit itu?",
+      "ta": "தெரிந்தால், அது எந்த நோய்?",
+      "bn": "জানা থাকলে রোগটির নাম কী?",
+      "tl": "Kung alam, anong karamdaman iyon?",
+      "id": "Jika diketahui, apa nama penyakitnya?"
+    },
+    "medications.patient": {
+      "en": "Are you taking any medication?",
+      "zh": "您现在有在用药吗？",
+      "ms": "Adakah anda sedang mengambil sebarang ubat?",
+      "ta": "நீங்கள் ஏதேனும் மருந்து எடுத்துக்கொள்கிறீர்களா?",
+      "bn": "আপনি কি কোনো ওষুধ নিচ্ছেন?",
+      "tl": "May iniinom o ginagamit ka bang gamot?",
+      "id": "Apakah Anda sedang menggunakan obat apa pun?"
+    },
+    "medications.helper": {
+      "en": "Do you know whether the patient takes any medicines?",
+      "zh": "您知道患者是否在用药吗？",
+      "ms": "Adakah anda tahu sama ada pesakit mengambil ubat?",
+      "ta": "நோயாளி ஏதேனும் மருந்து எடுத்துக்கொள்கிறாரா என்று உங்களுக்குத் தெரியுமா?",
+      "bn": "রোগী কোনো ওষুধ নেন কি না আপনি জানেন?",
+      "tl": "Alam mo ba kung may ginagamit na gamot ang pasyente?",
+      "id": "Apakah Anda tahu apakah pasien menggunakan obat?"
+    },
+    "medications.clarify": {
+      "en": "What is the medicine called, if known?",
+      "zh": "如果知道的话，这种药叫什么？",
+      "ms": "Jika diketahui, apakah nama ubat itu?",
+      "ta": "தெரிந்தால், அந்த மருந்தின் பெயர் என்ன?",
+      "bn": "জানা থাকলে ওষুধটির নাম কী?",
+      "tl": "Kung alam, ano ang pangalan ng gamot?",
+      "id": "Jika diketahui, apa nama obatnya?"
+    },
+    "allergies.patient": {
+      "en": "Are you aware of any allergies?",
+      "zh": "您知道自己有什么过敏吗？",
+      "ms": "Adakah anda tahu jika anda mempunyai sebarang alahan?",
+      "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?",
+      "bn": "আপনার কোনো অ্যালার্জি আছে বলে জানেন কি?",
+      "tl": "May alam ka bang anumang allergy mo?",
+      "id": "Apakah Anda memiliki alergi yang Anda ketahui?"
+    },
+    "allergies.helper": {
+      "en": "Do you know of any allergies the patient has?",
+      "zh": "您知道患者有什么过敏吗？",
+      "ms": "Adakah anda tahu jika pesakit mempunyai sebarang alahan?",
+      "ta": "நோயாளிக்கு ஒவ்வாமை ஏதும் இருப்பது உங்களுக்குத் தெரியுமா?",
+      "bn": "রোগীর কোনো অ্যালার্জি আছে বলে আপনি জানেন কি?",
+      "tl": "May alam ka bang allergy ng pasyente?",
+      "id": "Apakah Anda mengetahui alergi yang dimiliki pasien?"
+    },
+    "allergies.clarify": {
+      "en": "What caused the reported reaction, if known?",
+      "zh": "如果知道的话，是什么引起了所说的反应？",
+      "ms": "Jika diketahui, apakah yang menyebabkan reaksi yang disebut tadi?",
+      "ta": "தெரிந்தால், சொன்ன எதிர்வினை எதனால் ஏற்பட்டது?",
+      "bn": "জানা থাকলে যে প্রতিক্রিয়ার কথা বলা হয়েছে তা কীসে হয়েছিল?",
+      "tl": "Kung alam, ano ang naging sanhi ng nabanggit na reaksiyon?",
+      "id": "Jika diketahui, apa yang menyebabkan reaksi yang disebutkan tadi?"
+    },
+    "location.patient": {
+      "en": "Where do you feel it?",
+      "zh": "您是哪里不舒服？",
+      "ms": "Di bahagian mana anda merasakannya?",
+      "ta": "எந்த இடத்தில் அப்படி உணர்கிறீர்கள்?",
+      "bn": "কোথায় এমন লাগছে?",
+      "tl": "Saan mo ito nararamdaman?",
+      "id": "Di bagian mana Anda merasakannya?"
+    },
+    "severity.patient": {
+      "en": "How strong is the discomfort?",
+      "zh": "不适感有多强？",
+      "ms": "Sejauh manakah ketidakselesaan itu?",
+      "ta": "அசௌகரியம் எந்த அளவிற்கு உள்ளது?",
+      "bn": "অস্বস্তি কতটা বেশি?",
+      "tl": "Gaano katindi ang nararamdaman mong di-komportable?",
+      "id": "Seberapa kuat rasa tidak nyamannya?"
+    },
+    "allergies.reaction": {
+      "en": "What happened after contact with that substance?",
+      "zh": "接触那种物质后发生了什么？",
+      "ms": "Apa yang berlaku selepas terdedah kepada bahan itu?",
+      "ta": "அந்தப் பொருளுடன் தொடர்பு ஏற்பட்ட பிறகு என்ன நடந்தது?",
+      "bn": "ওই জিনিসের সংস্পর্শে আসার পর কী হয়েছিল?",
+      "tl": "Ano ang nangyari matapos malantad sa sangkap na iyon?",
+      "id": "Apa yang terjadi setelah terpapar zat itu?"
+    },
+    "medications.last_taken": {
+      "en": "When was this medicine last taken?",
+      "zh": "上次用这种药是什么时候？",
+      "ms": "Bilakah kali terakhir ubat ini diambil?",
+      "ta": "இந்த மருந்து கடைசியாக எப்போது எடுக்கப்பட்டது?",
+      "bn": "এই ওষুধটি শেষ কখন নেওয়া হয়েছিল?",
+      "tl": "Kailan huling ginamit ang gamot na ito?",
+      "id": "Kapan obat ini terakhir digunakan?"
+    },
+    "message.confirm": {
+      "en": "I understood: {answer}. Is that correct?",
+      "zh": "我理解的是：{answer}。对吗？",
+      "ms": "Saya faham begini: {answer}. Betulkah begitu?",
+      "ta": "நான் புரிந்துகொண்டது: {answer}. அது சரியா?",
+      "bn": "আমি বুঝেছি: {answer}। এটা কি ঠিক?",
+      "tl": "Ganito ang pagkaunawa ko: {answer}. Tama ba?",
+      "id": "Yang saya pahami: {answer}. Apakah benar?"
+    },
+    "message.retry": {
+      "en": "Please try again or enter your answer manually.",
+      "zh": "请再试一次，或手动输入回答。",
+      "ms": "Sila cuba lagi atau masukkan jawapan secara manual.",
+      "ta": "மீண்டும் முயலவும் அல்லது பதிலை நீங்களே உள்ளிடவும்.",
+      "bn": "আবার চেষ্টা করুন অথবা নিজে উত্তর লিখুন।",
+      "tl": "Subukang muli o ilagay mismo ang sagot.",
+      "id": "Silakan coba lagi atau masukkan jawaban secara manual."
+    },
+    "message.rejected": {
+      "en": "Please give the answer again or enter a correction.",
+      "zh": "请重新回答或输入更正内容。",
+      "ms": "Sila jawab semula atau masukkan pembetulan.",
+      "ta": "மீண்டும் பதிலளிக்கவும் அல்லது திருத்தத்தை உள்ளிடவும்.",
+      "bn": "আবার উত্তর দিন অথবা সংশোধন লিখুন।",
+      "tl": "Sumagot muli o ilagay ang pagwawasto.",
+      "id": "Silakan jawab kembali atau masukkan koreksi."
+    },
+    "message.complete": {
+      "en": "The interview is complete. You can show the summary to the paramedic.",
+      "zh": "问答已完成。您可以向急救人员出示摘要。",
+      "ms": "Soal jawab selesai. Anda boleh menunjukkan ringkasan kepada paramedik.",
+      "ta": "கேள்விகள் முடிந்தன. சுருக்கத்தை அவசர மருத்துவப் பணியாளரிடம் காட்டலாம்.",
+      "bn": "প্রশ্নোত্তর শেষ। আপনি প্যারামেডিককে সারাংশ দেখাতে পারেন।",
+      "tl": "Tapos na ang panayam. Maaari mong ipakita ang buod sa paramedik.",
+      "id": "Wawancara selesai. Anda dapat menunjukkan ringkasannya kepada paramedis."
+    },
+    "message.stopped": {
+      "en": "The interview has stopped. You can show the answers so far to the paramedic.",
+      "zh": "问答已停止。您可以向急救人员出示已有的回答。",
+      "ms": "Soal jawab telah dihentikan. Anda boleh menunjukkan jawapan setakat ini kepada paramedik.",
+      "ta": "கேள்விகள் நிறுத்தப்பட்டன. இதுவரை அளித்த பதில்களை அவசர மருத்துவப் பணியாளரிடம் காட்டலாம்.",
+      "bn": "প্রশ্নোত্তর থামানো হয়েছে। এ পর্যন্ত দেওয়া উত্তরগুলো প্যারামেডিককে দেখাতে পারেন।",
+      "tl": "Itinigil na ang panayam. Maaari mong ipakita sa paramedik ang mga sagot na naibigay na.",
+      "id": "Wawancara dihentikan. Anda dapat menunjukkan jawaban sejauh ini kepada paramedis."
+    },
+    "decision.confirm": {
+      "en": "Confirm",
+      "zh": "确认",
+      "ms": "Sahkan",
+      "ta": "உறுதிப்படுத்தவும்",
+      "bn": "নিশ্চিত করুন",
+      "tl": "Kumpirmahin",
+      "id": "Konfirmasi"
+    },
+    "decision.reject": {
+      "en": "That is incorrect",
+      "zh": "不正确",
+      "ms": "Itu tidak tepat",
+      "ta": "அது தவறு",
+      "bn": "এটা ভুল",
+      "tl": "Mali iyon",
+      "id": "Itu keliru"
+    },
+    "decision.correct": {
+      "en": "Correct my answer",
+      "zh": "更正我的回答",
+      "ms": "Betulkan jawapan saya",
+      "ta": "என் பதிலைத் திருத்தவும்",
+      "bn": "আমার উত্তর সংশোধন করুন",
+      "tl": "Iwasto ang sagot ko",
+      "id": "Perbaiki jawaban saya"
+    },
+    "decision.unsure": {
+      "en": "I am unsure",
+      "zh": "我不确定",
+      "ms": "Saya tidak pasti",
+      "ta": "எனக்கு உறுதியாகத் தெரியவில்லை",
+      "bn": "আমি নিশ্চিত নই",
+      "tl": "Hindi ako sigurado",
+      "id": "Saya kurang yakin"
+    },
+    "decision.skip": {
+      "en": "Skip this question",
+      "zh": "跳过这个问题",
+      "ms": "Langkau soalan ini",
+      "ta": "இந்தக் கேள்வியைத் தவிர்க்கவும்",
+      "bn": "এই প্রশ্নটি এড়িয়ে যান",
+      "tl": "Laktawan ang tanong na ito",
+      "id": "Lewati pertanyaan ini"
+    },
+    "decision.decline": {
+      "en": "I prefer not to answer",
+      "zh": "我不想回答",
+      "ms": "Saya memilih untuk tidak menjawab",
+      "ta": "நான் பதிலளிக்க விரும்பவில்லை",
+      "bn": "আমি উত্তর দিতে চাই না",
+      "tl": "Mas gusto kong huwag sumagot",
+      "id": "Saya memilih untuk tidak menjawab"
+    },
+    "decision.unresolved": {
+      "en": "Leave this unresolved",
+      "zh": "保留为待澄清",
+      "ms": "Biarkan tanpa kepastian",
+      "ta": "தெளிவாகாததாக விடவும்",
+      "bn": "এটি অমীমাংসিত রাখুন",
+      "tl": "Iwan itong hindi pa nalilinaw",
+      "id": "Biarkan sebagai belum jelas"
+    },
+    "control.manual": {
+      "en": "Enter an answer manually",
+      "zh": "手动输入回答",
+      "ms": "Masukkan jawapan secara manual",
+      "ta": "பதிலை நீங்களே உள்ளிடவும்",
+      "bn": "নিজে উত্তর লিখুন",
+      "tl": "Ilagay mismo ang sagot",
+      "id": "Masukkan jawaban secara manual"
+    },
+    "control.stop": {
+      "en": "Stop the interview",
+      "zh": "停止问答",
+      "ms": "Hentikan soal jawab",
+      "ta": "கேள்விகளை நிறுத்தவும்",
+      "bn": "প্রশ্নোত্তর থামান",
+      "tl": "Itigil ang panayam",
+      "id": "Hentikan wawancara"
+    },
+    "choice.yes": {
+      "en": "Yes",
+      "zh": "是",
+      "ms": "Ya",
+      "ta": "ஆம்",
+      "bn": "হ্যাঁ",
+      "tl": "Oo",
+      "id": "Ya"
+    },
+    "choice.none_known": {
+      "en": "None known",
+      "zh": "没有已知的情况",
+      "ms": "Tiada yang diketahui",
+      "ta": "தெரிந்தவரை எதுவும் இல்லை",
+      "bn": "জানা মতে নেই",
+      "tl": "Walang alam na mayroon",
+      "id": "Tidak ada yang diketahui"
+    },
+    "choice.unknown": {
+      "en": "I don't know",
+      "zh": "我不知道",
+      "ms": "Saya tidak tahu",
+      "ta": "எனக்குத் தெரியாது",
+      "bn": "আমি জানি না",
+      "tl": "Hindi ko alam",
+      "id": "Saya tidak tahu"
+    },
+    "choice.unable": {
+      "en": "Patient unable to answer",
+      "zh": "患者无法回答",
+      "ms": "Pesakit tidak dapat menjawab",
+      "ta": "நோயாளியால் பதிலளிக்க முடியவில்லை",
+      "bn": "রোগী উত্তর দিতে পারছেন না",
+      "tl": "Hindi makasagot ang pasyente",
+      "id": "Pasien tidak dapat menjawab"
+    },
+    "source.patient": {
+      "en": "The patient gave this answer",
+      "zh": "这是患者本人的回答",
+      "ms": "Jawapan ini diberikan oleh pesakit",
+      "ta": "இந்தப் பதிலை நோயாளி அளித்தார்",
+      "bn": "এই উত্তরটি রোগী দিয়েছেন",
+      "tl": "Pasyente ang nagbigay ng sagot na ito",
+      "id": "Pasien memberikan jawaban ini"
+    },
+    "source.helper": {
+      "en": "I am answering from my own knowledge",
+      "zh": "我根据自己了解的情况回答",
+      "ms": "Saya menjawab berdasarkan pengetahuan saya sendiri",
+      "ta": "எனக்குத் தெரிந்ததை வைத்துப் பதில் அளிக்கிறேன்",
+      "bn": "আমি নিজে যা জানি তা থেকে বলছি",
+      "tl": "Sumasagot ako batay sa sarili kong kaalaman",
+      "id": "Saya menjawab berdasarkan pengetahuan saya sendiri"
+    },
+    "mode.self": {
+      "en": "For myself",
+      "zh": "为我自己",
+      "ms": "Untuk diri sendiri",
+      "ta": "எனக்காக",
+      "bn": "আমার নিজের জন্য",
+      "tl": "Para sa sarili ko",
+      "id": "Untuk saya sendiri"
+    },
+    "mode.helper": {
+      "en": "Helping someone else",
+      "zh": "帮助他人",
+      "ms": "Membantu orang lain",
+      "ta": "வேறொருவருக்கு உதவுகிறேன்",
+      "bn": "অন্য কাউকে সাহায্য করছি",
+      "tl": "Tumutulong sa ibang tao",
+      "id": "Membantu orang lain"
+    }
+  }
+}
