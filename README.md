@@ -103,8 +103,11 @@ The questionnaire/session API is hosted at
 internal AI service and hosted Supabase storage. See
 [public API deployment setup](backend/deploy/modal/PUBLIC_API_SETUP.md) for the
 deployment entry point, credential handoff and verification evidence. The
-frontend has not been deployed to Vercel yet. This remains a fictional-data
-prototype; the existing model-quality and wording-review limitations remain.
+frontend is deployed at [hack-rift-26.vercel.app](https://hack-rift-26.vercel.app/).
+A bounded fictional Mandarin voice test passed through Vercel, the hosted API,
+the real AI service and Supabase. Actual phone microphone and laptop-off checks
+remain. This remains a fictional-data prototype; the existing model-quality and
+wording-review limitations remain.
 
 - Use the questionnaire/session API above as the frontend backend target;
   R2's internal Modal AI service remains an implementation detail of that API.

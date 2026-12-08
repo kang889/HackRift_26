@@ -113,7 +113,26 @@ Local ignored credential handoff files:
 - `.cache/deployment/vercel.env.local`: API URL, matching backend proxy secret,
   and public mode flags. Contains no database or AI-service credentials.
 
-Vercel deployment and phone/laptop-off acceptance testing remain outstanding.
+The frontend is deployed at `https://hack-rift-26.vercel.app/`. A single existing
+fictional Mandarin WAV was submitted through its public proxy on 9 December 2026.
+The page and recording worklet returned HTTP 200; real-AI mode was visible and
+the developer debug control was hidden. Hosted session creation, SpeechBrain
+detection, language confirmation, native question MP3, real transcription and
+translation, provisional interpretation, native confirmation MP3 and draft
+reconnect all passed. Progress stayed 0/5; no test interpretation was confirmed.
+The fictional session was stopped. This uses no backend/database credentials in
+the client. Sanitized evidence: `.cache/deployment/vercel-verification.json`.
+All 13 scripted checks passed. Single observed request times were 5.724 s for
+language detection, 19.487 s for the answer, 6.474 s for question audio and
+5.843 s for confirmation audio. These are end-to-end observations, not isolated
+model timings or a performance-target pass.
+After the idle window, GPU worker statistics confirmed zero runners and zero
+running inputs. No GPU was left running by the Vercel test.
+
+This verifies the public HTTP/API flow with a reused synthetic clip. It does not
+exercise browser microphone permission/capture, manual listening, mobile UI or
+laptop-off operation. Those acceptance checks remain outstanding. No broader
+language-accuracy or medical-fidelity pass is implied.
 Do not commit either credential file. The administrator setup connection remains
 local and is not used by the running service.
 
