@@ -13,9 +13,16 @@ type Props = {
   disabled: boolean;
   load: () => Promise<Blob>;
   onPlaying: (playing: boolean) => void;
+  label?: string;
 };
 
-export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
+export function PromptPlayer({
+  language,
+  disabled,
+  load,
+  onPlaying,
+  label,
+}: Props) {
   const words = audioCopy(language);
   const [status, setStatus] = useState<"idle" | "playing" | "failed">("idle");
   const [tone, setTone] = useState(false);
@@ -91,6 +98,8 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
     timeout.current = window.setTimeout(fail, 8000);
     try {
       await player.play();
+      // This is a startup deadline, not a limit on spoken message duration.
+      window.clearTimeout(timeout.current);
     } catch {
       fail();
     }
@@ -111,7 +120,7 @@ export function PromptPlayer({ language, disabled, load, onPlaying }: Props) {
         {status === "playing"
           ? words.stopAudio
           : process.env.NEXT_PUBLIC_DEMO === "0"
-            ? "▶ Play question"
+            ? (label ?? "▶ Play question")
             : words.play}
       </button>
       <p role="status" className="text-muted mt-1 text-sm">

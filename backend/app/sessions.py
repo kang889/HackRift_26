@@ -387,12 +387,15 @@ class Engine:
                 )
             parts.append(f"{spec.label}: {shown}")
         answer_en = "; ".join(parts) if fields else None
-        text, language = self.survey.message("confirm", s.language)
+        # Fields are English. Translate the complete interpretation, rather than
+        # inserting English values into a native template and labelling it native.
+        text, language = self.survey.message("confirm", "en")
         text = text.format(answer=answer_en or english or native)
-        if language != s.language and self.inference is not None:
-            # No reviewed template: back-translate, still only a proposal.
+        translator = getattr(self.inference, "translator", None)
+        if language != s.language and translator is not None:
+            # Back-translation remains provisional and requires confirmation.
             try:
-                text = self.inference.translator.to_native(text, s.language).text
+                text = translator.to_native(text, s.language).text
                 language = s.language
             except InferenceFailure:
                 pass  # Show English, labelled as English.

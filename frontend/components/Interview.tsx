@@ -165,8 +165,10 @@ export function Interview() {
     else if (!view.question) setScreen("language");
     else {
       showQuestion(view.question);
-      if (view.pending_answer) setScreen("confirm");
-      else if (view.reply && view.reply.text !== view.question.text) {
+      if (view.pending_answer) {
+        if (view.reply) showPrompt(view.reply);
+        setScreen("confirm");
+      } else if (view.reply && view.reply.text !== view.question.text) {
         setNote(view.reply.text);
       }
     }
@@ -207,6 +209,7 @@ export function Interview() {
       (old) => old && { ...old, revision: response.question_revision },
     );
     if (response.status === "pending_confirmation") {
+      showPrompt(response.reply);
       setScreen("confirm");
     } else if (response.status === "clarify" || response.status === "retry") {
       setFollowUp(response.status);
@@ -576,6 +579,7 @@ export function Interview() {
               </p>
               <h1
                 tabIndex={-1}
+                lang={promptLanguage}
                 className="mt-2 text-2xl leading-snug font-bold break-words"
               >
                 {pending.confirmation_text}
@@ -585,6 +589,21 @@ export function Interview() {
               </p>
               {DEMO && clip && <ClipCheck audio={clip} />}
             </section>
+
+            {promptLanguage !== language && (
+              <p role="status" className="text-amber">
+                This confirmation could not be translated. Shown in English;
+                please ask for help if you cannot check it.
+              </p>
+            )}
+            <PromptPlayer
+              key={promptId + pending.id + pending.revision}
+              load={() => client().promptAudio(promptId)}
+              language={promptLanguage}
+              label="▶ Play confirmation"
+              disabled={busy || typing !== null}
+              onPlaying={setPlaying}
+            />
 
             {typing === null ? (
               <>

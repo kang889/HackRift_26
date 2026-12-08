@@ -1,5 +1,5 @@
 {
-  "_note": "R5 questionnaire draft for fictional demo cases. Language and clinical review pending. The questions array is the active demo sequence. Extended items are inventoried for review only.",
+  "_note": "R5 questionnaire draft for fictional demo cases. All seven language drafts are enabled using the review catalog; clinical and native-speaker review remain pending. The questions array is the active demo sequence. Extended items are inventoried for review only.",
   "survey_id": "patient_history",
   "version": "0.2-draft",
   "reviewed": false,
@@ -22,19 +22,49 @@
   ],
   "messages": {
     "confirm": {
-      "en": "I understood: {answer}. Is that correct?"
+      "en": "I understood: {answer}. Is that correct?",
+      "zh": "我理解的是：{answer}。对吗？",
+      "ms": "Saya faham begini: {answer}. Betulkah begitu?",
+      "ta": "நான் புரிந்துகொண்டது: {answer}. அது சரியா?",
+      "bn": "আমি বুঝেছি: {answer}। এটা কি ঠিক?",
+      "tl": "Ganito ang pagkaunawa ko: {answer}. Tama ba?",
+      "id": "Yang saya pahami: {answer}. Apakah benar?"
     },
     "retry": {
-      "en": "Sorry, I could not hear that clearly. Please answer again."
+      "en": "Sorry, I could not hear that clearly. Please answer again.",
+      "zh": "请再试一次，或手动输入回答。",
+      "ms": "Sila cuba lagi atau masukkan jawapan secara manual.",
+      "ta": "மீண்டும் முயலவும் அல்லது பதிலை நீங்களே உள்ளிடவும்.",
+      "bn": "আবার চেষ্টা করুন অথবা নিজে উত্তর লিখুন।",
+      "tl": "Subukang muli o ilagay mismo ang sagot.",
+      "id": "Silakan coba lagi atau masukkan jawaban secara manual."
     },
     "rejected": {
-      "en": "Okay, please answer again."
+      "en": "Okay, please answer again.",
+      "zh": "请重新回答或输入更正内容。",
+      "ms": "Sila jawab semula atau masukkan pembetulan.",
+      "ta": "மீண்டும் பதிலளிக்கவும் அல்லது திருத்தத்தை உள்ளிடவும்.",
+      "bn": "আবার উত্তর দিন অথবা সংশোধন লিখুন।",
+      "tl": "Sumagot muli o ilagay ang pagwawasto.",
+      "id": "Silakan jawab kembali atau masukkan koreksi."
     },
     "complete": {
-      "en": "Thank you. Your answers have been recorded for the paramedic."
+      "en": "Thank you. Your answers have been recorded for the paramedic.",
+      "zh": "问答已完成。您可以向急救人员出示摘要。",
+      "ms": "Soal jawab selesai. Anda boleh menunjukkan ringkasan kepada paramedik.",
+      "ta": "கேள்விகள் முடிந்தன. சுருக்கத்தை அவசர மருத்துவப் பணியாளரிடம் காட்டலாம்.",
+      "bn": "প্রশ্নোত্তর শেষ। আপনি প্যারামেডিককে সারাংশ দেখাতে পারেন।",
+      "tl": "Tapos na ang panayam. Maaari mong ipakita ang buod sa paramedik.",
+      "id": "Wawancara selesai. Anda dapat menunjukkan ringkasannya kepada paramedis."
     },
     "stopped": {
-      "en": "The interview has stopped. A paramedic will continue with you."
+      "en": "The interview has stopped. A paramedic will continue with you.",
+      "zh": "问答已停止。您可以向急救人员出示已有的回答。",
+      "ms": "Soal jawab telah dihentikan. Anda boleh menunjukkan jawapan setakat ini kepada paramedik.",
+      "ta": "கேள்விகள் நிறுத்தப்பட்டன. இதுவரை அளித்த பதில்களை அவசர மருத்துவப் பணியாளரிடம் காட்டலாம்.",
+      "bn": "প্রশ্নোত্তর থামানো হয়েছে। এ পর্যন্ত দেওয়া উত্তরগুলো প্যারামেডিককে দেখাতে পারেন।",
+      "tl": "Itinigil na ang panayam. Maaari mong ipakita sa paramedik ang mga sagot na naibigay na.",
+      "id": "Wawancara dihentikan. Anda dapat menunjukkan jawaban sejauh ini kepada paramedis."
     }
   },
   "questions": [
@@ -46,10 +76,19 @@
         "en": "What is bothering you the most today?",
         "zh": "您现在最不舒服的是什么？",
         "ms": "Apakah yang paling mengganggu anda sekarang?",
-        "ta": "இப்போது உங்களுக்கு மிகவும் தொந்தரவாக இருப்பது என்ன?"
+        "ta": "இப்போது உங்களுக்கு மிகவும் தொந்தரவாக இருப்பது என்ன?",
+        "bn": "আজ আপনার সবচেয়ে বেশি কী সমস্যা হচ্ছে?",
+        "tl": "Ano ang pinakanakakaabala sa iyo ngayon?",
+        "id": "Apa yang paling mengganggu Anda hari ini?"
       },
       "clarification": {
-        "en": "Can you tell me more about what is bothering you?"
+        "en": "Can you tell me more about what is bothering you?",
+        "zh": "能再说说这个问题吗？",
+        "ms": "Boleh ceritakan lagi tentang masalah itu?",
+        "ta": "அந்தப் பிரச்சினையைப் பற்றி இன்னும் கொஞ்சம் சொல்ல முடியுமா?",
+        "bn": "সমস্যাটা সম্পর্কে আর একটু বলবেন?",
+        "tl": "Maaari mo bang ikuwento pa ang problema?",
+        "id": "Bisa ceritakan lebih lanjut tentang masalah itu?"
       },
       "fields": [
         {
@@ -69,10 +108,19 @@
         "en": "When did this start?",
         "zh": "这是什么时候开始的？",
         "ms": "Bilakah ini bermula?",
-        "ta": "இது எப்போது தொடங்கியது?"
+        "ta": "இது எப்போது தொடங்கியது?",
+        "bn": "এটা কখন শুরু হয়েছিল?",
+        "tl": "Kailan ito nagsimula?",
+        "id": "Kapan ini mulai terjadi?"
       },
       "clarification": {
-        "en": "Roughly how long ago did it start?"
+        "en": "Roughly how long ago did it start?",
+        "zh": "大约多久以前开始的？",
+        "ms": "Kira-kira berapa lama dahulu ia bermula?",
+        "ta": "தொடங்கி சுமார் எவ்வளவு நேரம் ஆகிறது?",
+        "bn": "আনুমানিক কতক্ষণ আগে শুরু হয়েছিল?",
+        "tl": "Mga gaano na katagal mula nang nagsimula ito?",
+        "id": "Kira-kira sudah berapa lama sejak keluhan ini mulai?"
       },
       "fields": [
         {
@@ -89,10 +137,22 @@
       "type": "free_text",
       "critical": false,
       "text": {
-        "en": "Do you have any existing medical conditions?"
+        "en": "Do you have any existing medical conditions?",
+        "zh": "您有什么已知的疾病吗？",
+        "ms": "Adakah anda mempunyai sebarang penyakit yang diketahui?",
+        "ta": "உங்களுக்கு ஏற்கெனவே ஏதேனும் நோய் உள்ளதா?",
+        "bn": "আপনার আগে থেকে কোনো রোগ আছে কি?",
+        "tl": "Mayroon ka bang dati nang karamdaman?",
+        "id": "Apakah Anda memiliki penyakit yang sudah diketahui?"
       },
       "clarification": {
-        "en": "Which medical conditions have you been told you have?"
+        "en": "Which medical conditions have you been told you have?",
+        "zh": "如果知道的话，是什么疾病？",
+        "ms": "Jika diketahui, apakah penyakit itu?",
+        "ta": "தெரிந்தால், அது எந்த நோய்?",
+        "bn": "জানা থাকলে রোগটির নাম কী?",
+        "tl": "Kung alam, anong karamdaman iyon?",
+        "id": "Jika diketahui, apa nama penyakitnya?"
       },
       "fields": [
         {
@@ -109,10 +169,22 @@
       "type": "free_text",
       "critical": true,
       "text": {
-        "en": "Are you taking any medication?"
+        "en": "Are you taking any medication?",
+        "zh": "您现在有在用药吗？",
+        "ms": "Adakah anda sedang mengambil sebarang ubat?",
+        "ta": "நீங்கள் ஏதேனும் மருந்து எடுத்துக்கொள்கிறீர்களா?",
+        "bn": "আপনি কি কোনো ওষুধ নিচ্ছেন?",
+        "tl": "May iniinom o ginagamit ka bang gamot?",
+        "id": "Apakah Anda sedang menggunakan obat apa pun?"
       },
       "clarification": {
-        "en": "What is the name of the medicine?"
+        "en": "What is the name of the medicine?",
+        "zh": "如果知道的话，这种药叫什么？",
+        "ms": "Jika diketahui, apakah nama ubat itu?",
+        "ta": "தெரிந்தால், அந்த மருந்தின் பெயர் என்ன?",
+        "bn": "জানা থাকলে ওষুধটির নাম কী?",
+        "tl": "Kung alam, ano ang pangalan ng gamot?",
+        "id": "Jika diketahui, apa nama obatnya?"
       },
       "fields": [
         {
@@ -167,10 +239,19 @@
         "en": "Are you aware of any allergies?",
         "zh": "您知道自己有什么过敏吗？",
         "ms": "Adakah anda tahu jika anda mempunyai sebarang alahan?",
-        "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?"
+        "ta": "உங்களுக்கு ஏதேனும் ஒவ்வாமை இருப்பது தெரியுமா?",
+        "bn": "আপনার কোনো অ্যালার্জি আছে বলে জানেন কি?",
+        "tl": "May alam ka bang anumang allergy mo?",
+        "id": "Apakah Anda memiliki alergi yang Anda ketahui?"
       },
       "clarification": {
-        "en": "What are you allergic to?"
+        "en": "What are you allergic to?",
+        "zh": "如果知道的话，是什么引起了所说的反应？",
+        "ms": "Jika diketahui, apakah yang menyebabkan reaksi yang disebut tadi?",
+        "ta": "தெரிந்தால், சொன்ன எதிர்வினை எதனால் ஏற்பட்டது?",
+        "bn": "জানা থাকলে যে প্রতিক্রিয়ার কথা বলা হয়েছে তা কীসে হয়েছিল?",
+        "tl": "Kung alam, ano ang naging sanhi ng nabanggit na reaksiyon?",
+        "id": "Jika diketahui, apa yang menyebabkan reaksi yang disebutkan tadi?"
       },
       "fields": [
         {
@@ -449,27 +530,14 @@
   ],
   "contributor_contract": {
     "scope": "Per account and answer revision. Proposed for the assisted-entry flow.",
-    "source": [
-      "patient",
-      "helper"
-    ],
-    "entered_by": [
-      "patient",
-      "helper"
-    ],
+    "source": ["patient", "helper"],
+    "entered_by": ["patient", "helper"],
     "helper_relationship": "Relationship as supplied by the helper, including bystander.",
-    "source_kind": [
-      "self_report",
-      "personal_knowledge",
-      "observation"
-    ],
+    "source_kind": ["self_report", "personal_knowledge", "observation"],
     "disagreement": "Keep separate attributed accounts linked to the same question; flag disputed. Never promote a helper-only account to patient_confirmed."
   },
   "answer_contract": {
-    "source": [
-      "native_transcript",
-      "english_translation"
-    ],
+    "source": ["native_transcript", "english_translation"],
     "provisional": "provisional_interpretation.fields",
     "field_assertions": [
       "present",
