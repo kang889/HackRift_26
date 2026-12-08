@@ -2,9 +2,11 @@
 
 **Final hackathon architecture, 8 December 2026.** Patient confirmation is mandatory before an interpreted answer is saved as patient-confirmed. This is information collection, not autonomous clinical assessment. Production deployment is not authorised by this revision.
 
-**Checkpoint status:** R2-03 (including B/C) is closed as **experiment completed, autonomous quality gate failed**. R2-01/R2-02 infrastructure is reused. R2-04 adapter implementation is ready for review (50 local tests; CPU codec/seven-clip smoke passed); R2-05–R2-09 remain future work. Model selection is finished. No further model downloads or large comparative benchmarks.
+**Checkpoint status:** R2-03 (including B/C) is closed as **experiment completed, autonomous quality gate failed**. R2-01/R2-02 infrastructure is reused. R2-04 remains ready for review; R2-05 adapters are implemented and ready for review (75 local tests; two-clip integration smoke passed). R2-06–R2-09 remain future work. Model selection is finished. No further model downloads or large comparative benchmarks.
 
 Historical results remain unchanged: [R2-03](backend/deploy/modal/R2_03_BENCHMARK.md), [R2-03B](backend/deploy/modal/R2_03B_BENCHMARK.md), [R2-03C](backend/deploy/modal/R2_03C_BENCHMARK.md), [C failures](backend/deploy/modal/R2_03C_FAILURES.md), [C setup](backend/deploy/modal/R2_03C_SETUP.md). C's fresh synthetic set achieved 32/49 meaning-preserving translated answers, 13/49 correct validated candidates and 4.28/6.67 s processing median/P95. These results do not establish medical validity. Patient confirmation mitigates risk; it does not make the models accurate or clinically verified.
+
+**R2-05 implementation:** `backend/app/inference/` exposes normalized-audio native ASR, bidirectional translation, role-aware provisional extraction and a combined service. It never confirms/saves/advances; R1/R5 still own authorized sessions, pending revisions, explicit patient decisions and persistence. See [R2-05 interfaces, results and handoff](backend/deploy/modal/R2_05_SETUP.md). Shared frontend API contracts remain unchanged. Both model processes and the temporary integration app are stopped.
 
 ## 1. Objective and scope
 
@@ -82,7 +84,7 @@ R2-04 integration notes and standalone evidence: `backend/deploy/modal/R2_04_SET
 
 Reuse `voice-survey-models` mounted at `/models`, its verified manifests and all cached weights. Final active pins: VoxLingua107 `0253049ae131d6a4be1c4f0d8b0ff483a0f8c8e9`, Whisper `edaa852ec7e145841d8ffdb056a99866b5f0a478`, Qwen 4B Q8 `e6f794d44f9395d0184a966c27b5ae99ea356fcb`; existing CUDA llama.cpp b8762 `073bb2c20b5b2c919469653214aaa1a9895816a2`. File hashes/licences and runtime dependency locks are preserved in the R2-02/B setup and pin files. No new downloads. No models are medically validated.
 
-Initialize SpeechBrain once per worker on CPU from verified local files, and Whisper/Qwen once per eventual GPU container. Qwen uses the correct chat template, thinking disabled, low/deterministic decoding and constrained JSON. R2-05 will implement these adapters; C's failed 8B schema/validator is experimental evidence, not a production validator.
+Initialize SpeechBrain once per worker on CPU from verified local files, and Whisper/Qwen once per eventual GPU container. Qwen uses the correct chat template, thinking disabled, low/deterministic decoding and constrained JSON. R2-05 provides these reusable provisional adapters in `backend/app/inference/`; C's failed 8B schema/validator is experimental evidence, not a production validator.
 
 R2-04 audio contract: max 3,000,000 input bytes, 0.25–20 seconds decoded audio; LID requires at least 1 second and uses up to the first 5 seconds. Accept browser WebM/Opus, MP4/AAC, Ogg/Opus or Vorbis, and PCM WAV when magic, actual codec/container and declared MIME agree. Normalize to 16,000 Hz, mono, signed 16-bit little-endian PCM WAV. Bound probe/decode time and decoded output; reject empty, malformed, corrupt, overlong, oversized, video-containing and silent/very quiet inputs. RMS/active-frame thresholds are configurable heuristics, not a speech/medical classifier. FFmpeg must be installed by the runtime; no automatic binary download.
 
@@ -137,7 +139,7 @@ HTTP mapping: 413 oversized upload, 415 unsupported MIME/container/codec, 422 in
 
 Final planned deployment retains one L4, CPU 4, memory 16,384 MiB, min containers 0, max 1, scaledown 60 s. Whisper FP16 and Qwen 4B Q8 fit together in the measured B environment; actual final integration still needs profiling. Reuse existing image/locks/Volume and server-only Modal secrets `azure-speech`, `azure-translator`. Future FastAPI/Supabase/Next.js credentials and proxy tokens remain server-only. Existing `MERALION_URL` is historical; a future Qwen adapter should use a neutral local LLM endpoint setting without changing deployed defaults in R2-04.
 
-R2-04 real-adapter checks are CPU-only, use cached weights and existing fictional audio. No GPU allocation, model download, subscription upgrade or production deployment. Do not run historical download/comparison entrypoints. Full deployment belongs to R2-07 after R1/R3/R5 interfaces are ready and owner approval is obtained.
+R2-04 real-adapter checks are CPU-only, use cached weights and existing fictional audio. The R2-04 check used no GPU; R2-05 used one bounded two-clip L4 integration smoke and shut it down. No model download, subscription upgrade or production deployment. Do not run historical download/comparison entrypoints. Full deployment belongs to R2-07 after R1/R3/R5 interfaces are ready and owner approval is obtained.
 
 Budget planning retains scale-to-zero and daily usage checks. Previous C estimates/results remain historical. Report new CPU-test cost separately; no zero-cost guarantee from credits. Avoid keepalive and stop temporary apps. Retained cached weights can continue to incur storage cost.
 
@@ -145,9 +147,9 @@ Budget planning retains scale-to-zero and daily usage checks. Previous C estimat
 
 Preserve all five roles and checkpoint IDs in TEAM_PLAN. R2-03 is closed as a completed failed autonomous experiment, not a medical-quality pass. The owner selected a patient-confirmed architecture; no further model search.
 
-- **R2-04 only now:** reusable bounded audio normalization and cached CPU SpeechBrain; detected language/score; explicit/manual language confirmation and compare-and-set persistence port; standalone tests with mock session dependency. Real codec and cached-model CPU smoke evidence must be distinguished from actual browser/device and real-speaker QA. No production routes, repository, questionnaire, translation/extraction/TTS integration or GPU deployment.
+- **R2-04, prior work:** reusable bounded audio normalization and cached CPU SpeechBrain; detected language/score; explicit/manual language confirmation and compare-and-set persistence port; standalone tests with mock session dependency. Real codec and cached-model CPU smoke evidence is distinct from actual browser/device and real-speaker QA.
 - R1-01 agrees additive confirmation/revision contracts with R2/R3/R5; R1-02/03/06 implement state, bounded clarification and atomic confirmed save. R2-04 may use mocks until those interfaces exist.
-- R2-05 implements the chosen Whisper→Translator→Qwen4B provisional adapter; depends on R2-04, R1-01 and draft R5 field definitions. R2-06 handles reviewed localized TTS. R2-07 deploys only after R1 orchestration and confirmation interfaces integrate. None of R2-05–09 is completed here.
+- R2-05 implements the chosen Whisper→Translator→Qwen4B provisional adapter; depends on R2-04, R1-01 and draft R5 field definitions. Its adapters and tests are complete pending review; R1/R5 integration remains. R2-06 handles reviewed localized TTS. R2-07 deploys only after R1 orchestration and confirmation interfaces integrate. R2-06–09 are not implemented.
 - R3-05/R4-02/04 cover native interpretation display, accessible decision/correction controls and honest pending/saved states. R5-02 reviews seven-language wording; R5-04/05/06 handle confirmation provenance, verification and deterministic summaries.
 - G2/G3 must test rejecting a wrong interpretation, correcting it, stale confirmations, unsure/skip/decline, failed persistence, idempotency and reconnect. G4 evaluates actual conversational performance per language; API acceptance alone never grants advertised support.
 
@@ -172,4 +174,4 @@ At completion, deterministic Python templates generate an English history from p
 - [FFmpeg](https://ffmpeg.org/ffmpeg.html), [MediaRecorder MIME negotiation](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static)
 - [Modal](https://modal.com/docs), [Supabase](https://supabase.com/docs/guides/local-development), [Next.js structure](https://nextjs.org/docs/app/getting-started/project-structure), [FastAPI structure](https://fastapi.tiangolo.com/tutorial/bigger-applications/)
 
-No clinical use is validated by this plan. Do not diagnose, prescribe, triage, infer missing facts or delay urgent care. Keep credentials, weights and recordings out of Git; retain benchmark evidence and historical model experiments unchanged. Stop after R2-04 for owner review.
+No clinical use is validated by this plan. Do not diagnose, prescribe, triage, infer missing facts or delay urgent care. Keep credentials, weights and recordings out of Git; retain benchmark evidence and historical model experiments unchanged. Stop after R2-05 for owner review; no R2-06 onward implementation.

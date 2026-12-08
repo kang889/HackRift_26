@@ -1,0 +1,286 @@
+{
+  "smoke": {
+    "kind": "two fictional clips; integration only, not accuracy benchmark",
+    "model_downloads": false,
+    "cases": [
+      {
+        "fixture": "en_medication",
+        "status": "provisional",
+        "session_id": "fictional-smoke",
+        "language_revision": 1,
+        "question_id": "medicines",
+        "language": "en",
+        "native_transcript": "I take metformin, 500 mg, twice a day.",
+        "english_translation": "I take metformin, 500 mg, twice a day.",
+        "interpretation": {
+          "fields": {
+            "medication_name": {
+              "value": "metformin",
+              "evidence": "I take metformin, 500 mg, twice a day.",
+              "assertion": "present"
+            },
+            "dosage": {
+              "value": "500 mg",
+              "evidence": "I take metformin, 500 mg, twice a day.",
+              "assertion": "present"
+            },
+            "frequency": {
+              "value": "twice a day",
+              "evidence": "I take metformin, 500 mg, twice a day.",
+              "assertion": "present"
+            }
+          },
+          "uncertainty": {
+            "explicit": false,
+            "evidence": ""
+          },
+          "issues": [],
+          "seconds": 3.0299819800000023,
+          "metadata": {
+            "model": "qwen3-4b-instruct-2507-q8_0",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 142,
+              "prompt_tokens": 384,
+              "total_tokens": 526,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 384,
+              "prompt_ms": 106.514,
+              "prompt_per_token_ms": 0.2773802083333333,
+              "prompt_per_second": 3605.159885085529,
+              "predicted_n": 142,
+              "predicted_ms": 2909.131,
+              "predicted_per_token_ms": 20.486838028169014,
+              "predicted_per_second": 48.81182731200486
+            },
+            "thinking_enabled": false
+          },
+          "provisional": true
+        },
+        "latencies": {
+          "whisper": 1.705533330999998,
+          "translator": 0.0,
+          "qwen": 3.0299819800000023,
+          "total": 4.735592206
+        },
+        "metadata": {
+          "whisper": {
+            "language": "en",
+            "duration": 5.3955625,
+            "language_probability": 1,
+            "segments": [
+              {
+                "start": 0.0,
+                "end": 4.4,
+                "text": " I take metformin, 500 mg, twice a day.",
+                "avg_logprob": -0.28027343563735485,
+                "no_speech_prob": 0.01145172119140625
+              }
+            ],
+            "model": "whisper-large-v3",
+            "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+            "compute_type": "float16",
+            "task": "transcribe"
+          },
+          "translator": {
+            "bypassed": true,
+            "http_status": null
+          },
+          "qwen": {
+            "model": "qwen3-4b-instruct-2507-q8_0",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 142,
+              "prompt_tokens": 384,
+              "total_tokens": 526,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 384,
+              "prompt_ms": 106.514,
+              "prompt_per_token_ms": 0.2773802083333333,
+              "prompt_per_second": 3605.159885085529,
+              "predicted_n": 142,
+              "predicted_ms": 2909.131,
+              "predicted_per_token_ms": 20.486838028169014,
+              "predicted_per_second": 48.81182731200486
+            },
+            "thinking_enabled": false
+          }
+        },
+        "errors": [],
+        "requires_confirmation": true,
+        "patient_confirmed": false,
+        "accepted_record": false
+      },
+      {
+        "fixture": "zh_allergy",
+        "status": "provisional",
+        "session_id": "fictional-smoke",
+        "language_revision": 1,
+        "question_id": "allergies",
+        "language": "zh",
+        "native_transcript": "我对青霉素过敏,会起皮疹。",
+        "english_translation": "I'm allergic to penicillin, so I get a rash.",
+        "interpretation": {
+          "fields": {
+            "allergen": {
+              "value": "penicillin",
+              "evidence": "I'm allergic to penicillin",
+              "assertion": "present"
+            },
+            "reaction": {
+              "value": "a rash",
+              "evidence": "so I get a rash",
+              "assertion": "present"
+            }
+          },
+          "uncertainty": {
+            "explicit": false,
+            "evidence": ""
+          },
+          "issues": [],
+          "seconds": 1.8008226500000006,
+          "metadata": {
+            "model": "qwen3-4b-instruct-2507-q8_0",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 80,
+              "prompt_tokens": 360,
+              "total_tokens": 440,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 360,
+              "prompt_ms": 71.622,
+              "prompt_per_token_ms": 0.19895,
+              "prompt_per_second": 5026.388539834129,
+              "predicted_n": 80,
+              "predicted_ms": 1717.337,
+              "predicted_per_token_ms": 21.4667125,
+              "predicted_per_second": 46.583751471027526
+            },
+            "thinking_enabled": false
+          },
+          "provisional": true
+        },
+        "latencies": {
+          "whisper": 0.5594940410000007,
+          "translator": 0.9766604639999983,
+          "qwen": 1.8008226500000006,
+          "total": 3.3370536800000004
+        },
+        "metadata": {
+          "whisper": {
+            "language": "zh",
+            "duration": 3.075,
+            "language_probability": 1,
+            "segments": [
+              {
+                "start": 0.0,
+                "end": 2.48,
+                "text": "我对青霉素过敏,会起皮疹。",
+                "avg_logprob": -0.10017475407374532,
+                "no_speech_prob": 0.1673583984375
+              }
+            ],
+            "model": "whisper-large-v3",
+            "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+            "compute_type": "float16",
+            "task": "transcribe"
+          },
+          "translator": {
+            "bypassed": false,
+            "http_status": 200,
+            "source_code": "zh-Hans",
+            "target_code": "en"
+          },
+          "qwen": {
+            "model": "qwen3-4b-instruct-2507-q8_0",
+            "finish_reason": "stop",
+            "usage": {
+              "completion_tokens": 80,
+              "prompt_tokens": 360,
+              "total_tokens": 440,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 360,
+              "prompt_ms": 71.622,
+              "prompt_per_token_ms": 0.19895,
+              "prompt_per_second": 5026.388539834129,
+              "predicted_n": 80,
+              "predicted_ms": 1717.337,
+              "predicted_per_token_ms": 21.4667125,
+              "predicted_per_second": 46.583751471027526
+            },
+            "thinking_enabled": false
+          }
+        },
+        "errors": [],
+        "requires_confirmation": true,
+        "patient_confirmed": false,
+        "accepted_record": false
+      }
+    ],
+    "startup": {
+      "seconds": 15.448276276000001,
+      "whisper_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+      "qwen_revision": "e6f794d44f9395d0184a966c27b5ae99ea356fcb",
+      "qwen_model_id": "qwen3-4b-instruct-2507-q8_0",
+      "whisper_compute_type": "float16"
+    },
+    "reverse_translation": {
+      "text": "你报告了对青霉素过敏。是这样吗？",
+      "seconds": 0.860886519000001,
+      "metadata": {
+        "bypassed": false,
+        "http_status": 200,
+        "source_code": "en",
+        "target_code": "zh-Hans"
+      },
+      "original_text": "You reported an allergy to penicillin. Is that correct?",
+      "source_language": "en",
+      "target_language": "zh"
+    },
+    "models_resident_together": true,
+    "device_vram_mib_at_probe": "9490",
+    "transport_and_shape_pass": true,
+    "model_processes_closed": true
+  },
+  "shutdown": {
+    "app_id": "ap-Hb52X33ROzsz6Jc4IveplA",
+    "description": "voice-survey-r2-05-adapter-smoke",
+    "state": "stopped",
+    "tasks": "0",
+    "created_at": "2026-12-08 19:01:40+08:00",
+    "stopped_at": "2026-12-08 19:02:22+08:00"
+  },
+  "cost": {
+    "currency": "USD",
+    "configured_resource_full_app_lifetime_seconds": 42.0,
+    "estimated_compute_usd": 0.012334,
+    "basis": "Full app lifetime at configured L4/4 CPU/16 GiB rates; not an invoice. Existing cached image and weights; two short Azure requests under existing resource quota."
+  },
+  "local_tests": {
+    "total": 75,
+    "new_r2_05": 25,
+    "status": "PASS",
+    "lint": "PASS"
+  },
+  "post_smoke_guard_replay": "Both recorded field outputs pass final token-boundary/negation checks; no extra GPU inference"
+}
