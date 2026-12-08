@@ -32,9 +32,13 @@ recordings/
 .modal/
 supabase/.temp/
 supabase/.branches/
+graphify-out/
 
 # Operating systems and editors
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+.codex
+.kiro
+
