@@ -1,0 +1,40 @@
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# JavaScript
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated files and local caches
+.cache/
+build/
+dist/
+coverage/
+*.log
+models/
+recordings/
+.modal/
+supabase/.temp/
+supabase/.branches/
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
