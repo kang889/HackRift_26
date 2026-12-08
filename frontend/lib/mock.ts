@@ -253,7 +253,9 @@ export function createMockApi(delayMs = 700): Api {
               ? "pending_confirmation"
               : clarified && i === index
                 ? "incomplete"
-                : "not_answered",
+                : i === index && revision > 0
+                  ? "not_answered"
+                  : "not_asked",
           ),
       );
       return {

@@ -127,6 +127,7 @@ def create_app(
     preprocessor=None,
     tts=None,
     summarizer=None,
+    helper_translator=None,
     store=None,
     survey=None,
 ):
@@ -278,6 +279,7 @@ def create_app(
             question_id,
             body.request_id,
             body.model_dump(exclude={"request_id"}),
+            helper_translator,
         )
 
     @app.post("/sessions/{session_id}/answers/{pending_id}/confirm")

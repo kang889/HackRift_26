@@ -182,6 +182,14 @@ function AnswerCard({
                 >
                   {account.native_text}
                 </p>
+                {account.english_translation && (
+                  <p
+                    lang="en"
+                    className="text-muted mt-1 whitespace-pre-wrap break-words"
+                  >
+                    English translation (AI): {account.english_translation}
+                  </p>
+                )}
               </div>
             ))}
             {answer.revision !== null && (

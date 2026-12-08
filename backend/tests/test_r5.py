@@ -78,7 +78,8 @@ class R5Tests(unittest.TestCase):
         self.assertEqual(replay.json()["progress"]["answered"], 1)
         summary = only()["summary_en"]
         self.assertIn("Patient confirmed: Main concern: chest pain", summary)
-        self.assertIn("NOT ASKED OR NOT ANSWERED", summary)
+        self.assertIn("When did this start? Asked, awaiting an answer", summary)
+        self.assertIn("Do you have any existing medical conditions? Not asked", summary)
         self.assertNotIn(FAKE, summary)
 
         url = (

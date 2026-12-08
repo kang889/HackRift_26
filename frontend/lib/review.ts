@@ -5,6 +5,7 @@ export type ReviewStatus =
   | "pending_confirmation"
   | "incomplete"
   | "not_answered"
+  | "not_asked"
   | "unsure"
   | "unresolved"
   | "skipped"
@@ -42,6 +43,7 @@ export type ReviewAnswer = {
     source_kind: string;
     source_language: Language;
     native_text: string;
+    english_translation?: string | null;
     disputed: boolean;
     recorded_at: string;
     paramedic_verification_status: string;
@@ -65,6 +67,7 @@ export const REVIEW_LABELS: Record<ReviewStatus, string> = {
   pending_confirmation: "Unconfirmed draft",
   incomplete: "Incomplete draft",
   not_answered: "Not answered",
+  not_asked: "Not asked",
   unsure: "Patient unsure",
   unresolved: "Needs clarification",
   skipped: "Skipped by patient",
@@ -88,6 +91,8 @@ export function fieldText(field: ReviewField): string {
 
 export function needsAttention(answer: ReviewAnswer): boolean {
   return (
-    answer.status !== "patient_confirmed" || answer.verification !== "verified"
+    answer.status !== "patient_confirmed" ||
+    answer.verification !== "verified" ||
+    answer.helper_accounts.some((account) => account.disputed)
   );
 }
