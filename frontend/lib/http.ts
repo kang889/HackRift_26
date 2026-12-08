@@ -18,7 +18,14 @@ type Saved = { id: string; token: string };
 // Tab-scoped so a refresh can resume; storage may be blocked, so never rely on it.
 function load(): Saved | null {
   try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    return saved &&
+      typeof saved.id === "string" &&
+      typeof saved.token === "string" &&
+      saved.id &&
+      saved.token
+      ? saved
+      : null;
   } catch {
     return null;
   }
@@ -38,6 +45,16 @@ export function createHttpApi(): Api {
   let languageRevision = 0;
   // The same action retried after a lost response reuses its request ID.
   const unfinished = new Map<string, string>();
+  // New audio of the same byte length must never reuse another clip's key.
+  const audioIds = new WeakMap<Blob, string>();
+  function audioId(audio: Blob) {
+    let id = audioIds.get(audio);
+    if (!id) {
+      id = requestId();
+      audioIds.set(audio, id);
+    }
+    return id;
+  }
 
   async function fetchOk(path: string, init: RequestInit = {}) {
     const debugId = nextDebugRequest();
@@ -54,6 +71,9 @@ export function createHttpApi(): Api {
     try {
       response = await fetch(`/api/voice/${path}`, {
         ...init,
+        signal: init.signal
+          ? AbortSignal.any([init.signal, AbortSignal.timeout(170_000)])
+          : AbortSignal.timeout(170_000),
         headers: {
           ...init.headers,
           ...(session && { authorization: `Bearer ${session.token}` }),
@@ -115,9 +135,21 @@ export function createHttpApi(): Api {
   ): Promise<T> {
     const id = unfinished.get(action) ?? requestId();
     unfinished.set(action, id);
-    const result = await run(id);
-    unfinished.delete(action);
-    return result;
+    try {
+      const result = await run(id);
+      unfinished.delete(action);
+      return result;
+    } catch (error) {
+      if (
+        error instanceof ApiFailure &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429
+      )
+        unfinished.delete(action);
+      throw error;
+    }
   }
 
   function upload(audio: Blob, extra: Record<string, string> = {}) {
@@ -130,6 +162,8 @@ export function createHttpApi(): Api {
   return {
     async createSession() {
       session = null;
+      store(null);
+      unfinished.clear();
       const response = await fetchOk("sessions", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -148,7 +182,7 @@ export function createHttpApi(): Api {
         expected_language_revision: languageRevision,
       }),
     answer: (questionId, audio) =>
-      once(`answer|${questionId}|${audio.size}`, (request_id) =>
+      once(`answer|${questionId}|${audioId(audio)}`, (request_id) =>
         send(
           "/answers",
           upload(audio, { question_id: questionId, request_id }),
@@ -174,10 +208,11 @@ export function createHttpApi(): Api {
           request_id,
         }),
       ),
-    async promptAudio(promptId) {
+    async promptAudio(promptId, signal) {
       if (!session) throw new ApiFailure(401);
       const response = await fetchOk(
         `sessions/${session.id}/prompts/${promptId}/audio`,
+        { signal },
       );
       return response.blob();
     },

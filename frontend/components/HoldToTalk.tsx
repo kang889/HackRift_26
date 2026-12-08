@@ -14,7 +14,7 @@ export function HoldToTalk({ status, disabled, onStart, onStop }: Props) {
   return (
     <button
       type="button"
-      disabled={disabled}
+      disabled={disabled || status === "stopping"}
       aria-pressed={held}
       className="btn btn-action aria-pressed:ring-lavender min-h-24 touch-none text-xl select-none aria-pressed:ring-4"
       onPointerDown={(event) => {
@@ -24,6 +24,12 @@ export function HoldToTalk({ status, disabled, onStart, onStop }: Props) {
       }}
       onPointerUp={() => onStop()}
       onPointerCancel={() => onStop()}
+      onLostPointerCapture={() => {
+        if (held) onStop();
+      }}
+      onBlur={() => {
+        if (held) onStop();
+      }}
       onContextMenu={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         if ((event.key === " " || event.key === "Enter") && !event.repeat) {
@@ -44,9 +50,11 @@ export function HoldToTalk({ status, disabled, onStart, onStop }: Props) {
     >
       {status === "recording"
         ? "Listening… release to send"
-        : status === "starting"
-          ? "Starting microphone…"
-          : "Hold to talk"}
+        : status === "stopping"
+          ? "Preparing recording…"
+          : status === "starting"
+            ? "Starting microphone…"
+            : "Hold to talk"}
     </button>
   );
 }

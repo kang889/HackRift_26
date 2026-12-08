@@ -173,4 +173,44 @@ const drafts: Partial<Record<Language, AudioCopy>> = {
   },
 };
 
-export const audioCopy = (language: Language) => drafts[language] ?? en;
+// Connected UI wording overrides the legacy local-only recording demo.
+const connected: Partial<Record<Language, Partial<AudioCopy>>> = {
+  en: {
+    play: "Play / replay prompt",
+    playing: "Playing audio. Recording is disabled.",
+    prompt: "Prompt audio",
+    notice:
+      "Releasing the recording sends it to the application backend unless browser mock mode is enabled.",
+    ready:
+      "Recording captured for the interview. Check the proposed answer before confirming.",
+  },
+  zh: {
+    play: "播放／重播提示",
+    playing: "正在播放音频，录音已禁用。",
+    prompt: "提示音频",
+    notice: "松开录音按钮后，音频会发送到应用后端；浏览器模拟模式除外。",
+    ready: "录音已用于问答。请在确认前检查拟定答案。",
+  },
+  ms: {
+    play: "Main / ulang arahan",
+    playing: "Audio dimainkan. Rakaman dinyahdayakan.",
+    prompt: "Audio arahan",
+    notice:
+      "Melepaskan butang menghantar rakaman ke pelayan aplikasi kecuali dalam mod simulasi pelayar.",
+    ready:
+      "Rakaman diterima untuk temu bual. Semak cadangan jawapan sebelum mengesahkan.",
+  },
+  ta: {
+    play: "ஒலி அறிவிப்பை இயக்கு / மீண்டும் இயக்கு",
+    playing: "ஒலி இயங்குகிறது. பதிவு முடக்கப்பட்டுள்ளது.",
+    prompt: "ஒலி அறிவிப்பு",
+    notice:
+      "பொத்தானை விடுவித்ததும் பதிவு பயன்பாட்டு சேவையகத்திற்கு அனுப்பப்படும்; உலாவி உருவகப்படுத்தல் முறையில் மட்டும் அனுப்பப்படாது.",
+    ready:
+      "நேர்காணலுக்கான பதிவு பெறப்பட்டது. உறுதிப்படுத்தும் முன் முன்மொழியப்பட்ட பதிலைச் சரிபார்க்கவும்.",
+  },
+};
+export const audioCopy = (language: Language): AudioCopy => ({
+  ...(drafts[language] ?? en),
+  ...(connected[language] ?? connected.en),
+});

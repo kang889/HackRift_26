@@ -60,6 +60,8 @@ function explain(status: number) {
   if (status === 409)
     return "That screen was out of date. It has been refreshed.";
   if (status === 422) return "That could not be used. Say it again or type it.";
+  if (status === 413)
+    return "That recording was too large. Please record a shorter answer.";
   return "Something went wrong. Please try again or ask a person for help.";
 }
 
@@ -115,6 +117,10 @@ export function Interview() {
   const [notice, setNotice] = useState<Notice>(null);
   // Demo-only playback so you can check what the microphone captured.
   const [clip, setClip] = useState<Blob | null>(null);
+  const [resumeFailed, setResumeFailed] = useState(false);
+  const [stopStatus, setStopStatus] = useState<
+    "idle" | "pending" | "saved" | "failed"
+  >("idle");
 
   const client = () =>
     (api.current ??= MOCK ? createMockApi() : createHttpApi());
@@ -135,7 +141,7 @@ export function Interview() {
         forgetSession();
         api.current = null;
         setScreen("consent");
-      } else if (status === 409 || status === 0) {
+      } else if (status === 409 || status === 0 || status === 503) {
         // Show what the server really has: a lost reply may have been saved.
         await client()
           .view()
@@ -165,23 +171,53 @@ export function Interview() {
     else if (!view.question) setScreen("language");
     else {
       showQuestion(view.question);
-      if (view.pending_answer) {
-        if (view.reply) showPrompt(view.reply);
-        setScreen("confirm");
-      } else if (view.reply && view.reply.text !== view.question.text) {
-        setNote(view.reply.text);
-      }
+      if (view.reply) showPrompt(view.reply);
+      if (view.pending_answer) setScreen("confirm");
     }
   }
 
   // Resume after a refresh, and move focus to the new heading for screen readers.
+  async function resume() {
+    const mine = run.current;
+    setBusy(true);
+    setFailure(null);
+    try {
+      const view = await client().view();
+      if (mine !== run.current) return;
+      setResumeFailed(false);
+      restore(view);
+    } catch (error) {
+      if (mine !== run.current) return;
+      if (
+        error instanceof ApiFailure &&
+        (error.status === 401 || error.status === 404)
+      ) {
+        forgetSession();
+        api.current = null;
+        setResumeFailed(false);
+        setFailure(
+          "Your previous session is no longer available. Start a new interview.",
+        );
+      } else {
+        setResumeFailed(true);
+        setFailure(
+          "Your previous interview could not be loaded. Retry when connected.",
+        );
+      }
+    } finally {
+      if (mine === run.current) setBusy(false);
+    }
+  }
   useEffect(() => {
     if (MOCK || !hasSavedSession()) return;
-    const mine = run.current;
-    client()
-      .view()
-      .then((view) => mine === run.current && restore(view))
-      .catch(() => forgetSession());
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void resume();
+    });
+    return () => {
+      cancelled = true;
+      run.current += 1;
+    };
     // Only on first load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -216,6 +252,7 @@ export function Interview() {
       showPrompt(response.reply);
       setScreen("question");
     } else if (response.status === "rejected") {
+      if (question) showPrompt(question.reply);
       setNote(response.reply.text);
       setScreen("question");
     } else if (response.progress.answered >= response.progress.total) {
@@ -275,23 +312,34 @@ export function Interview() {
     recorder.stop(false);
     languageRecorder.stop(false);
     setLanguage(code);
-    call(
-      () => client().confirmLanguage(code),
-      (result) => showQuestion(result.question),
-    );
+    call(async () => {
+      await client().confirmLanguage(code);
+      return client().view();
+    }, restore);
   }
 
-  function stop() {
+  async function stop() {
     run.current += 1;
+    const mine = run.current;
     recorder.stop(false);
     languageRecorder.stop(false);
-    client()
-      .stop()
-      .catch(() => {});
+    setClip(null);
+    setTyping(null);
+    setPending(null);
     setBusy(false);
     setFailure(null);
     setNotice(null);
     setScreen("stopped");
+    setStopStatus("pending");
+    try {
+      await client().stop();
+      if (mine === run.current) {
+        setStopStatus("saved");
+        forgetSession();
+      }
+    } catch {
+      if (mine === run.current) setStopStatus("failed");
+    }
   }
 
   function restart() {
@@ -311,6 +359,8 @@ export function Interview() {
     setTyping(null);
     setFollowUp(null);
     setNotice(null);
+    setResumeFailed(false);
+    setStopStatus("idle");
   }
 
   function mascotState(): UiState {
@@ -459,11 +509,18 @@ export function Interview() {
               </li>
               <li>You can skip any question or stop at any time.</li>
               <li>This is a prototype. Use made-up details only.</li>
+              <li>
+                {MOCK
+                  ? "Browser mock: your audio stays in this tab and answers are simulated."
+                  : DEMO
+                    ? "Backend demo: recordings are sent to the application backend; answers are simulated. Session data may be stored."
+                    : "Recordings are sent to the application backend and the team's speech services. Confirmed answers are stored for review."}
+              </li>
             </ul>
             <button
               type="button"
               className="btn btn-action mt-auto"
-              disabled={busy}
+              disabled={busy || resumeFailed}
               onClick={() =>
                 call(
                   () => client().createSession(),
@@ -473,6 +530,24 @@ export function Interview() {
             >
               I agree, start
             </button>
+            {resumeFailed && (
+              <>
+                <button
+                  className="btn btn-action"
+                  disabled={busy}
+                  onClick={() => void resume()}
+                >
+                  Retry previous interview
+                </button>
+                <button
+                  className="btn btn-quiet"
+                  disabled={busy}
+                  onClick={restart}
+                >
+                  Forget this session and start again
+                </button>
+              </>
+            )}
           </>
         )}
 
@@ -551,7 +626,7 @@ export function Interview() {
             </h1>
             <PromptPlayer
               key={promptId + prompt}
-              load={() => client().promptAudio(promptId)}
+              load={(signal) => client().promptAudio(promptId, signal)}
               language={language}
               disabled={busy || recorder.status !== "idle"}
               onPlaying={setPlaying}
@@ -584,12 +659,11 @@ export function Interview() {
               >
                 {pending.confirmation_text}
               </h1>
-              <p className="text-muted mt-3 break-words">
+              <p lang={language} className="text-muted mt-3 break-words">
                 What was heard: {pending.native_transcript}
               </p>
-              {DEMO && clip && <ClipCheck audio={clip} />}
+              {DEMO && clip && !playing && <ClipCheck audio={clip} />}
             </section>
-
             {promptLanguage !== language && (
               <p role="status" className="text-amber">
                 This confirmation could not be translated. Shown in English;
@@ -598,7 +672,7 @@ export function Interview() {
             )}
             <PromptPlayer
               key={promptId + pending.id + pending.revision}
-              load={() => client().promptAudio(promptId)}
+              load={(signal) => client().promptAudio(promptId, signal)}
               language={promptLanguage}
               label="▶ Play confirmation"
               disabled={busy || typing !== null}
@@ -703,8 +777,22 @@ export function Interview() {
             <p className="text-lg">
               {screen === "done"
                 ? "Thank you. A paramedic still needs to check your answers."
-                : "Please tell a paramedic or another person that you stopped. Unconfirmed answers were not saved."}
+                : "Recording has stopped on this device. Please tell a paramedic or another person that you stopped."}
             </p>
+            {screen === "stopped" && (
+              <p role={stopStatus === "failed" ? "alert" : "status"}>
+                {stopStatus === "pending"
+                  ? "Waiting for the server to acknowledge the stop…"
+                  : stopStatus === "saved"
+                    ? "The server acknowledged the stop."
+                    : "The server has not acknowledged the stop. Its session may still be active; retry when connected."}
+              </p>
+            )}
+            {screen === "stopped" && stopStatus === "failed" && (
+              <button className="btn btn-action" onClick={() => void stop()}>
+                Retry notifying server
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-quiet mt-auto"

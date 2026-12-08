@@ -113,6 +113,6 @@ export type Api = {
     action: QuestionAction,
   ): Promise<AnswerResponse>;
   view(): Promise<SessionView>;
-  promptAudio(promptId: string): Promise<Blob>;
+  promptAudio(promptId: string, signal?: AbortSignal): Promise<Blob>;
   stop(): Promise<void>;
 };
