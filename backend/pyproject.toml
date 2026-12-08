@@ -5,6 +5,7 @@ description = "Minimal FastAPI backend for the voice survey project"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.2",
+    "modal>=1.7.0",
     "uvicorn>=0.56.0",
 ]
 

@@ -1,0 +1,71 @@
+{
+  "models": {
+    "speechbrain": {
+      "repo": "speechbrain/lang-id-voxlingua107-ecapa",
+      "revision": "0253049ae131d6a4be1c4f0d8b0ff483a0f8c8e9",
+      "directory": "voxlingua107",
+      "files": [
+        {
+          "name": "README.md",
+          "size": 9538,
+          "sha256": "e2a24d3c912f3c02bc104abb86904271bacc245e55b9f856220e71c7d96eaf4c"
+        },
+        {
+          "name": "classifier.ckpt",
+          "size": 762555,
+          "sha256": "a50d9024ff58d317031c9787d4c6c614d454a87a8ef32f9d36338cd3ff57adbc"
+        },
+        {
+          "name": "embedding_model.ckpt",
+          "size": 84474355,
+          "sha256": "ab750d5c06d713477045fa798fab5d33e959dbc0dfe4de510a9a47844c79a19a"
+        },
+        {
+          "name": "hyperparams.yaml",
+          "size": 1519,
+          "sha256": "88fec9791a8416a152fb10834327e18d38e5bf7a351e9b714e08cdc4af05de6f"
+        },
+        {
+          "name": "label_encoder.txt",
+          "size": 2204,
+          "sha256": "9f566d83c4f19168be4a0bf86c0c7dac7d3264a95105bcbf33a7c32b83ccc17f"
+        }
+      ]
+    },
+    "meralion": {
+      "repo": "MERaLiON/MERaLiON-2-3B-GGUF",
+      "revision": "c7a766d74b763eaa8135fc69e9dfc7faadf1178f",
+      "directory": "meralion",
+      "files": [
+        {
+          "name": "README.md",
+          "size": 18998,
+          "sha256": "c79595f57dc539a12d633ff20faca1ba0c3ff9a57a4da5244ea5a1326cf16047"
+        },
+        {
+          "name": "meralion-3b-decoder-q4_k_m.gguf",
+          "size": 1708582208,
+          "sha256": "9140cffb8a48776ad49bf9cdb4cf30c999016f3cb477e426af97eb9ad4ea1190"
+        },
+        {
+          "name": "meralion-3b-mmproj-f16.gguf",
+          "size": 1717988192,
+          "sha256": "a1810da1ab4f4b4c90d7713325014da74fda5b8a8785a88f0512f4f3796e0dec"
+        }
+      ]
+    }
+  },
+  "llama_cpp": {
+    "tag": "b8762",
+    "commit": "073bb2c20b5b2c919469653214aaa1a9895816a2"
+  },
+  "fixture": {
+    "name": "jfk.wav",
+    "url": "https://raw.githubusercontent.com/ggml-org/whisper.cpp/140136efff9100c7888b276182073c138c4e4fde/samples/jfk.wav",
+    "repo_revision": "140136efff9100c7888b276182073c138c4e4fde",
+    "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+    "size": 352078,
+    "expected_language": "en",
+    "expected_transcript": "And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country."
+  }
+}

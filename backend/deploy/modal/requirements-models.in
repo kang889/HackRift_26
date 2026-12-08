@@ -1,0 +1,11 @@
+# Isolated Linux/Python 3.11 inference image; these are CPU-only Torch wheels.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl
+torchaudio @ https://download.pytorch.org/whl/cpu/torchaudio-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl
+speechbrain==1.0.3
+huggingface-hub==0.36.0
+numpy==1.26.4
+scipy==1.15.3
+soundfile==0.13.1
+hyperpyyaml==1.2.2
+ruamel.yaml==0.18.16
+psutil==7.0.0
