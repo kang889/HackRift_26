@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import json
 import secrets
 import threading
 import uuid
@@ -26,6 +27,7 @@ ANSWER_STATES = {
 MAX_RETRIES = 2
 MAX_REQUESTS = 200
 MAX_SESSIONS = 500
+PATIENT_ENTRY = {"source": "patient", "entered_by": "patient", "relationship": None}
 
 
 class ApiError(Exception):
@@ -67,6 +69,7 @@ class Session:
     requests: dict = field(default_factory=dict)
     created_at: str = field(default_factory=_now)
     completed_at: str | None = None
+    helper_accounts: dict = field(default_factory=dict)
 
 
 class MemoryStore:
@@ -124,8 +127,9 @@ class Engine:
             with self.store.transaction(session_id) as s:
                 if token and secrets.compare_digest(s.token_hash, _hash(token)):
                     return
-        except ApiError:
-            pass  # Same answer for unknown session and wrong token.
+        except ApiError as exc:
+            if exc.status != 404:
+                raise  # A storage outage must remain retryable.
         raise ApiError(401, "unauthorized")
 
     # --- R2 SessionLanguageStore port ---
@@ -208,6 +212,7 @@ class Engine:
                 "progress": self._progress(s),
                 "reply": s.reply,
                 "pending_answer": s.pending,
+                "helper_accounts": s.helper_accounts,
             }
 
     def _response(self, s, status, *, next_question=None, answer_en=None, state=None):
@@ -236,6 +241,7 @@ class Engine:
             raise ApiError(409, "stale_question")
 
     def _require_pending(self, s, pending_id, revision):
+        self._require_active(s)
         self._require_active(s)
         p = s.pending
         if not p or p["id"] != pending_id or p["revision"] != revision:
@@ -267,16 +273,29 @@ class Engine:
         preprocessor,
         pending_id=None,
         revision=None,
+        contributor=None,
     ):
         fingerprint = _hash(
             f"audio|{question_id}|{pending_id}|{revision}|"
             + hashlib.sha256(audio_bytes).hexdigest()
         )
+        if contributor:
+            fingerprint = _hash(
+                f"{fingerprint}|{contributor['entered_by']}|"
+                f"{contributor['relationship']}"
+            )
 
         def check(s):
             self._require_question(s, question_id)
             if s.pending or pending_id:
                 self._require_pending(s, pending_id, revision)
+            previous = s.partial or s.pending or {}
+            if (
+                contributor
+                and previous
+                and previous.get("contributor", PATIENT_ENTRY) != contributor
+            ):
+                raise ApiError(409, "answer_contributor_changed")
 
         with self.store.transaction(session_id) as s:
             if replay := self._replay(s, request_id, fingerprint):
@@ -303,7 +322,14 @@ class Engine:
             check(s)
             if (s.language_revision, s.question_revision) != before:
                 raise ApiError(409, "stale_question")
+            previous = s.partial or s.pending or {}
+            reporter = contributor or previous.get("contributor") or PATIENT_ENTRY
             response = self._apply_result(s, result)
+            draft = (
+                s.pending if response["status"] == "pending_confirmation" else s.partial
+            )
+            if draft is not None:
+                draft["contributor"] = reporter
             return self._remember(s, request_id, fingerprint, response)
 
     def _apply_result(self, s, result):
@@ -375,6 +401,8 @@ class Engine:
             "id": previous["id"] if previous else uuid.uuid4().hex,
             "revision": previous["revision"] + 1 if previous else 1,
             "question_id": q.id,
+            "contributor": (previous or {}).get("contributor") or PATIENT_ENTRY,
+            "source_language": s.language,
             "native_transcript": native,
             "english_translation": english,
             "provisional_interpretation": {
@@ -440,6 +468,9 @@ class Engine:
         draft = keep["provisional_interpretation"] if keep else {}
         s.answers[q.id] = {
             "question_id": q.id,
+            "contributor": (p or s.partial or {}).get("contributor") or PATIENT_ENTRY,
+            "source_language": s.language,
+            "language_revision": s.language_revision,
             "request_id": request_id,
             "status": state,
             "transcript": keep and keep["native_transcript"],
@@ -533,10 +564,35 @@ class Engine:
             dropped = set(structured) | {"interpretation", "uncertainty"}
             issues = [i for i in issues if i.split(":")[0] not in dropped]
         with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
             self._require_pending(s, pending_id, revision)
             s.question_revision += 1
             response = self._present(s, native, english, fields, uncertainty, issues)
             return self._remember(s, request_id, fingerprint, response)
+
+    def add_helper_account(self, session_id, question_id, request_id, account):
+        """Attach a helper's own words independently of the patient's answer."""
+        fingerprint = _hash(
+            json.dumps(["helper", question_id, account], sort_keys=True)
+        )
+        with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
+            self._require_active(s)
+            if question_id not in {q.id for q in self.survey.questions}:
+                raise ApiError(422, "unknown_question")
+            entry = {
+                **account,
+                "id": request_id,
+                "question_id": question_id,
+                "source": "helper",
+                "entered_by": "helper",
+                "recorded_at": _now(),
+                "paramedic_verification_status": "not_reviewed",
+            }
+            s.helper_accounts.setdefault(question_id, []).append(entry)
+            return self._remember(s, request_id, fingerprint, {"account": entry})
 
     # --- stop / handoff ---
 
