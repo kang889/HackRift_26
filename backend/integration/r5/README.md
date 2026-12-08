@@ -1,0 +1,9 @@
+# Fictional patient interview fixtures
+
+`scenarios.json` pairs each WAV file with the native script, an acceptable English meaning, contributor, field assertions and expected handover. Use these as reference cases for the R1 interview flow, R2 speech pipeline and R3 confirmation controls. The scenarios contain no patient data. Each recording is mono 16-bit PCM at 16 kHz.
+
+For speech evaluation, feed the WAV and corresponding active question definition into the inference adapter. Compare the meaning and field assertions with the fixture. Equivalent English phrasing is acceptable. Unlisted fields supply no additional expected facts. For UI tests, inject the expected draft fields, exercise the indicated next step, and authorize any patient-confirmed save only for the current revision. The paired Indonesian accounts describe one disagreement. The helper entering the patient's answer and the helper reporting an observation are separate sources. Testing both through the live product requires assisted-entry support.
+
+The clips are synthetic, with one voice per language. English, Mandarin, Malay, Tamil, Bengali and Indonesian were rendered locally with eSpeak NG via `espeakng-loader 0.2.4` (voices `en-us`, `cmn`, `ms`, `ta`, `bn`, `id`). The Tagalog clip uses [Meta MMS Tagalog](https://huggingface.co/facebook/mms-tts-tgl), revision `79182edde3d60484a9e7a666240917f454138a0b`, for this fictional noncommercial test. The text and audio await fluent-speaker review. These examples establish neither live model accuracy nor performance with real speakers.
+
+From `backend`, run `python -m unittest discover -s tests -p test_r5_scenarios.py`. The tests check the references against the questionnaire's actual completeness logic, the contributor expectations and the audio file headers, duration and signal.
