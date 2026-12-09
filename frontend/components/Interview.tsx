@@ -34,8 +34,11 @@ import { TalkButton } from "./TalkButton";
 import { TypedAnswer } from "./TypedAnswer";
 import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
+import { IntakeGuide } from "./IntakeGuide";
+import { HistoryChoice, isHistoryQuestion } from "./HistoryChoice";
 import { emptyPain, PainForm, PainSelection } from "./PainForm";
 import { PromptPlayer, type PromptControls } from "./PromptPlayer";
+import { ParamedicSummary } from "./ParamedicSummary";
 import { ReviewForm } from "./ReviewForm";
 
 type Screen =
@@ -55,6 +58,15 @@ const DEMO = process.env.NEXT_PUBLIC_DEMO !== "0";
 
 const nameOf = (code: Language) =>
   LANGUAGES.find((item) => item.code === code)?.name;
+
+// Figma onset shortcuts. English only until reviewed translations exist.
+const ONSET_CHIPS: [string, string][] = [
+  ["Now", "It just started."],
+  ["15m ago", "It started about 15 minutes ago."],
+  ["1h ago", "It started about 1 hour ago."],
+  ["Today 8 AM", "It started today at 8 AM."],
+  ["Yesterday", "It started yesterday."],
+];
 
 const ENGLISH_NAME: Record<Language, string> = {
   en: "Start in English",
@@ -138,7 +150,11 @@ export function Interview() {
   const [pain, setPain] = useState<PainEntry>(emptyPain);
   const [respondent, setRespondent] = useState<SessionView["respondent"]>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [typing, setTyping] = useState<string | null>(null);
+  // History question where the patient chose "Yes" and will give details.
+  const [detailFor, setDetailFor] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   // Demo-only playback so you can check what the microphone captured.
   const [clip, setClip] = useState<Blob | null>(null);
@@ -353,7 +369,8 @@ export function Interview() {
       () => client().decideQuestion(question.id, question.revision, action),
       (response) => {
         apply(response);
-        setNotice({ tone: "open", text: copy.marked });
+        // "None" only stages a draft; the patient still has to confirm it.
+        if (action !== "none") setNotice({ tone: "open", text: copy.marked });
       },
     );
   }
@@ -471,6 +488,14 @@ export function Interview() {
     progress?.total,
   ]);
 
+  function openSummary() {
+    recorder.stop(false);
+    languageRecorder.stop(false);
+    setReview(null);
+    setSummaryOpen(true);
+    void call(() => client().review(), setReview);
+  }
+
   function openReview() {
     recorder.stop(false);
     languageRecorder.stop(false);
@@ -504,7 +529,7 @@ export function Interview() {
   );
   return (
     <>
-      <div className="voice-shell" hidden={reviewOpen}>
+      <div className="voice-shell" hidden={reviewOpen || summaryOpen}>
         <header className="voice-header">
           <div className="voice-header-inner">
             <div className="voice-brand">
@@ -532,6 +557,13 @@ export function Interview() {
                     {nameOf(language)}
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="voice-link"
+                  onClick={() => setGuideOpen(true)}
+                >
+                  Help
+                </button>
                 {screen !== "consent" && (
                   <button
                     type="button"
@@ -566,7 +598,12 @@ export function Interview() {
             promptId={promptId}
             load={loadPrompt}
             language={promptLanguage}
-            show={!reviewOpen && screen !== "consent" && screen !== "stopped"}
+            show={
+              !reviewOpen &&
+              !summaryOpen &&
+              screen !== "consent" &&
+              screen !== "stopped"
+            }
             disabled={
               busy || currentRecorder.status !== "idle" || typing !== null
             }
@@ -777,6 +814,14 @@ export function Interview() {
                   }
                   onSkip={() => decideQuestion("skip")}
                 />
+              ) : isHistoryQuestion(question.id) &&
+                detailFor !== question.id ? (
+                <HistoryChoice
+                  questionId={question.id}
+                  disabled={busy}
+                  onYes={() => setDetailFor(question.id)}
+                  onPick={decideQuestion}
+                />
               ) : (
                 <div className="voice-response">
                   {talk}
@@ -798,6 +843,32 @@ export function Interview() {
                     >
                       Try a fictional answer
                     </button>
+                  )}
+                  {question.id === "onset" && language === "en" && (
+                    <div className="voice-chips" lang="en">
+                      {ONSET_CHIPS.map(([label, text]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          className="voice-chip"
+                          disabled={busy || recorder.status !== "idle"}
+                          onClick={() => {
+                            voiceControls.current?.stop();
+                            void call(
+                              () =>
+                                client().answerText(
+                                  question.id,
+                                  question.revision,
+                                  text,
+                                ),
+                              apply,
+                            );
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                   )}
                   <TypedAnswer
                     key={`${question.id}:${question.revision}`}
@@ -847,9 +918,11 @@ export function Interview() {
                     language={language}
                   />
                 ) : (
-                  <p lang={language} className="text-muted mt-3 break-words">
-                    {copy.heard} {pending.native_transcript}
-                  </p>
+                  pending.native_transcript && (
+                    <p lang={language} className="text-muted mt-3 break-words">
+                      {copy.heard} {pending.native_transcript}
+                    </p>
+                  )
                 )}
                 {respondent === "helper" && (
                   <p lang={language} className="mt-3 text-muted">
@@ -985,6 +1058,14 @@ export function Interview() {
                 type="button"
                 className="btn btn-action"
                 disabled={busy || stopStatus === "pending"}
+                onClick={openSummary}
+              >
+                Paramedic summary
+              </button>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                disabled={busy || stopStatus === "pending"}
                 onClick={openReview}
               >
                 {copy.review}
@@ -1014,6 +1095,16 @@ export function Interview() {
           )}
         </main>
       </div>
+      {guideOpen && (
+        <IntakeGuide screen={screen} onClose={() => setGuideOpen(false)} />
+      )}
+      {summaryOpen && (
+        <ParamedicSummary
+          review={review}
+          api={client}
+          onBack={() => setSummaryOpen(false)}
+        />
+      )}
       {reviewOpen && (
         <ReviewForm
           review={review}

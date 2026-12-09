@@ -73,7 +73,7 @@ export type AnswerResponse = {
 
 export type PendingAction =
   "confirm" | "reject" | "unsure" | "skip" | "decline" | "unresolved";
-export type QuestionAction = "skip" | "decline" | "unresolved";
+export type QuestionAction = "skip" | "decline" | "unresolved" | "none";
 
 export type SessionView = {
   status: "active" | "complete" | "stopped";
@@ -131,6 +131,12 @@ export type Api = {
     revision: number,
     action: QuestionAction,
   ): Promise<AnswerResponse>;
+  // Paramedic bedside question, translated for the patient and spoken as a prompt.
+  bedside(question: string): Promise<{
+    reply: Reply;
+    labels: Record<"yes" | "no" | "not_sure", string>;
+    machine_translated: boolean;
+  }>;
   view(): Promise<SessionView>;
   promptAudio(promptId: string, signal?: AbortSignal): Promise<Blob>;
   stop(): Promise<void>;

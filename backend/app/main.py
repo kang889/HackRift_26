@@ -80,6 +80,10 @@ class QuestionDecision(BaseModel):
     action: str
 
 
+class Bedside(BaseModel):
+    question: str
+
+
 class TypedAnswer(BaseModel):
     question_revision: Annotated[int, Field(ge=0, strict=True)]
     request_id: RequestId
@@ -383,6 +387,10 @@ def create_app(
             body.request_id,
             body.action,
         )
+
+    @app.post("/sessions/{session_id}/bedside")
+    def bedside(session_id: Patient, body: Bedside):
+        return engine.bedside(session_id, body.question)
 
     @app.post("/sessions/{session_id}/stop")
     def stop(session_id: Patient):

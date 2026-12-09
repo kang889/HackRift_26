@@ -642,3 +642,361 @@
 .voice-shell .orb-static {
   background: radial-gradient(circle at 35% 30%, #fff, #5eead4 30%, #b8a6ff);
 }
+
+/* History status cards: yes opens details, none is explicit, not sure stays open. */
+.voice-status-card {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: start;
+  text-align: start;
+  padding: 1.125rem 1.25rem;
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+
+.voice-status-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.voice-status-card b {
+  font-size: 1.25rem;
+}
+
+.voice-status-card small {
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.voice-status-card[data-tone="yes"] {
+  background: #e3ecfd;
+  color: #1e40af;
+}
+
+.voice-status-card[data-tone="none"] {
+  background: #dff5e8;
+  color: #166534;
+}
+
+.voice-status-card[data-tone="unsure"] {
+  background: #fdefd5;
+  color: #92400e;
+}
+
+.voice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.voice-chip {
+  min-height: 2.75rem;
+  padding: 0.375rem 1rem;
+  color: #1e40af;
+  background: var(--color-surface);
+  border: 1px solid var(--voice-control-line);
+  border-radius: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Paramedic summary (Figma 09 / A–D) */
+.summary-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.125rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--voice-line);
+  border-radius: 1.5rem;
+}
+
+.summary-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.summary-card h2 span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.875rem;
+  color: var(--color-teal);
+  background: #e8eefc;
+  border-radius: 0.625rem;
+}
+
+.summary-card small,
+.summary-cell small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.summary-cell {
+  padding: 0.75rem 1rem;
+  background: var(--color-navy);
+  border-radius: 1rem;
+}
+
+.summary-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+.summary-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.summary-tags span {
+  padding: 0.25rem 0.875rem;
+  color: #1e40af;
+  background: #e8eefc;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.summary-alerts {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem;
+  color: #991b1b;
+  background: #fde2e2;
+  border-radius: 1.5rem;
+}
+
+.summary-alerts-title {
+  padding: 0.625rem 1rem;
+  color: #fff;
+  background: #dc2626;
+  border-radius: 0.875rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.summary-alerts .summary-tags span {
+  color: #991b1b;
+  background: #fff;
+}
+
+.summary-fine {
+  font-size: 0.875rem;
+}
+
+.summary-status {
+  width: fit-content;
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.summary-status[data-tone="none"] {
+  color: #166534;
+  background: #dff5e8;
+}
+
+.summary-status[data-tone="unsure"] {
+  color: #92400e;
+  background: #fdefd5;
+}
+
+/* Bedside mode overlay (Figma) */
+.bedside {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.bedside-top {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1.5rem;
+  color: #e6ebf7;
+  background: #0f172a;
+  border-radius: 0 0 1.75rem 1.75rem;
+}
+
+.bedside-top h2 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.bedside-top .voice-eyebrow {
+  color: #a9b8e6;
+}
+
+.bedside-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bedside-close {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  color: #fff;
+  background: #334155;
+  border-radius: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bedside-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+.bedside-grid button {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 5rem;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background: #26324b;
+  border-radius: 1rem;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.bedside-grid button small {
+  color: #8fb0ff;
+}
+
+.bedside-grid button[aria-pressed="true"] {
+  outline: 3px solid #8fb0ff;
+}
+
+.bedside-grid button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bedside-patient {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+  margin: auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.bedside-patient h2 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.bedside-answers {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bedside-answers .voice-status-card {
+  justify-items: center;
+  text-align: center;
+  padding-block: 1.75rem;
+}
+
+.bedside-answers .voice-status-card b {
+  font-size: 1.75rem;
+  text-transform: uppercase;
+}
+
+.bedside-answers [aria-pressed="true"] {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.voice-status-card[data-tone="no"] {
+  background: #fde2e2;
+  color: #991b1b;
+}
+
+/* Intake guide help panel (Figma) */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--color-navy);
+  color: var(--color-ink);
+}
+
+.guide-top {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1rem 1.5rem;
+  color: #e6ebf7;
+  background: linear-gradient(120deg, #0f172a, #1e3a6e);
+  border-radius: 0 0 1.75rem 1.75rem;
+}
+
+.guide-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.guide-title h2 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.guide-mascot .mascot {
+  width: 5rem;
+  height: 5rem;
+}
+
+.guide-body {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 36rem;
+  margin: auto;
+  padding: 1.25rem 1rem;
+  align-content: start;
+  flex: 1;
+}
+
+.guide-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  text-align: start;
+  cursor: pointer;
+}
+
+.guide-foot {
+  padding: 1rem;
+  color: var(--color-muted);
+  background: #e8eefc;
+}

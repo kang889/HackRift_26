@@ -193,6 +193,7 @@ export function createHttpApi(): Api {
       once(`pain|${question_revision}|${JSON.stringify(entry)}`, (request_id) =>
         send("/pain", { ...entry, question_revision, request_id }),
       ),
+    bedside: (question) => send("/bedside", { question }),
     answer: (questionId, audio) =>
       once(`answer|${questionId}|${audioId(audio)}`, (request_id) =>
         send(

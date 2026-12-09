@@ -69,6 +69,64 @@ class IntakeTests(unittest.TestCase):
             question_revision=question["revision"],
         )
 
+    def test_confirmed_none_needs_patient_confirmation(self):
+        self.start("0.3-draft")
+        self.post("/respondent", respondent="patient", language_revision=1)
+        self.skip("chief_complaint")
+        self.skip("onset")
+        self.skip("pain_location_severity")
+        history = self.read()["question"]
+        self.assertEqual(history["id"], "past_medical_history")
+        staged = self.post(
+            f"/questions/{history['id']}/decision",
+            action="none",
+            request_id="none1",
+            question_revision=history["revision"],
+        )
+        self.assertEqual(staged["status"], "pending_confirmation")
+        # Nothing is saved until the patient confirms this exact revision.
+        self.assertEqual(self.read()["progress"]["answered"], 3)
+        pending = staged["pending_answer"]
+        confirmed = self.post(
+            f"/answers/{pending['id']}/confirm",
+            revision=pending["revision"],
+            request_id="none1-confirm",
+            action="confirm",
+        )
+        self.assertEqual(confirmed["status"], "saved")
+        review = self.read("/review")["answers"]
+        saved = next(a for a in review if a["question_id"] == "past_medical_history")
+        self.assertEqual(saved["status"], "patient_confirmed")
+        self.assertEqual(saved["fields"][0]["assertion"], "absent")
+
+    def test_bedside_question_is_a_prompt_and_keeps_the_interview_reply(self):
+        self.start("0.3-draft")
+        before = self.read()["reply"]
+        asked = self.post("/bedside", question="chest_pain")
+        self.assertEqual(asked["reply"]["text"], "Are you having chest pain?")
+        self.assertEqual(asked["labels"]["not_sure"], "Not sure")
+        self.assertNotEqual(asked["reply"]["prompt_id"], before["prompt_id"])
+        self.assertEqual(self.read()["reply"], before)
+        refused = self.client.post(
+            self.base + "/bedside", headers=self.auth, json={"question": "free text"}
+        )
+        self.assertEqual(refused.status_code, 422)
+
+    def test_none_is_refused_for_other_questions(self):
+        self.start("0.3-draft")
+        self.post("/respondent", respondent="patient", language_revision=1)
+        question = self.read()["question"]
+        result = self.client.post(
+            self.base + f"/questions/{question['id']}/decision",
+            headers=self.auth,
+            json={
+                "action": "none",
+                "request_id": "bad",
+                "question_revision": question["revision"],
+            },
+        )
+        self.assertEqual(result.status_code, 422)
+
     def test_relay_resume_pain_edit_confirmation_and_handover(self):
         self.start("0.3-draft")
         state = self.read()

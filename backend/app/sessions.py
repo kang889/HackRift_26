@@ -21,7 +21,9 @@ from app.survey import Survey, merge_fields
 
 ASSERTIONS = {"present", "absent", "unknown", "declined", "insufficient_detail"}
 DECISIONS = {"confirm", "reject", "unsure", "skip", "decline", "unresolved"}
-QUESTION_DECISIONS = {"skip", "decline", "unresolved"}
+QUESTION_DECISIONS = {"skip", "decline", "unresolved", "none"}
+# Questions where "I confirm there is none" is a valid explicit answer.
+NONE_QUESTIONS = {"past_medical_history", "medications", "allergies"}
 ANSWER_STATES = {
     "confirm": "patient_confirmed",
     "unsure": "unsure",
@@ -29,6 +31,17 @@ ANSWER_STATES = {
     "decline": "declined",
     "unresolved": "unresolved",
 }
+# Fixed English questions a paramedic can ask at the bedside (Figma). Wording is
+# not clinically reviewed; the patient's copy is machine translation.
+BEDSIDE_QUESTIONS = {
+    "chest_pain": "Are you having chest pain?",
+    "breathing": "Is it hard to breathe?",
+    "dizzy": "Do you feel dizzy?",
+    "allergies": "Do you have any allergies?",
+    "medicine": "Did you take any medicine today?",
+    "move": "Can you move your arms and legs?",
+}
+BEDSIDE_ANSWERS = {"yes": "Yes", "no": "No", "not_sure": "Not sure"}
 MAX_RETRIES = 2
 MAX_REQUESTS = 200
 MAX_SESSIONS = 500
@@ -726,8 +739,51 @@ class Engine:
             self._require_question(s, question_id)
             if s.question_revision != question_revision:
                 raise ApiError(409, "stale_question")
-            response = self._save(s, action, request_id)
+            if action == "none":
+                response = self._stage_none(s)
+            else:
+                response = self._save(s, action, request_id)
             return self._remember(s, request_id, fingerprint, response)
+
+    def bedside(self, session_id, key):
+        """Input: fixed question key | Action: translate it (and the answer
+        buttons) into the patient's language and register it as a spoken prompt |
+        Output: reply for playback, plus the translated answer labels."""
+        if key not in BEDSIDE_QUESTIONS:
+            raise ApiError(422, "unknown_bedside_question")
+        translator = getattr(self.inference, "translator", None)
+        with self.store.transaction(session_id) as s:
+            language = s.language or "en"
+
+            def say(text):
+                if language == "en" or translator is None:
+                    return text, "en"
+                try:
+                    return translator.to_native(text, language).text, language
+                except InferenceFailure:
+                    return text, "en"  # Show English, labelled as English.
+
+            text, spoken = say(BEDSIDE_QUESTIONS[key])
+            labels = {name: say(label)[0] for name, label in BEDSIDE_ANSWERS.items()}
+            kept = s.reply  # Bedside questions must not replace the interview prompt.
+            reply = self._set_reply(s, text, spoken, "bedside")
+            s.reply = kept
+            return {"reply": reply, "labels": labels, "machine_translated": spoken != "en"}
+
+    def _stage_none(self, s):
+        """Stage an explicit "none" as a pending answer: like a voice draft it is
+        only saved after the patient confirms this exact revision."""
+        q = self._question(s)
+        if q.id not in NONE_QUESTIONS or s.pending:
+            raise ApiError(422, "none_not_allowed")
+        fields = {
+            f.name: {"assertion": "absent", "value": None, "evidence": ""}
+            for f in q.fields
+            if f.required
+        }
+        return self._present(
+            s, "", "", fields, {"explicit": False, "evidence": ""}, []
+        )
 
     def _save(self, s, action, request_id):
         q = self._question(s)

@@ -320,6 +320,7 @@ export function createMockApi(delayMs = 700) {
       if (questions[index]?.id !== questionId || rev !== revision) {
         throw new Error("stale_question");
       }
+      if (action === "none") return draft("None reported");
       remember(
         action === "skip"
           ? "skipped"
@@ -328,6 +329,14 @@ export function createMockApi(delayMs = 700) {
             : "unresolved",
       );
       return advance(action === "unresolved" ? "unresolved" : "saved");
+    },
+    async bedside(question) {
+      await wait();
+      return {
+        reply: { text: question, language: "en", prompt_id: "mock-bedside" },
+        labels: { yes: "Yes", no: "No", not_sure: "Not sure" },
+        machine_translated: false,
+      };
     },
     async view() {
       return view();
