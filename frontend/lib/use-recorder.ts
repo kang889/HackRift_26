@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { debugEvent } from "./debug";
 import { observeAudioLevel } from "./audio-level";
 import { setAudioSession } from "./audio-session";
+import { startPcmCapture, type PcmCapture } from "./pcm-capture";
 
 // Limits match R2-04 (backend/app/audio.py).
 const MAX_BYTES = 3_000_000;
 const MIN_MS = 300;
 const MAX_MS = 19_500;
+const WAV_HEADER = 44;
 const MIME_TYPES = [
   "audio/webm;codecs=opus",
   "audio/mp4",
@@ -27,6 +29,19 @@ export type RecorderError =
   | "empty"
   | "oversized"
   | "short";
+
+/** Input: none | Action: pick the capture method | Output: true for WAV.
+ * Safari (navigator.audioSession is WebKit-only) records answers as MP4 that
+ * fail on the server, while its WAV capture works for language detection.
+ * Chromium and Firefox keep their compact Opus recorder, so they are unchanged. */
+function preferWav() {
+  if (typeof AudioWorkletNode === "undefined") return false;
+  if (typeof MediaRecorder === "undefined") return true;
+  if ("audioSession" in navigator) return true;
+  return !MIME_TYPES.some(
+    (type) => type !== "audio/mp4" && MediaRecorder.isTypeSupported(type),
+  );
+}
 
 function describe(error: unknown): RecorderError {
   const name = error instanceof DOMException ? error.name : "";
@@ -50,36 +65,87 @@ export function useRecorder(
   const opening = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const releaseMeter = useRef<(() => void) | undefined>(undefined);
+  const pcm = useRef<PcmCapture | null>(null);
+  const pcmStarted = useRef(0);
   const deliver = useRef(onRecorded);
 
   useEffect(() => {
     deliver.current = onRecorded;
   }, [onRecorded]);
 
-  const stop = useCallback((keep: boolean = true) => {
-    debugEvent("recorder", { event: keep ? "stop_requested" : "discarded" });
-    attempt.current += 1;
-    window.clearTimeout(timer.current);
-    opening.current = false;
-    releaseMeter.current?.();
-    releaseMeter.current = undefined;
-    // Cancellation remains sticky until the next capture, even after an
-    // automatic stop followed by the user's pointer-up.
-    if (!keep) discard.current = true;
-    if (recorder.current?.state === "recording") {
-      setStatus("stopping");
-      recorder.current.stop();
-    } else if (!recorder.current) setStatus("idle");
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
+  // Input: finished clip, its length in ms | Action: reject empty, too short
+  // or too large clips; otherwise hand it on | Output: none.
+  const finalize = useCallback((audio: Blob, duration: number) => {
+    const empty =
+      audio.type === "audio/wav" ? audio.size <= WAV_HEADER : audio.size === 0;
+    if (empty) {
+      setError("empty");
+      debugEvent("recorder", { event: "error", error_code: "empty" });
+    } else if (duration < MIN_MS) {
+      setError("short");
+      debugEvent("recorder", {
+        event: "error",
+        error_code: "short",
+        duration_ms: duration,
+      });
+    } else if (audio.size > MAX_BYTES) {
+      setError("oversized");
+      debugEvent("recorder", {
+        event: "error",
+        error_code: "oversized",
+        bytes: audio.size,
+      });
+    } else {
+      debugEvent("recorder", {
+        event: "clip_ready",
+        bytes: audio.size,
+        mime: audio.type,
+        duration_ms: duration,
+      });
+      deliver.current(audio);
+    }
   }, []);
 
+  const stop = useCallback(
+    (keep: boolean = true) => {
+      debugEvent("recorder", { event: keep ? "stop_requested" : "discarded" });
+      attempt.current += 1;
+      window.clearTimeout(timer.current);
+      opening.current = false;
+      releaseMeter.current?.();
+      releaseMeter.current = undefined;
+      // Cancellation remains sticky until the next capture, even after an
+      // automatic stop followed by the user's pointer-up.
+      if (!keep) discard.current = true;
+      const capture = pcm.current;
+      if (capture) {
+        // WAV capture ends synchronously: no encoder to flush.
+        pcm.current = null;
+        if (discard.current) capture.cancel();
+        else finalize(capture.finish(), performance.now() - pcmStarted.current);
+        setAudioSession("playback");
+        setStatus("idle");
+      }
+      if (recorder.current?.state === "recording") {
+        setStatus("stopping");
+        recorder.current.stop();
+      } else if (!recorder.current) setStatus("idle");
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    },
+    [finalize],
+  );
+
   const start = useCallback(async () => {
-    if (opening.current || recorder.current) return;
+    if (opening.current || recorder.current || pcm.current) return;
     debugEvent("recorder", { event: "start_requested" });
     setError(null);
     // mediaDevices is missing on plain http except localhost.
-    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
+    if (
+      !navigator.mediaDevices ||
+      (typeof MediaRecorder === "undefined" &&
+        typeof AudioWorkletNode === "undefined")
+    ) {
       setError("unsupported");
       debugEvent("recorder", { event: "error", error_code: "unsupported" });
       return;
@@ -110,8 +176,44 @@ export function useRecorder(
       release();
       return;
     }
-    opening.current = false;
     streamRef.current = stream;
+    if (preferWav()) {
+      try {
+        const capture = await startPcmCapture(stream, onLevel);
+        if (mine !== attempt.current) {
+          capture.cancel();
+          release();
+          return;
+        }
+        opening.current = false;
+        discard.current = false;
+        pcm.current = capture;
+        pcmStarted.current = performance.now();
+        stream.getAudioTracks()[0]?.addEventListener("ended", () => stop());
+        debugEvent("recorder", {
+          event: "recording_started",
+          mime: "audio/wav",
+        });
+        setStatus("recording");
+        timer.current = window.setTimeout(() => stop(), MAX_MS);
+        return;
+      } catch {
+        if (mine !== attempt.current) {
+          release();
+          return;
+        }
+        if (typeof MediaRecorder === "undefined") {
+          release();
+          streamRef.current = null;
+          opening.current = false;
+          setError("unsupported");
+          setStatus("idle");
+          return;
+        }
+        // Otherwise fall back to the browser's own recorder below.
+      }
+    }
+    opening.current = false;
     try {
       const mimeType = MIME_TYPES.find((type) =>
         MediaRecorder.isTypeSupported(type),
@@ -159,34 +261,10 @@ export function useRecorder(
         streamRef.current = null;
         setStatus("idle");
         if (discard.current) return;
-        const audio = new Blob(chunks, { type: next.mimeType });
-        const duration = performance.now() - started;
-        if (audio.size === 0) {
-          setError("empty");
-          debugEvent("recorder", { event: "error", error_code: "empty" });
-        } else if (performance.now() - started < MIN_MS) {
-          setError("short");
-          debugEvent("recorder", {
-            event: "error",
-            error_code: "short",
-            duration_ms: duration,
-          });
-        } else if (audio.size > MAX_BYTES) {
-          setError("oversized");
-          debugEvent("recorder", {
-            event: "error",
-            error_code: "oversized",
-            bytes: audio.size,
-          });
-        } else {
-          debugEvent("recorder", {
-            event: "clip_ready",
-            bytes: audio.size,
-            mime: audio.type,
-            duration_ms: duration,
-          });
-          deliver.current(audio);
-        }
+        finalize(
+          new Blob(chunks, { type: next.mimeType }),
+          performance.now() - started,
+        );
       };
       // An unplugged microphone still delivers what was captured.
       stream.getAudioTracks()[0]?.addEventListener("ended", () => stop());
@@ -230,7 +308,7 @@ export function useRecorder(
       debugEvent("recorder", { event: "error", error_code: describe(reason) });
       setStatus("idle");
     }
-  }, [onLevel, stop]);
+  }, [finalize, onLevel, stop]);
 
   useEffect(() => {
     // Release the microphone on tab switch, navigation or unmount.
