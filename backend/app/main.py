@@ -10,6 +10,7 @@ import secrets
 import threading
 from dataclasses import asdict
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, File, Form, Header, Response, UploadFile
@@ -497,13 +498,40 @@ def create_app(
     return app
 
 
+def _load_env_files():
+    """Read AI_SERVICE_*/DEMO_MODE from backend/.env.local or .env, never overriding
+    variables already set. FastAPI does not otherwise load env files."""
+    backend = Path(__file__).resolve().parent.parent
+    for path in (
+        backend / ".env.local",
+        backend / ".env",
+        backend.parent / ".env.local",
+    ):
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            key, sep, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip("\"'")
+            if sep and key in {"AI_SERVICE_TOKEN", "AI_SERVICE_URL", "DEMO_MODE"}:
+                os.environ.setdefault(key, value)
+
+
 def _from_environment():
+    _load_env_files()
     if os.environ.get("DEMO_MODE") == "1":
         options = demo.services()
     elif os.environ.get("AI_SERVICE_TOKEN"):
         options = ai.services(AiServiceClient())  # Also reads AI_SERVICE_URL.
     else:
         options = {}
+    mode = (
+        "DEMO (answers simulated)"
+        if os.environ.get("DEMO_MODE") == "1"
+        else "REAL AI"
+        if os.environ.get("AI_SERVICE_TOKEN")
+        else "NO AI CONFIGURED (set AI_SERVICE_TOKEN in backend/.env.local)"
+    )
+    logging.getLogger("uvicorn.error").warning("Lantern backend mode: %s", mode)
     if dsn := os.environ.get("SUPABASE_DB_URL"):
         options["store"] = PostgresStore(dsn)
     elif path := os.environ.get("SURVEY_DB"):

@@ -9,8 +9,9 @@ foreach ($key in $keys) { $previous[$key] = [Environment]::GetEnvironmentVariabl
 $backend = $null
 try {
     if ($UseRealAi) {
-        $local = Join-Path $PSScriptRoot "backend/.env.local"
-        if (Test-Path -LiteralPath $local) {
+        $local = @((Join-Path $PSScriptRoot "backend/.env.local"), (Join-Path $PSScriptRoot ".env.local")) |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($local) {
             Get-Content -LiteralPath $local |
                 Where-Object { $_ -match '^\s*(AI_SERVICE_(TOKEN|URL))\s*=\s*(\S+)' } |
                 ForEach-Object { Set-Item "env:$($Matches[1])" $Matches[3] }
