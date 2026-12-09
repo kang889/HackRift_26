@@ -1,52 +1,75 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { audioCopy } from "@/lib/audio-copy";
 import { debugEvent } from "@/lib/debug";
-import { sampleAudio } from "@/lib/sample-audio";
 import { createPlayback, type PlaybackState } from "@/lib/playback";
+import { createPromptMedia } from "@/lib/prompt-media";
+import { sampleAudio } from "@/lib/sample-audio";
+import { voiceCopy } from "@/lib/voice-copy";
 import type { Language } from "@/lib/types";
 
-type Props = {
-  language: Language;
-  disabled: boolean;
-  load: (signal: AbortSignal) => Promise<Blob>;
-  onPlaying: (playing: boolean) => void;
-  label?: string;
-};
+export type PromptControls = { unlock: () => void; stop: () => void };
 
 export function PromptPlayer({
+  promptId,
   language,
   disabled,
+  show,
   load,
-  onPlaying,
-  label,
-}: Props) {
+  onState,
+  onLevel,
+  ref,
+}: {
+  promptId: string;
+  language: Language;
+  disabled: boolean;
+  show: boolean;
+  load: (id: string, signal: AbortSignal) => Promise<Blob>;
+  onState: (state: PlaybackState) => void;
+  onLevel: (level: number) => void;
+  ref: Ref<PromptControls>;
+}) {
   const words = audioCopy(language);
+  const labels = voiceCopy(language);
   const [status, setStatus] = useState<PlaybackState>("idle");
+  const [voiceOn, setVoiceOn] = useState(true);
   const [tone, setTone] = useState(false);
   const playback = useRef<ReturnType<typeof createPlayback> | null>(null);
+  const lastPlayed = useRef("");
+  const context = useRef<AudioContext | null>(null);
+  const currentLanguage = useRef(language);
   const active = status === "loading" || status === "playing";
-  const stop = useCallback(() => playback.current?.stop(), []);
+
+  const unlock = useCallback(() => {
+    if (typeof AudioContext === "undefined") return;
+    try {
+      const output = (context.current ??= new AudioContext());
+      if (output.state !== "running") void output.resume().catch(() => {});
+    } catch {
+      // Replaying via the native audio element remains available.
+    }
+  }, []);
+  useImperativeHandle(
+    ref,
+    () => ({ unlock, stop: () => playback.current?.stop() }),
+    [unlock],
+  );
+
+  useEffect(() => {
+    currentLanguage.current = language;
+  }, [language]);
+
   useEffect(() => {
     const instance = createPlayback({
-      create(blob) {
-        const url = URL.createObjectURL(blob);
-        const media = new Audio(url);
-        return {
-          media,
-          dispose() {
-            media.onended = null;
-            media.onerror = null;
-            media.onplaying = null;
-            media.onwaiting = null;
-            media.pause();
-            media.removeAttribute("src");
-            media.load();
-            URL.revokeObjectURL(url);
-          },
-        };
-      },
+      create: (blob) => createPromptMedia(blob, context.current, onLevel),
       schedule(callback, ms) {
         const id = window.setTimeout(callback, ms);
         return () => window.clearTimeout(id);
@@ -64,63 +87,111 @@ export function PromptPlayer({
                   ? "failed"
                   : "stopped",
           source: fallback ? "test_tone" : "backend",
-          language,
+          language: currentLanguage.current,
         });
         setStatus(next);
         setTone(fallback);
-        onPlaying(next === "loading" || next === "playing");
+        onState(next);
+        if (next !== "playing") onLevel(0);
       },
     });
     playback.current = instance;
+    const stop = () => instance.stop();
     const hidden = () => {
-      if (document.hidden) instance.stop();
+      if (document.hidden) stop();
     };
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", stop);
     return () => {
-      instance.stop();
+      stop();
       playback.current = null;
+      const audioContext = context.current;
+      context.current = null;
+      if (audioContext) void audioContext.close().catch(() => {});
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", stop);
     };
-  }, [language, onPlaying, stop]);
-  useEffect(() => {
-    if (disabled) stop();
-  }, [disabled, stop]);
+  }, [onLevel, onState]);
 
+  const play = useCallback(() => {
+    if (!show || !promptId || disabled || document.hidden || !playback.current)
+      return;
+    lastPlayed.current = promptId;
+    void playback.current.start(
+      (signal) => load(promptId, signal),
+      process.env.NEXT_PUBLIC_DEMO !== "0" ||
+        process.env.NEXT_PUBLIC_MOCK === "1"
+        ? async () => sampleAudio(true)
+        : undefined,
+    );
+  }, [disabled, lastPlayed, load, promptId, show]);
+
+  useEffect(() => {
+    if (!show || disabled) {
+      playback.current?.stop();
+      return;
+    }
+    if (voiceOn && lastPlayed.current !== promptId) play();
+  }, [disabled, lastPlayed, play, promptId, show, voiceOn]);
+
+  if (!show || !promptId) return null;
   return (
-    <div lang={language}>
-      <button
-        type="button"
-        className="btn btn-quiet text-base"
-        disabled={disabled && !active}
-        onClick={() =>
-          active
-            ? stop()
-            : void playback.current?.start(
-                load,
-                process.env.NEXT_PUBLIC_DEMO !== "0"
-                  ? async () => sampleAudio(true)
-                  : undefined,
-              )
-        }
-      >
-        {active ? words.stopAudio : (label ?? words.play)}
-      </button>
-      <p
-        role={status === "failed" ? "alert" : "status"}
-        className="text-muted mt-1 text-sm"
-      >
-        {status === "failed"
-          ? words.audioFailed
-          : tone && active
-            ? words.sampleNotice
-            : status === "loading"
-              ? words.loading
-              : status === "playing"
-                ? words.playing
-                : ""}
-      </p>
+    <div className="voice-playback" lang={language}>
+      <div className="voice-links">
+        <button
+          type="button"
+          className="voice-link"
+          aria-pressed={voiceOn}
+          disabled={disabled && !active}
+          onClick={() => {
+            if (voiceOn) {
+              playback.current?.stop();
+              setVoiceOn(false);
+            } else {
+              unlock();
+              setVoiceOn(true);
+              play();
+            }
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 9v6h4l5 4V5L7 9H3Z" />
+            {voiceOn ? (
+              <path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+            ) : (
+              <path d="m16 10 5 4m0-4-5 4" />
+            )}
+          </svg>
+          {voiceOn ? labels.voiceOff : labels.voiceOn}
+        </button>
+        {voiceOn && !active && (
+          <button
+            type="button"
+            className="voice-link"
+            disabled={disabled}
+            onClick={() => {
+              unlock();
+              play();
+            }}
+          >
+            {labels.replay}
+          </button>
+        )}
+      </div>
+      {status === "failed" && (
+        <p role="alert" className="voice-alert">
+          {words.audioFailed}
+        </p>
+      )}
+      {tone && active && <p className="voice-caption">{words.sampleNotice}</p>}
     </div>
   );
 }

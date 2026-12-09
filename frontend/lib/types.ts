@@ -98,7 +98,7 @@ export class ApiFailure extends Error {
 // Implemented by lib/http.ts (backend) and lib/mock.ts (offline).
 export type Api = {
   review(): Promise<import("./review").SessionReview>;
-  createSession(intake?: boolean): Promise<void>;
+  createSession(intake?: boolean): Promise<Reply | null>;
   detectLanguage(audio: Blob): Promise<{
     language: Language | null;
     needs_manual_selection?: boolean;

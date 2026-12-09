@@ -136,7 +136,7 @@ export function createMockApi(delayMs = 700) {
   const english = (text: string) => ({
     text,
     language: "en" as const,
-    prompt_id: "mock",
+    prompt_id: `mock-${revision}`,
   });
 
   function question(): Question | null {
@@ -211,7 +211,9 @@ export function createMockApi(delayMs = 700) {
       question: question(),
       pending_answer: pending,
       progress: { answered: index, total: questions.length },
-      reply: question()?.reply ?? null,
+      reply:
+        question()?.reply ??
+        (intake && !respondent ? english("Who is answering?") : null),
       ...(intake && { respondent, needs_respondent: !respondent }),
     };
   }
@@ -228,8 +230,15 @@ export function createMockApi(delayMs = 700) {
             id: "pain_location_severity",
             text: "Where does it hurt, and how severe is the pain?",
           },
+          {
+            id: "past_medical_history",
+            text: "Do you have any existing medical conditions?",
+          },
           ...QUESTIONS.slice(1),
         ];
+      return intake
+        ? english("Welcome to Lantern. Choose your language.")
+        : null;
     },
     async detectLanguage() {
       await wait();
@@ -264,7 +273,13 @@ export function createMockApi(delayMs = 700) {
         revision += 1;
         return respond("clarify", q.clarification);
       }
-      return draft(`Demo answer, not from your voice (${language}).`);
+      const fictional: Record<string, string> = {
+        chief_complaint: "I have a headache.",
+        onset: "It started this morning.",
+        medications: "I took one tablet of acetaminophen.",
+        allergies: "I don’t know of any allergies.",
+      };
+      return draft(fictional[q.id] ?? "I’m not sure.");
     },
     async decide(id, rev, action) {
       await wait();

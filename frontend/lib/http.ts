@@ -176,6 +176,7 @@ export function createHttpApi(): Api {
       const made = await response.json();
       session = { id: made.session_id, token: made.session_token };
       store(session);
+      return made.reply ?? null;
     },
     view: () => send(""),
     review: () => send("/review"),

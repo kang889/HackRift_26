@@ -39,6 +39,11 @@ class IntakeTests(unittest.TestCase):
         response = self.client.post("/sessions", json=body)
         self.assertEqual(response.status_code, 200)
         session = response.json()
+        if version:
+            self.assertIn("Welcome to Lantern", session["reply"]["text"])
+            self.assertEqual(session["reply"]["language"], "en")
+        else:
+            self.assertNotIn("reply", session)
         self.session_id = session["session_id"]
         self.base = f"/sessions/{self.session_id}"
         self.auth = {"Authorization": f"Bearer {session['session_token']}"}
@@ -69,6 +74,7 @@ class IntakeTests(unittest.TestCase):
         state = self.read()
         self.assertTrue(state["needs_respondent"])
         self.assertIsNone(state["question"])
+        self.assertIn("Who is answering?", state["reply"]["text"])
         self.client = self.open()
         role = self.post("/respondent", respondent="helper", language_revision=1)
         self.assertEqual(role["question"]["id"], "chief_complaint")
@@ -84,12 +90,21 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(answer.status_code, 200, answer.text)
         pending = answer.json()["pending_answer"]
         self.assertEqual(pending["contributor"]["entered_by"], "helper")
-        self.post(
+        confirmed = self.post(
             f"/answers/{pending['id']}/confirm",
             revision=pending["revision"],
             request_id="voice-confirm",
             action="confirm",
         )
+        self.assertEqual(confirmed["reply"]["text"], "When did this start?")
+        store = SqliteStore(self.path)
+        self.addCleanup(store.close)
+        with store.transaction(self.session_id) as session:
+            spoken = session.prompts[confirmed["reply"]["prompt_id"]]
+            self.assertEqual(
+                spoken["text"], "Thank you. I've saved that. When did this start?"
+            )
+            self.assertTrue(spoken["cache_key"].endswith(":saved"))
         next_question = self.skip("onset")["next_question"]
         self.assertEqual(next_question["id"], "pain_location_severity")
         entry = {

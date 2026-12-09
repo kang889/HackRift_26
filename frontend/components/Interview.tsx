@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { audioCopy } from "@/lib/audio-copy";
 import { debugEvent } from "@/lib/debug";
 import { createHttpApi, forgetSession, hasSavedSession } from "@/lib/http";
@@ -8,8 +8,10 @@ import { intakeCopy } from "@/lib/intake-copy";
 import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
 import { createPromptAudioCache } from "@/lib/prompt-audio";
+import type { PlaybackState } from "@/lib/playback";
 import { explainFailure, uiCopy } from "@/lib/ui-copy";
 import type { SessionReview } from "@/lib/review";
+import { voiceCopy } from "@/lib/voice-copy";
 import {
   type AnswerResponse,
   type Api,
@@ -28,10 +30,11 @@ import {
 import { useRecorder } from "@/lib/use-recorder";
 import { useLanguageRecorder } from "@/lib/use-language-recorder";
 import { ClipCheck } from "./ClipCheck";
-import { HoldToTalk } from "./HoldToTalk";
+import { TalkButton } from "./TalkButton";
+import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
 import { emptyPain, PainForm, PainSelection } from "./PainForm";
-import { PromptPlayer } from "./PromptPlayer";
+import { PromptPlayer, type PromptControls } from "./PromptPlayer";
 import { ReviewForm } from "./ReviewForm";
 
 type Screen =
@@ -62,12 +65,12 @@ function SmallButtons<T extends string>({
   onPick: (action: T) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="voice-links">
       {items.map(([action, label]) => (
         <button
           key={action}
           type="button"
-          className="btn btn-quiet text-base"
+          className="voice-link"
           disabled={disabled}
           onClick={() => onPick(action)}
         >
@@ -82,6 +85,7 @@ export function Interview() {
   const api = useRef<Api>(null);
   // Bumped by Stop so a late response can never move the screen.
   const run = useRef(0);
+  const voiceControls = useRef<PromptControls>(null);
   const [screen, setScreen] = useState<Screen>("consent");
   const [busy, setBusy] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -95,7 +99,12 @@ export function Interview() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [prompt, setPrompt] = useState("");
   const [promptLanguage, setPromptLanguage] = useState<Language>("en");
-  const [playing, setPlaying] = useState(false);
+  const [playbackState, setPlaybackState] = useState<PlaybackState>("idle");
+  const playing = playbackState === "loading" || playbackState === "playing";
+  const orb = useRef<HTMLDivElement>(null);
+  const setLevel = useCallback((level: number) => {
+    orb.current?.style.setProperty("--voice-level", String(level));
+  }, []);
   const [followUp, setFollowUp] = useState<"clarify" | "retry" | null>(null);
   const [pending, setPending] = useState<PendingAnswer | null>(null);
   const [pain, setPain] = useState<PainEntry>(emptyPain);
@@ -112,11 +121,16 @@ export function Interview() {
 
   // Interview wording follows the chosen language; English until one is chosen.
   const copy = uiCopy(language);
+  const voice = voiceCopy(language);
 
   const client = () =>
     (api.current ??= MOCK ? createMockApi() : createHttpApi());
   const [promptAudio] = useState(() =>
     createPromptAudioCache((id) => client().promptAudio(id)),
+  );
+  const loadPrompt = useCallback(
+    (id: string, signal: AbortSignal) => promptAudio.get(id, signal),
+    [promptAudio],
   );
 
   async function call<T>(request: () => Promise<T>, done: (result: T) => void) {
@@ -165,14 +179,16 @@ export function Interview() {
     setFollowUp(null);
     setNote("");
     if (view.language) setLanguage(view.language);
-    if (view.status === "complete") setScreen("done");
-    else if (view.status === "stopped") setScreen("stopped");
+    if (view.reply) showPrompt(view.reply);
+    if (view.status === "complete") {
+      setScreen("done");
+    } else if (view.status === "stopped") setScreen("stopped");
     else if (view.needs_respondent) setScreen("respondent");
     else if (!view.question) setScreen("language");
     else {
-      showQuestion(view.question);
-      if (view.reply) showPrompt(view.reply);
-      if (view.pending_answer) setScreen("confirm");
+      setQuestion(view.question);
+      if (!view.reply) showPrompt(view.question.reply);
+      setScreen(view.pending_answer ? "confirm" : "question");
     }
   }
 
@@ -218,7 +234,9 @@ export function Interview() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    document.querySelector<HTMLElement>("main h1")?.focus();
+    document
+      .querySelector<HTMLElement>(".voice-shell:not([hidden]) main h1")
+      ?.focus();
   }, [screen, promptId, reviewOpen]);
   // Fetch each new prompt's audio immediately, so Play starts without waiting.
   useEffect(() => {
@@ -258,6 +276,7 @@ export function Interview() {
       setNote(response.reply.text);
       setScreen("question");
     } else if (response.progress.answered >= response.progress.total) {
+      showPrompt(response.reply);
       setScreen("done");
     } else {
       // e.g. retry cap reached: stay on the question, offer the buttons.
@@ -271,7 +290,7 @@ export function Interview() {
     if (screen === "question" && question) {
       call(() => client().answer(question.id, audio), apply);
     }
-  });
+  }, setLevel);
   const languageRecorder = useLanguageRecorder(
     (audio) => client().detectLanguage(audio),
     (result) => {
@@ -279,6 +298,7 @@ export function Interview() {
       setSuggestion(feedback.suggestion);
       setLanguageHint(feedback.message);
     },
+    setLevel,
   );
   const currentRecorder = screen === "language" ? languageRecorder : recorder;
 
@@ -311,6 +331,8 @@ export function Interview() {
   }
 
   function chooseLanguage(code: Language) {
+    voiceControls.current?.unlock();
+    voiceControls.current?.stop();
     recorder.stop(false);
     languageRecorder.stop(false);
     setLanguage(code);
@@ -348,6 +370,7 @@ export function Interview() {
     run.current += 1;
     languageRecorder.stop(false);
     api.current = null;
+    setPromptId("");
     forgetSession();
     setLanguage("en");
     setClip(null);
@@ -370,12 +393,13 @@ export function Interview() {
   }
 
   function mascotState(): UiState {
-    if (screen === "done") return "complete";
     if (failure) return "error";
     if (currentRecorder.status === "recording") return "listening";
     if (screen === "language" && languageRecorder.checking) return "detecting";
-    if (playing) return "speaking";
+    if (playbackState === "playing") return "speaking";
     if (busy) return screen === "language" ? "detecting" : "processing";
+    if (playbackState === "failed") return "error";
+    if (screen === "done") return "complete";
     if (screen === "confirm") {
       return typing === null ? "awaiting_answer_confirmation" : "manual_input";
     }
@@ -391,7 +415,7 @@ export function Interview() {
   const recorderMessage =
     currentRecorder.error === "short"
       ? screen === "language"
-        ? "Not enough clear speech yet. Hold the button and say a short phrase, or tap your language."
+        ? "Try a short phrase again, or choose your language below."
         : copy.tooShort
       : currentRecorder.error && words[currentRecorder.error];
   const active = screen !== "done" && screen !== "stopped";
@@ -427,32 +451,19 @@ export function Interview() {
     void call(() => client().review(), setReview);
   }
 
-  if (reviewOpen)
-    return (
-      <ReviewForm
-        review={review}
-        busy={busy}
-        error={failure}
-        onBack={() => {
-          setReviewOpen(false);
-          setFailure(null);
-        }}
-        onRetry={openReview}
-      />
-    );
-
   const talk = (
-    <HoldToTalk
+    <TalkButton
       status={currentRecorder.status}
       language={screen === "language" ? "en" : language}
       disabled={
         busy ||
-        playing ||
         (screen === "language" &&
           languageRecorder.checking &&
           languageRecorder.status === "idle")
       }
       onStart={() => {
+        voiceControls.current?.unlock();
+        voiceControls.current?.stop();
         setFailure(null);
         if (screen === "language") {
           setSuggestion(null);
@@ -465,468 +476,496 @@ export function Interview() {
   );
   return (
     <>
-      <header className="bg-navy/95 sticky top-0 z-10">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-          <div>
-            <p className="font-bold">Lantern</p>
-            {DEMO && <p className="text-muted text-sm">{copy.demo}</p>}
+      <div className="voice-shell" hidden={reviewOpen}>
+        <header className="voice-header">
+          <div className="voice-header-inner">
+            <div className="voice-brand">
+              <span aria-hidden="true" className="voice-brand-mark" />
+              <span>Lantern</span>
+            </div>
+            {active && (
+              <div className="voice-links">
+                {(screen === "respondent" ||
+                  screen === "question" ||
+                  screen === "confirm") && (
+                  <button
+                    type="button"
+                    className="voice-link"
+                    aria-label={copy.changeLanguage}
+                    disabled={busy}
+                    onClick={() => {
+                      recorder.stop(false);
+                      setPromptId("");
+                      setSuggestion(null);
+                      setLanguageHint(null);
+                      setScreen("language");
+                    }}
+                  >
+                    {nameOf(language)}
+                  </button>
+                )}
+                {screen !== "consent" && (
+                  <button
+                    type="button"
+                    className="voice-link voice-stop"
+                    onClick={stop}
+                  >
+                    {copy.stop}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-          {active && (
-            <div className="flex gap-2">
-              {(screen === "respondent" ||
-                screen === "question" ||
-                screen === "confirm") && (
+        </header>
+
+        <main
+          className={`screen voice-screen${painQuestion ? " intake-wide" : ""}`}
+          data-screen={painQuestion ? "pain" : screen}
+          lang={screen === "consent" || screen === "language" ? "en" : language}
+        >
+          <div ref={orb} className="voice-stage" data-state={state}>
+            <Mascot state={state} forceStatic />
+            <p role="status" aria-atomic="true" className="voice-status">
+              <span className="voice-state-dot" aria-hidden="true" />
+              {playbackState === "loading"
+                ? voice.loading
+                : copy.status[state] || notice?.text || voice.ready}
+            </p>
+          </div>
+          {(DEMO || MOCK) && <p className="voice-caption">{copy.demo}</p>}
+          <PromptPlayer
+            ref={voiceControls}
+            promptId={promptId}
+            load={loadPrompt}
+            language={promptLanguage}
+            show={!reviewOpen && screen !== "consent" && screen !== "stopped"}
+            disabled={
+              busy || currentRecorder.status !== "idle" || typing !== null
+            }
+            onState={setPlaybackState}
+            onLevel={setLevel}
+          />
+          {active && (failure || recorderMessage) && (
+            <p role="alert" className="voice-alert">
+              {recorderMessage || failure}
+            </p>
+          )}
+
+          {screen === "consent" && (
+            <>
+              <h1 tabIndex={-1} className="voice-heading">
+                {voice.welcome}
+              </h1>
+              <ul className="voice-consent">
+                <li>
+                  This collects your answers for a paramedic. It does not
+                  diagnose or treat.
+                </li>
+                <li>
+                  If you need urgent help, tell a person now. Do not wait for
+                  this app.
+                </li>
+                <li>You can skip any question or stop at any time.</li>
+                <li>This is a prototype. Use made-up details only.</li>
+                <li>
+                  {MOCK
+                    ? "Browser mock: your audio stays in this tab and answers are simulated."
+                    : DEMO
+                      ? "Backend demo: recordings are sent to the application backend; answers are simulated. Session data may be stored."
+                      : "Recordings are sent to the application backend and the team's speech services. Confirmed answers are stored for review."}
+                </li>
+              </ul>
+              <button
+                type="button"
+                className="btn btn-action mt-auto"
+                disabled={busy || resumeFailed}
+                onClick={() => {
+                  voiceControls.current?.unlock();
+                  void call(
+                    () => client().createSession(true),
+                    (reply) => {
+                      if (reply) showPrompt(reply);
+                      setScreen("language");
+                    },
+                  );
+                }}
+              >
+                I agree, start
+              </button>
+              {resumeFailed && (
+                <>
+                  <button
+                    className="btn btn-action"
+                    disabled={busy}
+                    onClick={() => void resume()}
+                  >
+                    Retry previous interview
+                  </button>
+                  <button
+                    className="btn btn-quiet"
+                    disabled={busy}
+                    onClick={restart}
+                  >
+                    Forget this session and start again
+                  </button>
+                </>
+              )}
+            </>
+          )}
+
+          {screen === "language" && (
+            <>
+              <h1 tabIndex={-1} className="voice-heading">
+                Choose your language
+              </h1>
+              {languageHint && (
+                <p role="status" className="text-amber">
+                  {languageHint}
+                </p>
+              )}
+              {languageRecorder.hint && (
+                <p role="status" className="text-amber">
+                  {languageRecorder.hint}
+                </p>
+              )}
+              {suggestion && (
                 <button
                   type="button"
-                  className="btn-quiet min-h-12 rounded-xl px-3 font-semibold"
-                  aria-label={copy.changeLanguage}
-                  disabled={busy}
-                  onClick={() => {
-                    recorder.stop(false);
-                    setSuggestion(null);
-                    setLanguageHint(null);
-                    setScreen("language");
-                  }}
-                >
-                  {nameOf(language)}
-                </button>
-              )}
-              <button type="button" className="btn-stop" onClick={stop}>
-                {copy.stop}
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-
-      <main
-        className={`screen${painQuestion ? " intake-wide" : ""}`}
-        data-screen={painQuestion ? "pain" : screen}
-        lang={screen === "consent" || screen === "language" ? "en" : language}
-      >
-        {active && screen !== "consent" && (
-          <button
-            type="button"
-            disabled={
-              busy ||
-              playing ||
-              currentRecorder.status !== "idle" ||
-              languageRecorder.checking
-            }
-            onClick={openReview}
-            className="btn-quiet min-h-14 self-end rounded-2xl px-4 text-sm font-semibold disabled:opacity-50"
-          >
-            {copy.review} ↗
-          </button>
-        )}
-        <Mascot state={state} />
-        <p role="status" className="text-muted min-h-6 text-center">
-          {copy.status[state]}
-        </p>
-        {notice && (
-          <p
-            role="status"
-            className={`rounded-xl border-2 px-4 py-2 text-center font-semibold ${
-              notice.tone === "saved"
-                ? "border-green text-green"
-                : "border-amber text-amber"
-            }`}
-          >
-            {notice.text}
-          </p>
-        )}
-        {active && (failure || recorderMessage) && (
-          <p
-            role="alert"
-            className="border-amber rounded-xl border-2 px-4 py-3"
-          >
-            {recorderMessage || failure}
-          </p>
-        )}
-
-        {screen === "consent" && (
-          <>
-            <h1 tabIndex={-1} className="text-3xl font-bold">
-              Before we start
-            </h1>
-            <ul className="list-disc space-y-2 pl-6 text-lg">
-              <li>
-                This collects your answers for a paramedic. It does not diagnose
-                or treat.
-              </li>
-              <li>
-                If you need urgent help, tell a person now. Do not wait for this
-                app.
-              </li>
-              <li>You can skip any question or stop at any time.</li>
-              <li>This is a prototype. Use made-up details only.</li>
-              <li>
-                {MOCK
-                  ? "Browser mock: your audio stays in this tab and answers are simulated."
-                  : DEMO
-                    ? "Backend demo: recordings are sent to the application backend; answers are simulated. Session data may be stored."
-                    : "Recordings are sent to the application backend and the team's speech services. Confirmed answers are stored for review."}
-              </li>
-            </ul>
-            <button
-              type="button"
-              className="btn btn-action mt-auto"
-              disabled={busy || resumeFailed}
-              onClick={() =>
-                call(
-                  () => client().createSession(true),
-                  () => setScreen("language"),
-                )
-              }
-            >
-              I agree, start
-            </button>
-            {resumeFailed && (
-              <>
-                <button
                   className="btn btn-action"
                   disabled={busy}
-                  onClick={() => void resume()}
+                  onClick={() => chooseLanguage(suggestion)}
                 >
-                  Retry previous interview
+                  Yes, use {nameOf(suggestion)}
                 </button>
-                <button
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={restart}
-                >
-                  Forget this session and start again
-                </button>
-              </>
-            )}
-          </>
-        )}
+              )}
+              {DEMO || MOCK ? (
+                <p className="text-muted">
+                  Tap your language below. This demo does not analyze speech.
+                </p>
+              ) : (
+                <>
+                  {talk}
+                  <p className="text-muted">
+                    Tap the microphone, then say a short phrase when you see
+                    Listening. Tap again when you finish, or choose your
+                    language.
+                  </p>
+                  <p className="text-muted">
+                    Chinese example: <span lang="zh">我想用中文回答问题。</span>
+                  </p>
+                </>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    lang={item.code}
+                    className="btn btn-quiet"
+                    disabled={busy}
+                    onClick={() => chooseLanguage(item.code)}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-        {screen === "language" && (
-          <>
-            <h1 tabIndex={-1} className="text-3xl font-bold">
-              Choose your language
-            </h1>
-            {languageHint && (
-              <p role="status" className="text-amber">
-                {languageHint}
-              </p>
-            )}
-            {languageRecorder.hint && (
-              <p role="status" className="text-amber">
-                {languageRecorder.hint}
-              </p>
-            )}
-            {suggestion && (
+          {screen === "respondent" && (
+            <section className="intake-form" lang={language}>
+              <h1 tabIndex={-1} className="voice-heading">
+                {intake.who}
+              </h1>
               <button
                 type="button"
                 className="btn btn-action"
                 disabled={busy}
-                onClick={() => chooseLanguage(suggestion)}
-              >
-                Yes, use {nameOf(suggestion)}
-              </button>
-            )}
-            {DEMO || MOCK ? (
-              <p className="text-muted">
-                Tap your language below. This demo does not analyze speech.
-              </p>
-            ) : (
-              <>
-                {talk}
-                <p className="text-muted">
-                  Say a short phrase once Listening appears. We try after about
-                  1–2 seconds of speech; keep holding and speaking if unsure.
-                  You can release whenever you finish, or tap your language
-                  below.
-                </p>
-                <p className="text-muted">
-                  Chinese example: <span lang="zh">我想用中文回答问题。</span>
-                </p>
-              </>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              {LANGUAGES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  lang={item.code}
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={() => chooseLanguage(item.code)}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {screen === "respondent" && (
-          <section className="intake-form" lang={language}>
-            <h1 tabIndex={-1} className="intake-heading">
-              {intake.who}
-            </h1>
-            <button
-              type="button"
-              className="btn btn-action"
-              disabled={busy}
-              onClick={() =>
-                void call(() => client().selectRespondent("patient"), restore)
-              }
-            >
-              {intake.patient}
-            </button>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              aria-describedby="relay-hint"
-              disabled={busy}
-              onClick={() =>
-                void call(() => client().selectRespondent("helper"), restore)
-              }
-            >
-              {intake.helper}
-            </button>
-            <p id="relay-hint" className="text-muted leading-relaxed">
-              {intake.relay}
-            </p>
-          </section>
-        )}
-
-        {screen === "question" && question && (
-          <>
-            {progress && (
-              <p className="text-muted">
-                {copy.questionOf(progress.answered + 1, progress.total)}
-              </p>
-            )}
-            {language !== "en" && (
-              <p className="text-amber">
-                {promptLanguage === language
-                  ? copy.draft(nameOf(language) ?? language)
-                  : copy.noWording(nameOf(language) ?? language)}
-              </p>
-            )}
-            {note && <p className="text-lg">{note}</p>}
-            <h1
-              tabIndex={-1}
-              lang={promptLanguage}
-              className="text-3xl leading-snug font-bold"
-            >
-              {prompt}
-            </h1>
-            <PromptPlayer
-              key={promptId + prompt}
-              load={(signal) => promptAudio.get(promptId, signal)}
-              language={language}
-              disabled={busy || recorder.status !== "idle"}
-              onPlaying={setPlaying}
-            />
-            {question.type === "pain_map" ? (
-              <PainForm
-                language={language}
-                entry={pain}
-                onChange={setPain}
-                busy={busy}
-                onSubmit={() =>
-                  void call(
-                    () => client().submitPain(question.revision, pain),
-                    apply,
-                  )
+                onClick={() =>
+                  void call(() => client().selectRespondent("patient"), restore)
                 }
-                onSkip={() => decideQuestion("skip")}
-              />
-            ) : (
-              <div className="mt-auto flex flex-col gap-3">
-                {talk}
-                <SmallButtons<QuestionAction>
-                  items={[
-                    ["unresolved", copy.notSure],
-                    ["skip", copy.skip],
-                    ["decline", copy.decline],
-                  ]}
-                  disabled={busy}
-                  onPick={decideQuestion}
-                />
-              </div>
-            )}
-          </>
-        )}
-
-        {screen === "confirm" && pending && (
-          <>
-            <section className="border-amber bg-surface rounded-2xl border-2 p-4">
-              <p className="text-amber font-bold">{copy.notSaved}</p>
-              <h1
-                tabIndex={-1}
-                lang={promptLanguage}
-                className="mt-2 text-2xl leading-snug font-bold break-words"
               >
-                {pending.confirmation_text}
-              </h1>
-              {pending.pain_entry ? (
-                <PainSelection entry={pending.pain_entry} language={language} />
-              ) : (
-                <p lang={language} className="text-muted mt-3 break-words">
-                  {copy.heard} {pending.native_transcript}
-                </p>
-              )}
-              {respondent === "helper" && (
-                <p lang={language} className="mt-3 text-muted">
-                  {intake.relay}
-                </p>
-              )}
-              {!pending.pain_entry && DEMO && clip && !playing && (
-                <ClipCheck audio={clip} />
-              )}
-            </section>
-            {promptLanguage !== language && (
-              <p role="status" className="text-amber">
-                {copy.untranslated}
+                {intake.patient}
+              </button>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                aria-describedby="relay-hint"
+                disabled={busy}
+                onClick={() =>
+                  void call(() => client().selectRespondent("helper"), restore)
+                }
+              >
+                {intake.helper}
+              </button>
+              <p id="relay-hint" className="text-muted leading-relaxed">
+                {intake.relay}
               </p>
-            )}
-            <PromptPlayer
-              key={promptId + pending.id + pending.revision}
-              load={(signal) => promptAudio.get(promptId, signal)}
-              language={promptLanguage}
-              label={copy.playConfirmation}
-              disabled={busy || typing !== null}
-              onPlaying={setPlaying}
-            />
+            </section>
+          )}
 
-            {typing === null ? (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-action"
-                  disabled={busy}
-                  onClick={() => decide("confirm")}
+          {screen === "question" && question && (
+            <>
+              {progress && (
+                <p className="voice-progress">
+                  {copy.questionOf(progress.answered + 1, progress.total)}
+                </p>
+              )}
+              {language !== "en" && promptLanguage !== language && (
+                <p className="voice-caption">
+                  {copy.noWording(nameOf(language) ?? language)}
+                </p>
+              )}
+              {note && <p className="voice-caption">{note}</p>}
+              <h1 tabIndex={-1} lang={promptLanguage} className="voice-heading">
+                {prompt}
+              </h1>
+              {question.type === "pain_map" ? (
+                <PainForm
+                  language={language}
+                  entry={pain}
+                  onChange={setPain}
+                  busy={busy}
+                  onSubmit={() =>
+                    void call(
+                      () => client().submitPain(question.revision, pain),
+                      apply,
+                    )
+                  }
+                  onSkip={() => decideQuestion("skip")}
+                />
+              ) : (
+                <div className="voice-response">
+                  {talk}
+                  {MOCK && (
+                    <button
+                      type="button"
+                      className="voice-link"
+                      disabled={busy || playing || recorder.status !== "idle"}
+                      onClick={() =>
+                        void call(
+                          () =>
+                            client().answer(
+                              question.id,
+                              new Blob(["fictional answer"]),
+                            ),
+                          apply,
+                        )
+                      }
+                    >
+                      Try a fictional answer
+                    </button>
+                  )}
+                  <SmallButtons<QuestionAction>
+                    items={[
+                      ["unresolved", copy.notSure],
+                      ["skip", copy.skip],
+                      ["decline", copy.decline],
+                    ]}
+                    disabled={busy || recorder.status !== "idle"}
+                    onPick={decideQuestion}
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {screen === "confirm" && pending && (
+            <>
+              <section className="voice-dialogue">
+                <p className="voice-caption text-amber">{copy.notSaved}</p>
+                <h1
+                  tabIndex={-1}
+                  lang={promptLanguage}
+                  className="voice-heading"
                 >
-                  {pending.pain_entry ? intake.confirm : copy.confirm}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={() => decide("reject")}
+                  {pending.confirmation_text}
+                </h1>
+                {pending.pain_entry ? (
+                  <PainSelection
+                    entry={pending.pain_entry}
+                    language={language}
+                  />
+                ) : (
+                  <p lang={language} className="text-muted mt-3 break-words">
+                    {copy.heard} {pending.native_transcript}
+                  </p>
+                )}
+                {respondent === "helper" && (
+                  <p lang={language} className="mt-3 text-muted">
+                    {intake.relay}
+                  </p>
+                )}
+                {!pending.pain_entry && DEMO && clip && !playing && (
+                  <ClipCheck audio={clip} />
+                )}
+              </section>
+              {promptLanguage !== language && (
+                <p role="status" className="text-amber">
+                  {copy.untranslated}
+                </p>
+              )}
+              {typing === null ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-action"
+                    disabled={busy}
+                    onClick={() => decide("confirm")}
+                  >
+                    {pending.pain_entry ? intake.confirm : copy.confirm}
+                  </button>
+                  <div className="voice-links">
+                    <button
+                      type="button"
+                      className="voice-link"
+                      disabled={busy}
+                      onClick={() => decide("reject")}
+                    >
+                      {pending.pain_entry ? intake.edit : copy.sayAgain}
+                    </button>
+                    {!pending.pain_entry && (
+                      <button
+                        type="button"
+                        className="voice-link"
+                        disabled={busy}
+                        onClick={() => setTyping("")}
+                      >
+                        {copy.type}
+                      </button>
+                    )}
+                  </div>
+                  <SmallButtons<PendingAction>
+                    items={[
+                      ["unsure", copy.notSure],
+                      ["skip", copy.skip],
+                      ["decline", copy.decline],
+                    ]}
+                    disabled={busy}
+                    onPick={decide}
+                  />
+                  <button
+                    type="button"
+                    className="voice-link self-center"
+                    disabled={busy}
+                    onClick={() => decide("unresolved")}
+                  >
+                    {copy.askParamedic}
+                  </button>
+                </>
+              ) : (
+                <form
+                  className="flex flex-col gap-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    call(
+                      () =>
+                        client().correct(
+                          pending.id,
+                          pending.revision,
+                          typing.trim(),
+                        ),
+                      apply,
+                    );
+                  }}
                 >
-                  {pending.pain_entry ? intake.edit : copy.sayAgain}
-                </button>
-                {!pending.pain_entry && (
+                  <label htmlFor="correction" className="font-semibold">
+                    {copy.typeLabel}
+                  </label>
+                  <textarea
+                    id="correction"
+                    className="border-muted/50 bg-surface min-h-28 rounded-2xl border-2 p-3 text-lg"
+                    maxLength={4000}
+                    value={typing}
+                    autoFocus
+                    onChange={(event) => setTyping(event.target.value)}
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn-action"
+                    disabled={busy || !typing.trim()}
+                  >
+                    {copy.checkTyped}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-quiet"
-                    disabled={busy}
-                    onClick={() => setTyping("")}
+                    onClick={() => setTyping(null)}
                   >
-                    {copy.type}
+                    {copy.cancel}
                   </button>
-                )}
-                <SmallButtons<PendingAction>
-                  items={[
-                    ["unsure", copy.notSure],
-                    ["skip", copy.skip],
-                    ["decline", copy.decline],
-                  ]}
-                  disabled={busy}
-                  onPick={decide}
-                />
-                <button
-                  type="button"
-                  className="btn btn-quiet text-base"
-                  disabled={busy}
-                  onClick={() => decide("unresolved")}
-                >
-                  {copy.askParamedic}
-                </button>
-              </>
-            ) : (
-              <form
-                className="flex flex-col gap-3"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  call(
-                    () =>
-                      client().correct(
-                        pending.id,
-                        pending.revision,
-                        typing.trim(),
-                      ),
-                    apply,
-                  );
-                }}
-              >
-                <label htmlFor="correction" className="font-semibold">
-                  {copy.typeLabel}
-                </label>
-                <textarea
-                  id="correction"
-                  className="border-muted/50 bg-surface min-h-28 rounded-2xl border-2 p-3 text-lg"
-                  maxLength={4000}
-                  value={typing}
-                  autoFocus
-                  onChange={(event) => setTyping(event.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-action"
-                  disabled={busy || !typing.trim()}
-                >
-                  {copy.checkTyped}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  onClick={() => setTyping(null)}
-                >
-                  {copy.cancel}
-                </button>
-              </form>
-            )}
-          </>
-        )}
+                </form>
+              )}
+            </>
+          )}
 
-        {!active && (
-          <>
-            <h1 tabIndex={-1} className="text-3xl font-bold">
-              {screen === "done" ? copy.doneTitle : copy.stoppedTitle}
-            </h1>
-            <p className="text-lg">
-              {screen === "done" ? copy.doneBody : copy.stoppedBody}
-            </p>
-            {screen === "stopped" && (
-              <p role={stopStatus === "failed" ? "alert" : "status"}>
-                {stopStatus === "pending"
-                  ? copy.stopPending
-                  : stopStatus === "saved"
-                    ? copy.stopSaved
-                    : copy.stopFailed}
+          {!active && (
+            <>
+              <h1 tabIndex={-1} className="voice-heading">
+                {screen === "done" ? copy.doneTitle : copy.stoppedTitle}
+              </h1>
+              <p className="voice-caption">
+                {screen === "done" ? copy.doneBody : copy.stoppedBody}
               </p>
-            )}
-            {screen === "stopped" && stopStatus === "failed" && (
-              <button className="btn btn-action" onClick={() => void stop()}>
-                {copy.retryStop}
+              {screen === "stopped" && (
+                <p role={stopStatus === "failed" ? "alert" : "status"}>
+                  {stopStatus === "pending"
+                    ? copy.stopPending
+                    : stopStatus === "saved"
+                      ? copy.stopSaved
+                      : copy.stopFailed}
+                </p>
+              )}
+              {screen === "stopped" && stopStatus === "failed" && (
+                <button className="btn btn-action" onClick={() => void stop()}>
+                  {copy.retryStop}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-action"
+                disabled={busy || stopStatus === "pending"}
+                onClick={openReview}
+              >
+                {copy.review}
               </button>
-            )}
-            <button
-              type="button"
-              className="btn btn-action"
-              disabled={busy || stopStatus === "pending"}
-              onClick={openReview}
-            >
-              {copy.review}
-            </button>
-            <button
-              type="button"
-              className="btn btn-quiet mt-auto"
-              onClick={restart}
-            >
-              {copy.restart}
-            </button>
-          </>
-        )}
-      </main>
+              <button
+                type="button"
+                className="btn btn-quiet mt-auto"
+                onClick={restart}
+              >
+                {copy.restart}
+              </button>
+            </>
+          )}
+          {active && screen !== "consent" && (
+            <ConversationHistory
+              key={`${progress?.answered ?? 0}:${language}:${screen}`}
+              language={language}
+              load={() => client().review()}
+              disabled={
+                busy ||
+                playing ||
+                currentRecorder.status !== "idle" ||
+                languageRecorder.checking
+              }
+              onReview={openReview}
+            />
+          )}
+        </main>
+      </div>
+      {reviewOpen && (
+        <ReviewForm
+          review={review}
+          busy={busy}
+          error={failure}
+          onBack={() => {
+            setReviewOpen(false);
+            setFailure(null);
+          }}
+          onRetry={openReview}
+        />
+      )}
     </>
   );
 }

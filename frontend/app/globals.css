@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./voice.css";
 
 /* Design tokens (see DESIGN.md). Red is reserved for Stop. */
 @theme {

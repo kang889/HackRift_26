@@ -11,6 +11,7 @@ type Detection = Awaited<ReturnType<Api["detectLanguage"]>>;
 export function useLanguageRecorder(
   detect: (audio: Blob) => Promise<Detection>,
   onResult: (result: Detection) => void,
+  onLevel?: (level: number) => void,
 ) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [checking, setChecking] = useState(false);
@@ -63,6 +64,7 @@ export function useLanguageRecorder(
         node.disconnect();
       }
       stream?.getTracks().forEach((track) => track.stop());
+      onLevel?.(0);
       if (context && context.state !== "closed")
         void context.close().catch(() => {});
     };
@@ -130,7 +132,13 @@ export function useLanguageRecorder(
       active.current = capture;
       node = new AudioWorkletNode(context, "language-capture");
       node.port.onmessage = (event: MessageEvent<Float32Array>) => {
-        if (mine === attempt.current) capture.append(event.data);
+        if (mine !== attempt.current) return;
+        if (onLevel) {
+          let energy = 0;
+          for (const sample of event.data) energy += sample * sample;
+          onLevel(Math.min(1, 5 * Math.sqrt(energy / event.data.length)));
+        }
+        capture.append(event.data);
       };
       const source = context.createMediaStreamSource(stream);
       const mute = context.createGain();
@@ -175,7 +183,7 @@ export function useLanguageRecorder(
     } finally {
       if (mine === attempt.current) starting.current = false;
     }
-  }, [stop]);
+  }, [onLevel, stop]);
 
   useEffect(() => {
     const cancel = () => stop(false);

@@ -32,6 +32,28 @@ MAX_RETRIES = 2
 MAX_REQUESTS = 200
 MAX_SESSIONS = 500
 PATIENT_ENTRY = {"source": "patient", "entered_by": "patient", "relationship": None}
+SAVED_ACKNOWLEDGEMENT = {
+    "en": "Thank you. I've saved that.",
+    "zh": "谢谢，已记录。",
+    "ms": "Terima kasih. Jawapan sudah disimpan.",
+    "ta": "நன்றி. பதில் சேமிக்கப்பட்டது.",
+    "bn": "ধন্যবাদ। উত্তরটি সংরক্ষণ করেছি।",
+    "tl": "Salamat. Naitala ko na ang sagot.",
+    "id": "Terima kasih. Jawabannya sudah disimpan.",
+}
+LANGUAGE_WELCOME = (
+    "Welcome to Lantern. Choose your language, "
+    "or tap the microphone and say a short phrase."
+)
+RESPONDENT_PROMPT = {
+    "en": "Who is answering? Are you the patient, or are you helping someone else?",
+    "zh": "谁在回答问题？您是患者，还是在帮助别人？",
+    "ms": "Siapa yang menjawab? Adakah anda pesakit atau membantu orang lain?",
+    "ta": "யார் பதிலளிக்கிறார்? நீங்கள் நோயாளியா, அல்லது மற்றொருவருக்கு உதவுகிறீர்களா?",
+    "bn": "কে উত্তর দিচ্ছেন? আপনি কি রোগী, নাকি অন্য কাউকে সাহায্য করছেন?",
+    "tl": "Sino ang sumasagot? Ikaw ba ang pasyente, o tumutulong ka sa ibang tao?",
+    "id": "Siapa yang menjawab? Apakah Anda pasien atau sedang membantu orang lain?",
+}
 # Own stderr handler: Modal's ASGI runner does not configure uvicorn's loggers.
 _timing_log = logging.getLogger("app.timing")
 if not _timing_log.handlers:
@@ -155,8 +177,20 @@ class Engine:
             raise ApiError(422, "unknown_survey_version")
         token = secrets.token_urlsafe(32)
         session = Session(str(uuid.uuid4()), _hash(token), survey.id, survey.version)
+        reply = None
+        if version == INTAKE_VERSION:
+            reply = self._set_reply(
+                session,
+                LANGUAGE_WELCOME,
+                "en",
+                "questionnaire",
+                cache_key=f"{version}:welcome",
+            )
         self.store.create(session)
-        return {"session_id": session.id, "session_token": token}
+        result = {"session_id": session.id, "session_token": token}
+        if reply:
+            result["reply"] = reply
+        return result
 
     def authorize(self, session_id, token):
         try:
@@ -187,7 +221,15 @@ class Engine:
             # Nothing rendered in the old language may be confirmed later.
             s.pending = s.partial = None
             s.prompts = {}
-            if not self._needs_respondent(s):
+            if self._needs_respondent(s):
+                self._set_reply(
+                    s,
+                    RESPONDENT_PROMPT[language],
+                    language,
+                    "questionnaire",
+                    cache_key=f"{s.survey_version}:respondent",
+                )
+            else:
                 self._ask(s)
             return SessionLanguageState(s.id, language, s.language_revision, source)
 
@@ -226,12 +268,12 @@ class Engine:
     def _progress(self, s):
         return {"answered": s.current_index, "total": len(self.survey_for(s).questions)}
 
-    def _set_reply(self, s, text, language, kind):
+    def _set_reply(self, s, text, language, kind, *, cache_key=None):
         prompt_id = uuid.uuid4().hex
         s.prompts[prompt_id] = {"text": text, "language": language, "kind": kind}
         if kind == "questionnaire":
             s.prompts[prompt_id]["cache_key"] = (
-                f"{s.survey_version}:{self._question(s).id}"
+                cache_key or f"{s.survey_version}:{self._question(s).id}"
             )
         s.reply = {
             "text": text,
@@ -247,12 +289,19 @@ class Engine:
             s, *self.survey.message(key, s.language or "en"), "clarification"
         )
 
-    def _ask(self, s):
+    def _ask(self, s, *, acknowledged=False):
         q = self._question(s)
         s.question_revision += 1
         s.question_reply = self._set_reply(
             s, *self.survey.localized(q.text, s.language), "questionnaire"
         )
+        if acknowledged:
+            # Keep the displayed question and add a concise acknowledgement
+            # to the audio after a confirmed save. Give that audio its own cache key.
+            prompt = s.prompts[s.question_reply["prompt_id"]]
+            prefix = SAVED_ACKNOWLEDGEMENT[prompt["language"]]
+            prompt["text"] = f"{prefix} {prompt['text']}"
+            prompt["cache_key"] += ":saved"
 
     def question_view(self, s):
         if s.status != "active" or s.language is None or self._needs_respondent(s):
@@ -674,7 +723,7 @@ class Engine:
             s.question_revision += 1
             self._say(s, "complete")
         else:
-            self._ask(s)
+            self._ask(s, acknowledged=confirmed)
         return self._response(
             s,
             "unresolved" if state in {"unsure", "unresolved"} else "saved",

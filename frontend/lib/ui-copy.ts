@@ -79,7 +79,8 @@ const en: UiCopy = {
     "Your previous session is no longer available. Start a new interview.",
   resumeFailed:
     "Your previous interview could not be loaded. Retry when connected.",
-  tooShort: "That was too short. Hold the button while you speak.",
+  tooShort:
+    "That was too short. Tap to speak, then tap again when you’re done.",
   stop: "Stop",
   demo: "Demo: answers are simulated",
   changeLanguage: "Change language",
@@ -146,7 +147,7 @@ const zh: UiCopy = {
   generic: "出了点问题。请重试，或请身边的人帮忙。",
   sessionGone: "之前的问答已无法使用。请开始新的问答。",
   resumeFailed: "无法载入之前的问答。连接后请重试。",
-  tooShort: "录音太短。说话时请按住按钮。",
+  tooShort: "录音太短。请点按开始说话，说完后再点按发送。",
   stop: "停止",
   demo: "演示：回答为模拟内容",
   changeLanguage: "更改语言",
@@ -205,14 +206,16 @@ const ms: UiCopy = {
   unreachable:
     "Perkhidmatan tidak dapat dihubungi. Anda boleh cuba lagi, atau minta bantuan seseorang.",
   stale: "Skrin itu sudah lapuk. Ia telah dimuat semula.",
-  unusable: "Jawapan itu tidak dapat digunakan. Sebut sekali lagi atau taipkannya.",
+  unusable:
+    "Jawapan itu tidak dapat digunakan. Sebut sekali lagi atau taipkannya.",
   tooLarge: "Rakaman terlalu besar. Sila rakam jawapan yang lebih pendek.",
   generic: "Ada masalah. Sila cuba lagi atau minta bantuan seseorang.",
   sessionGone:
     "Sesi anda sebelum ini tidak lagi tersedia. Mulakan temu bual baharu.",
   resumeFailed:
     "Temu bual anda sebelum ini tidak dapat dimuatkan. Cuba lagi apabila disambungkan.",
-  tooShort: "Rakaman terlalu pendek. Tekan dan tahan butang semasa bercakap.",
+  tooShort:
+    "Rakaman terlalu pendek. Ketik untuk bercakap, kemudian ketik sekali lagi apabila selesai.",
   stop: "Berhenti",
   demo: "Demo: jawapan disimulasikan",
   changeLanguage: "Tukar bahasa",
@@ -275,23 +278,19 @@ const ta: UiCopy = {
   unreachable:
     "சேவையை அணுக முடியவில்லை. மீண்டும் முயற்சிக்கலாம், அல்லது ஒருவரிடம் உதவி கேட்கலாம்.",
   stale: "அந்தத் திரை பழையதாகிவிட்டது. அது புதுப்பிக்கப்பட்டது.",
-  unusable:
-    "அதைப் பயன்படுத்த முடியவில்லை. மீண்டும் சொல்லவும் அல்லது தட்டச்சு செய்யவும்.",
+  unusable: "அதைப் பயன்படுத்த முடியவில்லை. மீண்டும் சொல்லவும் அல்லது தட்டச்சு செய்யவும்.",
   tooLarge: "பதிவு மிகப் பெரியது. குறுகிய பதிலைப் பதிவு செய்யவும்.",
-  generic:
-    "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும் அல்லது ஒருவரிடம் உதவி கேட்கவும்.",
-  sessionGone:
-    "உங்கள் முந்தைய அமர்வு இனி கிடைக்காது. புதிய நேர்காணலைத் தொடங்கவும்.",
+  generic: "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும் அல்லது ஒருவரிடம் உதவி கேட்கவும்.",
+  sessionGone: "உங்கள் முந்தைய அமர்வு இனி கிடைக்காது. புதிய நேர்காணலைத் தொடங்கவும்.",
   resumeFailed:
     "உங்கள் முந்தைய நேர்காணலை ஏற்ற முடியவில்லை. இணைப்பு கிடைத்ததும் மீண்டும் முயற்சிக்கவும்.",
-  tooShort: "பதிவு மிகக் குறுகியது. பேசும்போது பொத்தானை அழுத்திப் பிடிக்கவும்.",
+  tooShort: "பதிவு மிகக் குறுகியது. பேசத் தட்டவும். பேசி முடித்ததும் மீண்டும் தட்டவும்.",
   stop: "நிறுத்து",
   demo: "செயல்விளக்கம்: பதில்கள் உருவகப்படுத்தப்பட்டவை",
   changeLanguage: "மொழியை மாற்றவும்",
   review: "பதிவான பதில்களைப் பார்க்கவும்",
   questionOf: (n, total) => `கேள்வி ${n} / ${total}`,
-  draft: (name) =>
-    `${name} சொற்கள் வரைவு நிலையில் உள்ளன, இன்னும் சரிபார்க்கப்படவில்லை.`,
+  draft: (name) => `${name} சொற்கள் வரைவு நிலையில் உள்ளன, இன்னும் சரிபார்க்கப்படவில்லை.`,
   noWording: (name) =>
     `${name} சொற்கள் இன்னும் கிடைக்கவில்லை. ஆங்கிலத்தில் காட்டப்படுகிறது.`,
   notSaved: "இன்னும் சேமிக்கப்படவில்லை. சரிபார்க்கவும்.",
@@ -313,8 +312,7 @@ const ta: UiCopy = {
   marked: "மருத்துவ உதவியாளருக்காகக் குறிக்கப்பட்டது",
   doneTitle: "எல்லாம் முடிந்தது",
   stoppedTitle: "நிறுத்தப்பட்டது",
-  doneBody:
-    "நன்றி. மருத்துவ உதவியாளர் உங்கள் பதில்களை இன்னும் சரிபார்க்க வேண்டும்.",
+  doneBody: "நன்றி. மருத்துவ உதவியாளர் உங்கள் பதில்களை இன்னும் சரிபார்க்க வேண்டும்.",
   stoppedBody:
     "இந்தச் சாதனத்தில் பதிவு நிறுத்தப்பட்டது. நீங்கள் நிறுத்தியதை மருத்துவ உதவியாளரிடம் அல்லது வேறொருவரிடம் சொல்லுங்கள்.",
   stopPending: "நிறுத்தத்தைச் சேவையகம் உறுதிப்படுத்தக் காத்திருக்கிறது…",
@@ -352,19 +350,17 @@ const bn: UiCopy = {
   unusable: "এটি ব্যবহার করা যায়নি। আবার বলুন বা টাইপ করুন।",
   tooLarge: "রেকর্ডিংটি খুব বড়। ছোট উত্তর রেকর্ড করুন।",
   generic: "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন বা কারও সাহায্য নিন।",
-  sessionGone:
-    "আপনার আগের সেশনটি আর পাওয়া যাচ্ছে না। নতুন সাক্ষাৎকার শুরু করুন।",
+  sessionGone: "আপনার আগের সেশনটি আর পাওয়া যাচ্ছে না। নতুন সাক্ষাৎকার শুরু করুন।",
   resumeFailed:
     "আপনার আগের সাক্ষাৎকারটি লোড করা যায়নি। সংযোগ পেলে আবার চেষ্টা করুন।",
-  tooShort: "রেকর্ডিংটি খুব ছোট। কথা বলার সময় বোতামটি চেপে ধরে রাখুন।",
+  tooShort: "রেকর্ডিংটি খুব ছোট। বলতে ট্যাপ করুন, তারপর বলা শেষ হলে আবার ট্যাপ করুন।",
   stop: "থামান",
   demo: "ডেমো: উত্তরগুলো কৃত্রিম",
   changeLanguage: "ভাষা বদলান",
   review: "রেকর্ড করা উত্তর দেখুন",
   questionOf: (n, total) => `প্রশ্ন ${n} / ${total}`,
   draft: (name) => `${name} ভাষার লেখাটি খসড়া, এখনও যাচাই হয়নি।`,
-  noWording: (name) =>
-    `${name} ভাষার লেখা এখনও নেই। ইংরেজিতে দেখানো হচ্ছে।`,
+  noWording: (name) => `${name} ভাষার লেখা এখনও নেই। ইংরেজিতে দেখানো হচ্ছে।`,
   notSaved: "এখনও সংরক্ষিত হয়নি। যাচাই করুন।",
   heard: "যা শোনা গেছে:",
   untranslated:
@@ -427,15 +423,14 @@ const tl: UiCopy = {
   resumeFailed:
     "Hindi ma-load ang dati mong interview. Subukan ulit kapag may koneksyon.",
   tooShort:
-    "Masyadong maikli iyon. Pindutin nang matagal ang button habang nagsasalita.",
+    "Masyadong maikli iyon. I-tap para magsalita at i-tap ulit kapag tapos na.",
   stop: "Ihinto",
   demo: "Demo: kunwari lang ang mga sagot",
   changeLanguage: "Palitan ang wika",
   review: "Suriin ang mga naitalang sagot",
   questionOf: (n, total) => `Tanong ${n} sa ${total}`,
   draft: (name) => `Draft ang salin sa ${name}, hindi pa nasusuri.`,
-  noWording: (name) =>
-    `Wala pang salin sa ${name}. Ipinapakita sa English.`,
+  noWording: (name) => `Wala pang salin sa ${name}. Ipinapakita sa English.`,
   notSaved: "Hindi pa naka-save. Pakisuri.",
   heard: "Ang narinig:",
   untranslated:
@@ -497,7 +492,8 @@ const id: UiCopy = {
     "Sesi Anda sebelumnya tidak tersedia lagi. Mulai wawancara baru.",
   resumeFailed:
     "Wawancara Anda sebelumnya tidak dapat dimuat. Coba lagi saat terhubung.",
-  tooShort: "Rekaman terlalu singkat. Tekan dan tahan tombol saat berbicara.",
+  tooShort:
+    "Rekaman terlalu singkat. Ketuk untuk bicara, lalu ketuk lagi setelah selesai.",
   stop: "Berhenti",
   demo: "Demo: jawaban disimulasikan",
   changeLanguage: "Ganti bahasa",

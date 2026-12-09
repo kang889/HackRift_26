@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { debugEvent } from "./debug";
+import { observeAudioLevel } from "./audio-level";
 
 // Limits match R2-04 (backend/app/audio.py).
 const MAX_BYTES = 3_000_000;
@@ -34,7 +35,10 @@ function describe(error: unknown): RecorderError {
   return "failed";
 }
 
-export function useRecorder(onRecorded: (audio: Blob) => void) {
+export function useRecorder(
+  onRecorded: (audio: Blob) => void,
+  onLevel?: (level: number) => void,
+) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [error, setError] = useState<RecorderError | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -44,6 +48,7 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
   const discard = useRef(false);
   const opening = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
+  const releaseMeter = useRef<(() => void) | undefined>(undefined);
   const deliver = useRef(onRecorded);
 
   useEffect(() => {
@@ -55,6 +60,8 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
     attempt.current += 1;
     window.clearTimeout(timer.current);
     opening.current = false;
+    releaseMeter.current?.();
+    releaseMeter.current = undefined;
     // Cancellation remains sticky until the next capture, even after an
     // automatic stop followed by the user's pointer-up.
     if (!keep) discard.current = true;
@@ -138,6 +145,8 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
         release();
         window.clearTimeout(timer.current);
         if (recorder.current !== next) return;
+        releaseMeter.current?.();
+        releaseMeter.current = undefined;
         recorder.current = null;
         streamRef.current = null;
         setStatus("idle");
@@ -176,6 +185,26 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       discard.current = false;
       recorder.current = next;
       next.start(250);
+      if (onLevel && typeof AudioContext !== "undefined") {
+        try {
+          const context = new AudioContext();
+          releaseMeter.current = () => void context.close().catch(() => {});
+          const unobserve = observeAudioLevel(
+            context,
+            context.createMediaStreamSource(stream),
+            onLevel,
+          );
+          releaseMeter.current = () => {
+            unobserve();
+            void context.close().catch(() => {});
+          };
+          void context.resume().catch(() => {});
+        } catch {
+          // The microphone still records when local metering is unavailable.
+          releaseMeter.current?.();
+          releaseMeter.current = undefined;
+        }
+      }
       debugEvent("recorder", {
         event: "recording_started",
         mime: next.mimeType,
@@ -190,7 +219,7 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
       debugEvent("recorder", { event: "error", error_code: describe(reason) });
       setStatus("idle");
     }
-  }, [stop]);
+  }, [onLevel, stop]);
 
   useEffect(() => {
     // Release the microphone on tab switch, navigation or unmount.
