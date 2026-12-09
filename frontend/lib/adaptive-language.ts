@@ -63,6 +63,7 @@ export class AdaptiveLanguageCapture<T extends LanguageGuess> {
   private done = false;
   private testedSpeech = 0;
   private latest: T | undefined;
+  private activeRun = 0;
 
   private options: Options<T>;
   constructor(options: Options<T>) {
@@ -76,13 +77,30 @@ export class AdaptiveLanguageCapture<T extends LanguageGuess> {
       0,
       Math.max(0, CAPTURE_SECONDS * rate - this.length),
     );
-    let power = 0;
-    for (const value of block) power += value * value;
-    // Energy gate only: background sound can also pass it. Server rechecks audio.
-    if (block.length && power / block.length >= 10 ** (-45 / 10)) {
-      if (this.first < 0) this.first = this.length;
-      this.last = this.length + block.length;
-      this.speech += block.length / rate;
+    if (!block.length) return;
+    let power = 0,
+      mean = 0;
+    for (const value of block) {
+      power += value * value;
+      mean += value;
+    }
+    // Remove DC from the activity estimate. A stuck input is not speech.
+    // This remains a heuristic; browser noise suppression + server selection
+    // handle the recording. No samples/phonemes are cut out locally.
+    const variance = power / block.length - (mean / block.length) ** 2;
+    if (variance >= 10 ** (-45 / 10)) {
+      const previous = this.activeRun;
+      this.activeRun += block.length;
+      // Don't count isolated bumps/clicks toward the speech budget (60 ms).
+      if (this.activeRun >= 0.06 * rate) {
+        if (this.first < 0)
+          this.first = this.length + block.length - this.activeRun;
+        this.last = this.length + block.length;
+        this.speech +=
+          (previous < 0.06 * rate ? this.activeRun : block.length) / rate;
+      }
+    } else {
+      this.activeRun = 0;
     }
     this.chunks.push(block);
     this.length += block.length;
@@ -119,14 +137,18 @@ export class AdaptiveLanguageCapture<T extends LanguageGuess> {
     }
     if (!this.released && this.speech < SPEECH_TARGETS[this.probes]) return;
     // No duplicate request when released while the same audio was being tested.
-    if (this.released && this.latest && this.speech - this.testedSpeech < 0.4) {
+    if (
+      this.released &&
+      this.probes > 0 &&
+      this.speech - this.testedSpeech < 0.4
+    ) {
       this.finish(this.latest);
       return;
     }
     const rate = this.options.sampleRate;
     const from = Math.max(0, this.first - Math.round(rate * 0.1));
     const to = Math.min(this.length, this.last + Math.round(rate * 0.1));
-    if (this.first < 0 || to - from < rate) {
+    if (this.first < 0 || to - from < 0.8 * rate) {
       if (this.released) this.finish(this.latest);
       return;
     }
@@ -153,17 +175,25 @@ export class AdaptiveLanguageCapture<T extends LanguageGuess> {
       }
     } catch (reason) {
       if (!this.done) {
+        const insufficient =
+          reason &&
+          typeof reason === "object" &&
+          "status" in reason &&
+          reason.status === 422;
+        if (
+          insufficient &&
+          !this.released &&
+          this.probes < SPEECH_TARGETS.length
+        ) {
+          // A short first probe can fail after server speech selection. Keep
+          // collecting, bounded by the same time/probe limits; no duplicate clip.
+          this.options.onUncertain();
+          return;
+        }
         this.done = true;
         this.chunks = [];
         this.options.onChecking(false);
-        this.options.onError(
-          reason &&
-            typeof reason === "object" &&
-            "status" in reason &&
-            reason.status === 422
-            ? "short"
-            : "failed",
-        );
+        this.options.onError(insufficient ? "short" : "failed");
       }
     } finally {
       this.inFlight = false;

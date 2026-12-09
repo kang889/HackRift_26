@@ -4,6 +4,8 @@ Presents the service through the same ports the engine already uses, so sessions
 confirmation and persistence stay in R1 and nothing here can save an answer.
 """
 
+import threading
+import time
 from dataclasses import dataclass
 from types import SimpleNamespace
 
@@ -15,6 +17,8 @@ from app.sessions import ApiError
 
 MAX_AUDIO_BYTES = 3_000_000
 BAD_AUDIO = {413, 415, 422}
+# Well inside the GPU worker's scaledown window, so activity keeps it resident.
+WARM_INTERVAL = 30.0
 
 
 @dataclass(frozen=True)
@@ -113,10 +117,14 @@ class Interpreter:
 
 
 class Inference:
-    def __init__(self, client):
+    def __init__(self, client, *, clock=time.monotonic):
         self.client = client
         self.translator = Translator(client)
         self.qwen = Interpreter(client)
+        self._clock = clock
+        self._warm_lock = threading.Lock()
+        self._warming = False
+        self._last_warm = None
 
     def warm(self):
         """Start the GPU early so the first answer does not wait for a cold start."""
@@ -124,6 +132,31 @@ class Inference:
             self.client.readiness(gpu=True)
         except AiServiceError:
             pass  # The real request will report any problem.
+
+    def warm_soon(self):
+        """Input: none | Action: background GPU ping, throttled | Output: bool started.
+
+        Called on patient activity so the GPU's idle timer keeps resetting during
+        an interview. At most one ping in flight and one per WARM_INTERVAL.
+        """
+        with self._warm_lock:
+            now = self._clock()
+            recent = (
+                self._last_warm is not None and now - self._last_warm < WARM_INTERVAL
+            )
+            if self._warming or recent:
+                return False
+            self._warming, self._last_warm = True, now
+
+        def ping():
+            try:
+                self.warm()
+            finally:
+                with self._warm_lock:
+                    self._warming = False
+
+        threading.Thread(target=ping, daemon=True).start()
+        return True
 
     def process(self, audio, session, context):
         state = {
@@ -154,6 +187,7 @@ class Inference:
             result.get("native_transcript"),
             result.get("english_translation"),
             _interpretation(raw) if raw else None,
+            latencies=result.get("latencies") or {},
             errors=tuple(result.get("errors") or ()),
         )
 

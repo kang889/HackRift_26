@@ -12,12 +12,16 @@ import base64
 import http.client
 import json
 import os
+import threading
 import time
 import uuid
 from urllib.parse import urlencode, urlsplit
 
 DEFAULT_URL = "https://kang889--voice-ai-service.us-east.modal.run"
 RETRY_STATUSES = frozenset({429, 502, 503})
+MAX_IDLE_CONNECTIONS = 4
+# Below typical proxy keep-alive limits, so a pooled socket is rarely stale.
+IDLE_SECONDS = 50.0
 
 
 class AiServiceError(Exception):
@@ -60,6 +64,10 @@ class AiServiceClient:
         self._token = token.strip()
         self.timeout, self.retries, self.backoff = timeout, retries, backoff
         self._factory = connection_factory
+        # Keep-alive pool: skips a TCP+TLS handshake per call. Each connection
+        # is used by one thread at a time (checked out under the lock).
+        self._idle = []
+        self._idle_lock = threading.Lock()
 
     def __repr__(self):
         return f"AiServiceClient({self.scheme}://{self.host})"  # Never the token.
@@ -164,24 +172,66 @@ class AiServiceClient:
         raise AssertionError("unreachable")
 
     def _once(self, method, path, body, headers):
-        if self._factory is not None:
-            connection = self._factory(self.host, self.port, self.timeout)
-        elif self.scheme == "https":
-            connection = http.client.HTTPSConnection(
-                self.host, self.port, timeout=self.timeout
-            )
-        else:
-            connection = http.client.HTTPConnection(
-                self.host, self.port, timeout=self.timeout
-            )
+        """Input: request | Action: one pooled exchange | Output: response.
+
+        A reused keep-alive socket may have been closed by the server while idle;
+        that failure is retried once immediately on a fresh connection.
+        """
+        connection, reused = self._checkout()
+        try:
+            return self._exchange(connection, method, path, body, headers)
+        except TimeoutError:
+            raise  # A real timeout: never double the wait.
+        except (OSError, http.client.HTTPException):
+            if not reused:
+                raise
+        return self._exchange(self._connect(), method, path, body, headers)
+
+    def _exchange(self, connection, method, path, body, headers):
+        """Input: connection + request | Action: send, read fully | Output: response."""
+        reusable = False
         try:
             connection.request(method, self.prefix + path, body, headers)
             response = connection.getresponse()
             data = response.read(8 * 1024 * 1024)
             response_headers = {k.lower(): v for k, v in response.getheaders()}
+            # Reuse only if the server keeps it open and the body was fully read.
+            reusable = response.will_close is False and response.isclosed() is True
             return response.status, response_headers, data
         finally:
-            connection.close()
+            if reusable:
+                self._checkin(connection)
+            else:
+                connection.close()
+
+    def _connect(self):
+        """Input: none | Action: open a new connection | Output: connection."""
+        if self._factory is not None:
+            return self._factory(self.host, self.port, self.timeout)
+        if self.scheme == "https":
+            return http.client.HTTPSConnection(
+                self.host, self.port, timeout=self.timeout
+            )
+        return http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+
+    def _checkout(self):
+        """Input: none | Action: reuse recent idle or open | Output: (conn, reused)."""
+        now = time.monotonic()
+        with self._idle_lock:
+            while self._idle:
+                connection, idle_since = self._idle.pop()
+                if now - idle_since < IDLE_SECONDS:
+                    return connection, True
+                connection.close()
+        return self._connect(), False
+
+    def _checkin(self, connection):
+        """Input: healthy connection | Action: keep it idle if room | Output: None."""
+        with self._idle_lock:
+            if len(self._idle) < MAX_IDLE_CONNECTIONS:
+                self._idle.append((connection, time.monotonic()))
+                return
+        connection.close()
 
 
 def _audio(audio, content_type):

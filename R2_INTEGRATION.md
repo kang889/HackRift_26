@@ -49,7 +49,7 @@ flowchart LR
 | GPU worker (L4, 4 CPU, 16 GiB) | Whisper transcription with the confirmed language; Qwen provisional interpretation; combined pipeline. Models loaded once per container; restarts itself after a model timeout | Confirm, save, advance, generate questions or summaries |
 | R1 | Session auth, current question and revisions, mapping internal results to public responses, clarification policy, confirmation transactions, persistence calls | — |
 
-Both components scale to zero (min 0, max 1, scaledown 60 s). A CPU request
+Both components scale to zero (min 0, max 1, scaledown 300 s). A CPU request
 starts only the gateway; the first GPU request also starts the GPU worker.
 
 ## 3. Service URL and authentication

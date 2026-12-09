@@ -1,5 +1,6 @@
 """R2-07 example client: auth header, retries, errors, TTS; no network."""
 
+import http.client
 import json
 import unittest
 from unittest.mock import Mock, patch
@@ -157,3 +158,88 @@ class ClientTests(unittest.TestCase):
             AiServiceClient("https://example.com")
         client = AiServiceClient("http://127.0.0.1:8000", TOKEN)
         self.assertNotIn(TOKEN, repr(client))
+
+
+def keepalive(status, body):
+    response = reply(status, body)
+    response.will_close = False
+    response.isclosed.return_value = True  # Body fully read.
+    return response
+
+
+class ConnectionReuseTests(unittest.TestCase):
+    def client(self, make):
+        return AiServiceClient(
+            "https://kang889--voice-ai-service.modal.run",
+            TOKEN,
+            connection_factory=make,
+            backoff=0,
+        )
+
+    def test_keep_alive_connection_is_reused(self):
+        connection = Mock()
+        connection.getresponse.side_effect = [
+            keepalive(200, {"status": "ok"}),
+            keepalive(200, {"status": "ok"}),
+        ]
+        make = Mock(return_value=connection)
+        client = self.client(make)
+        client.health()
+        client.health()
+        make.assert_called_once()
+        connection.close.assert_not_called()
+
+    def test_stale_pooled_connection_retries_once_on_fresh_one(self):
+        stale, fresh = Mock(), Mock()
+        stale.getresponse.side_effect = [
+            keepalive(200, {"status": "ok"}),
+            http.client.RemoteDisconnected("closed while idle"),
+        ]
+        fresh.getresponse.return_value = reply(200, {"status": "ok"})
+        make = Mock(side_effect=[stale, fresh])
+        client = self.client(make)
+        client.health()
+        self.assertEqual(client.health(), {"status": "ok"})
+        self.assertEqual(make.call_count, 2)
+        stale.close.assert_called_once()
+
+    def test_timeout_on_pooled_connection_is_not_resent_immediately(self):
+        pooled = Mock()
+        pooled.getresponse.side_effect = [
+            keepalive(200, {"status": "ok"}),
+            TimeoutError(),
+        ]
+        make = Mock(return_value=pooled)
+        client = AiServiceClient(
+            "https://kang889--voice-ai-service.modal.run",
+            TOKEN,
+            connection_factory=make,
+            retries=0,
+        )
+        client.health()
+        with self.assertRaises(AiServiceError) as caught:
+            client.health()
+        self.assertEqual(caught.exception.code, "transport_failed")
+        make.assert_called_once()
+
+    def test_server_closing_or_partial_body_is_never_pooled(self):
+        closing = reply(200, {"status": "ok"})
+        closing.will_close = True
+        partial = keepalive(200, {"status": "ok"})
+        partial.isclosed.return_value = False
+        for response in (closing, partial):
+            connection = Mock()
+            connection.getresponse.return_value = response
+            self.client(Mock(return_value=connection)).health()
+            connection.close.assert_called_once()
+
+    def test_idle_connections_expire(self):
+        connection = Mock()
+        connection.getresponse.return_value = keepalive(200, {"status": "ok"})
+        make = Mock(return_value=connection)
+        client = self.client(make)
+        with patch("app.service.client.time.monotonic", side_effect=[0.0, 0.0]):
+            client.health()
+        with patch("app.service.client.time.monotonic", return_value=1000.0):
+            client.health()
+        self.assertEqual(make.call_count, 2)

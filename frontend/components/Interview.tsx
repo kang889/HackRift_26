@@ -6,6 +6,7 @@ import { debugEvent } from "@/lib/debug";
 import { createHttpApi, forgetSession, hasSavedSession } from "@/lib/http";
 import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
+import { createPromptAudioCache } from "@/lib/prompt-audio";
 import type { SessionReview } from "@/lib/review";
 import {
   type AnswerResponse,
@@ -128,6 +129,9 @@ export function Interview() {
 
   const client = () =>
     (api.current ??= MOCK ? createMockApi() : createHttpApi());
+  const [promptAudio] = useState(() =>
+    createPromptAudioCache((id) => client().promptAudio(id)),
+  );
 
   async function call<T>(request: () => Promise<T>, done: (result: T) => void) {
     const mine = run.current;
@@ -230,6 +234,10 @@ export function Interview() {
   useEffect(() => {
     document.querySelector<HTMLElement>("main h1")?.focus();
   }, [screen, promptId, reviewOpen]);
+  // Fetch each new prompt's audio immediately, so Play starts without waiting.
+  useEffect(() => {
+    if (!MOCK && promptId) promptAudio.prefetch(promptId);
+  }, [promptAudio, promptId]);
 
   function showQuestion(next: Question) {
     setQuestion(next);
@@ -672,7 +680,7 @@ export function Interview() {
             </h1>
             <PromptPlayer
               key={promptId + prompt}
-              load={(signal) => client().promptAudio(promptId, signal)}
+              load={(signal) => promptAudio.get(promptId, signal)}
               language={language}
               disabled={busy || recorder.status !== "idle"}
               onPlaying={setPlaying}
@@ -718,7 +726,7 @@ export function Interview() {
             )}
             <PromptPlayer
               key={promptId + pending.id + pending.revision}
-              load={(signal) => client().promptAudio(promptId, signal)}
+              load={(signal) => promptAudio.get(promptId, signal)}
               language={promptLanguage}
               label="▶ Play confirmation"
               disabled={busy || typing !== null}

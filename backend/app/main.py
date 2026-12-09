@@ -188,6 +188,16 @@ def create_app(
 
     Patient = Annotated[str, Depends(patient)]
 
+    def warm_gpu():
+        """Input: none | Action: background GPU warm-up ping | Output: None.
+
+        Fired on patient activity so the next answer rarely meets a cold GPU.
+        """
+        if soon := getattr(inference, "warm_soon", None):
+            soon()
+        elif warm := getattr(inference, "warm", None):
+            threading.Thread(target=warm, daemon=True).start()
+
     # --- routes (sync handlers run in FastAPI's threadpool) ---
 
     @app.get("/health")
@@ -234,8 +244,7 @@ def create_app(
             expected_language_revision=body.expected_language_revision,
             source=body.source,
         )
-        if warm := getattr(inference, "warm", None):
-            threading.Thread(target=warm, daemon=True).start()
+        warm_gpu()
         return {
             "language": state.language,
             "language_revision": state.revision,
@@ -324,6 +333,9 @@ def create_app(
             prompt = s.prompts.get(prompt_id)
         if prompt is None:
             raise ApiError(404, "prompt_not_found")
+        # A prompt is fetched right before the patient answers (and is now
+        # prefetched after every reply), so this keeps the GPU resident.
+        warm_gpu()
         speech = tts.synthesize(
             prompt["text"],
             prompt["language"],

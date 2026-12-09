@@ -16,6 +16,7 @@ from dataclasses import asdict, is_dataclass, replace
 from app.audio import AudioPreprocessor
 from app.inference.types import InferenceFailure
 from app.language_id import LanguageIdentifier, LanguageIdUnavailable
+from app.language_policy import LanguagePolicy
 
 TRANSLATOR_KEYS = ("TRANSLATOR_KEY", "TRANSLATOR_REGION", "TRANSLATOR_ENDPOINT")
 SPEECH_KEYS = ("SPEECH_KEY", "SPEECH_REGION")
@@ -91,9 +92,15 @@ class CpuBackends:
                 except LanguageIdUnavailable as exc:
                     self._lid_error = str(exc)
                     raise
-                self._identifier = LanguageIdentifier(
-                    classifier, threshold=self.lid_threshold
-                )
+                try:
+                    path = self.env.get("LID_POLICY_PATH")
+                    policy = LanguagePolicy.from_file(path) if path else None
+                    self._identifier = LanguageIdentifier(
+                        classifier, threshold=self.lid_threshold, policy=policy
+                    )
+                except (OSError, ValueError, TypeError) as exc:
+                    self._lid_error = "invalid_language_policy"
+                    raise LanguageIdUnavailable(self._lid_error) from exc
                 self._lid_error = None
             return self._identifier
 

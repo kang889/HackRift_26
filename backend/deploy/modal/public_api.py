@@ -38,7 +38,7 @@ image = (
     memory=512,
     min_containers=0,
     max_containers=1,
-    scaledown_window=60,
+    scaledown_window=300,  # Keeps the session API and its DB/AI connections warm.
     timeout=200,
     secrets=[
         modal.Secret.from_name(

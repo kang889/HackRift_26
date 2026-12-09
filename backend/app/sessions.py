@@ -3,8 +3,10 @@
 import copy
 import hashlib
 import json
+import logging
 import secrets
 import threading
+import time
 import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -28,6 +30,35 @@ MAX_RETRIES = 2
 MAX_REQUESTS = 200
 MAX_SESSIONS = 500
 PATIENT_ENTRY = {"source": "patient", "entered_by": "patient", "relationship": None}
+# Own stderr handler: Modal's ASGI runner does not configure uvicorn's loggers.
+_timing_log = logging.getLogger("app.timing")
+if not _timing_log.handlers:
+    _timing_log.addHandler(logging.StreamHandler())
+    _timing_log.setLevel(logging.INFO)
+    _timing_log.propagate = False
+
+
+def _log_answer_timing(started, read_done, inference_done, stages):
+    """Input: perf_counter marks + remote stage seconds | Action: log | Output: None.
+
+    Numbers only (no audio, transcript or IDs), to find where a turn's wait goes.
+    remote_* are measured on the GPU worker; inference minus remote_total is
+    network, gateway and audio decoding.
+    """
+    finished = time.perf_counter()
+    remote = " ".join(
+        f"remote_{name}={seconds:.3f}"
+        for name, seconds in (stages or {}).items()
+        if isinstance(seconds, int | float)
+    )
+    _timing_log.info(
+        "answer_timing db_read=%.3f inference=%.3f db_write=%.3f total=%.3f %s",
+        read_done - started,
+        inference_done - read_done,
+        finished - inference_done,
+        finished - started,
+        remote,
+    )
 
 
 class ApiError(Exception):
@@ -297,6 +328,7 @@ class Engine:
             ):
                 raise ApiError(409, "answer_contributor_changed")
 
+        started = time.perf_counter()
         with self.store.transaction(session_id) as s:
             if replay := self._replay(s, request_id, fingerprint):
                 return replay
@@ -306,6 +338,7 @@ class Engine:
                 s.id, s.language, s.language_revision, s.language_source
             )
             context = self._question(s).context()
+        read_done = time.perf_counter()
         if self.inference is None:
             raise ApiError(503, "inference_unavailable")
         if not self._gpu.acquire(blocking=False):
@@ -316,21 +349,29 @@ class Engine:
             result = self.inference.process(audio, language, context)
         finally:
             self._gpu.release()
-        with self.store.transaction(session_id) as s:
-            if replay := self._replay(s, request_id, fingerprint):
-                return replay
-            check(s)
-            if (s.language_revision, s.question_revision) != before:
-                raise ApiError(409, "stale_question")
-            previous = s.partial or s.pending or {}
-            reporter = contributor or previous.get("contributor") or PATIENT_ENTRY
-            response = self._apply_result(s, result)
-            draft = (
-                s.pending if response["status"] == "pending_confirmation" else s.partial
+        inference_done = time.perf_counter()
+        try:
+            with self.store.transaction(session_id) as s:
+                if replay := self._replay(s, request_id, fingerprint):
+                    return replay
+                check(s)
+                if (s.language_revision, s.question_revision) != before:
+                    raise ApiError(409, "stale_question")
+                previous = s.partial or s.pending or {}
+                reporter = contributor or previous.get("contributor") or PATIENT_ENTRY
+                response = self._apply_result(s, result)
+                draft = (
+                    s.pending
+                    if response["status"] == "pending_confirmation"
+                    else s.partial
+                )
+                if draft is not None:
+                    draft["contributor"] = reporter
+                return self._remember(s, request_id, fingerprint, response)
+        finally:
+            _log_answer_timing(
+                started, read_done, inference_done, getattr(result, "latencies", {})
             )
-            if draft is not None:
-                draft["contributor"] = reporter
-            return self._remember(s, request_id, fingerprint, response)
 
     def _apply_result(self, s, result):
         q = self._question(s)

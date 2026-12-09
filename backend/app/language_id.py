@@ -1,9 +1,7 @@
 """Reusable CPU language suggestion and explicit session-language confirmation."""
 
-import array
 import math
 import os
-import sys
 import tempfile
 import threading
 import time
@@ -11,7 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
-from app.audio import SAMPLE_RATE, AudioError, AudioLimits, signal_level
+from app.audio import SAMPLE_RATE, AudioError, AudioLimits
+from app.language_policy import LanguagePolicy
+from app.language_signal import prepare_language_audio
 
 SUPPORTED_LANGUAGES = ("en", "zh", "ms", "ta", "bn", "tl", "id")
 
@@ -127,44 +127,20 @@ class LanguageDetection:
 
 
 def select_language_audio(pcm, limits):
-    """Energy-based selection, not a speech/noise classifier. Preserve pauses.
-
-    Choose the most active contiguous <=5 s window, then trim only its edges
-    with 100 ms padding. Never concatenate phonemes or force an unsupported label.
-    """
-    signal_level(pcm, limits)
-    samples = array.array("h")
-    samples.frombytes(pcm)
-    if sys.byteorder != "little":
-        samples.byteswap()
-    size = SAMPLE_RATE // 50
-    threshold = 32768**2 * 10 ** (limits.active_frame_dbfs / 10)
-    active = [
-        sum(x * x for x in samples[i : i + size]) / len(samples[i : i + size])
-        >= threshold
-        for i in range(0, len(samples), size)
-    ]
-    width = min(250, len(active))
-    count = sum(active[:width])
-    best, highest = 0, count
-    for end in range(width, len(active)):
-        count += active[end] - active[end - width]
-        if count > highest:
-            best, highest = end - width + 1, count
-    indices = [i for i in range(best, best + width) if active[i]]
-    if not indices:
-        raise AudioError("silent_or_too_quiet_audio")
-    start = max(best, indices[0] - 5) * size
-    end = min(best + width, indices[-1] + 6) * size
-    selected = pcm[2 * start : 2 * end]
-    if len(selected) < SAMPLE_RATE * 2:
-        raise AudioError("language_sample_too_short")
-    return selected, sum(active[best : best + width]) / 50
+    """Compatibility helper; preserve a contiguous <=5 s sample and its pauses."""
+    selected = prepare_language_audio(pcm, limits)
+    return selected.pcm, selected.active_seconds
 
 
 class LanguageIdentifier:
     def __init__(
-        self, classifier: Classifier, *, threshold=0.75, min_margin=0.15, limits=None
+        self,
+        classifier: Classifier,
+        *,
+        threshold=0.75,
+        min_margin=0.15,
+        limits=None,
+        policy=None,
     ):
         if not 0 <= threshold <= 1 or not math.isfinite(threshold):
             raise ValueError("Invalid LID threshold")
@@ -173,13 +149,21 @@ class LanguageIdentifier:
         if not math.isfinite(min_margin) or not 0 <= min_margin <= 1:
             raise ValueError("Invalid LID margin")
         self.min_margin = min_margin
+        self.policy = policy or LanguagePolicy(
+            threshold=threshold,
+            min_margin=min_margin,
+            short_threshold=max(0.85, threshold),
+            short_margin=max(0.20, min_margin),
+        )
+        self.threshold, self.min_margin = self.policy.threshold, self.policy.min_margin
         self.limits = limits or AudioLimits()
 
     def detect(self, audio):
         if audio.sample_rate != SAMPLE_RATE or audio.channels != 1:
             raise AudioError("language_id_requires_16khz_mono")
         started = time.perf_counter()
-        pcm, speech_seconds = select_language_audio(audio.pcm_s16le, self.limits)
+        selected = prepare_language_audio(audio.pcm_s16le, self.limits)
+        pcm, speech_seconds = selected.pcm, selected.active_seconds
         selection_ms = (time.perf_counter() - started) * 1000
         started = time.perf_counter()
         runner_up = None
@@ -212,8 +196,8 @@ class LanguageIdentifier:
             supported=supported,
             needs_manual_selection=(
                 not supported
-                or score < self.threshold
-                or (margin is not None and margin < self.min_margin)
+                or not self.policy.accepts(score, runner_up, speech_seconds)
+                or selected.clipped_fraction >= 0.10
             ),
             detected_label=label,
             runner_up_score=runner_up,

@@ -39,7 +39,13 @@ function feed(
 ) {
   // Approximate worklet-sized energy frames, independent of wall-clock time.
   for (let n = 0; n < Math.round(seconds * 50); n++) {
-    capture.append(new Float32Array(320).fill(silent ? 0 : 0.1));
+    capture.append(
+      Float32Array.from({ length: 320 }, (_, i) =>
+        silent
+          ? 0
+          : 0.1 * Math.sin((2 * Math.PI * 220 * (n * 320 + i)) / 16000),
+      ),
+    );
   }
 }
 
@@ -178,4 +184,68 @@ test("uncertain capture is capped at three probes and never auto-confirms", asyn
   }
   assert.equal(calls, 3);
   assert.deepEqual(f.results, [unsure]);
+});
+
+test("DC offset and isolated bumps do not consume the speech budget", () => {
+  let calls = 0;
+  const f = fixture(async () => {
+    calls++;
+    return confident;
+  });
+  for (let n = 0; n < 60; n++) {
+    f.capture.append(new Float32Array(320).fill(0.2));
+    f.capture.append(
+      Float32Array.from(
+        { length: 320 },
+        (_, i) => 0.2 * Math.sin((2 * Math.PI * i) / 20),
+      ),
+    );
+    f.capture.append(new Float32Array(320));
+  }
+  f.capture.release();
+  assert.equal(calls, 0);
+  assert.deepEqual(f.errors, ["short"]);
+});
+
+test("a short first probe can collect more speech after a recoverable 422", async () => {
+  let calls = 0;
+  const f = fixture(async () => {
+    if (++calls === 1) throw { status: 422 };
+    return confident;
+  });
+  feed(f.capture, 1.3);
+  await settle();
+  assert.deepEqual(f.errors, []);
+  feed(f.capture, 1.3);
+  await settle();
+  assert.equal(calls, 2);
+  assert.deepEqual(f.results, [confident]);
+});
+
+test("release after a failed probe never uploads the same clip again", async () => {
+  let calls = 0;
+  const f = fixture(async () => {
+    calls++;
+    throw { status: 422 };
+  });
+  feed(f.capture, 1.3);
+  await settle();
+  f.capture.release();
+  await settle();
+  assert.equal(calls, 1);
+  assert.deepEqual(f.errors, ["short"]);
+});
+
+test("a subsecond phrase can be tested on release without a fixed 3-second wait", async () => {
+  let calls = 0;
+  const f = fixture(async () => {
+    calls++;
+    return confident;
+  });
+  feed(f.capture, 0.9);
+  assert.equal(calls, 0);
+  f.capture.release();
+  await settle();
+  assert.equal(calls, 1);
+  assert.deepEqual(f.results, [confident]);
 });

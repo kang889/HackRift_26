@@ -76,7 +76,9 @@ gpu_image = (
     secrets=[translator_secret],
     min_containers=0,
     max_containers=1,
-    scaledown_window=60,
+    # Outlasts a full turn (confirm, listen, speak) so answers avoid a ~24 s
+    # cold start; R1 also pings /v1/ready on patient activity.
+    scaledown_window=300,
     timeout=150,
     startup_timeout=300,
     retries=0,
@@ -150,7 +152,7 @@ class RemoteGpu:
     secrets=[translator_secret, speech_secret, auth_secret],
     min_containers=0,
     max_containers=1,
-    scaledown_window=60,
+    scaledown_window=300,  # Matches the GPU worker; avoids a ~6 s gateway restart.
     timeout=150,
     # No `retries`: Modal web functions never auto-retry (and reject the option).
 )

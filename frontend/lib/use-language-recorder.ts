@@ -78,6 +78,7 @@ export function useLanguageRecorder(
           channelCount: 1,
           echoCancellation: true,
           noiseSuppression: true,
+          autoGainControl: true,
         },
       });
       if (mine !== attempt.current || released) {

@@ -9,7 +9,9 @@ import asyncio
 import base64
 import io
 import json
+import math
 import pickle
+import struct
 import unittest
 import wave
 from pathlib import Path
@@ -36,16 +38,22 @@ TOKEN = "fictional-test-token"
 INTEGRATION = Path(__file__).resolve().parents[1] / "integration" / "r2"
 PATIENT_TEXT = "我对青霉素过敏"
 
+# Oscillating test signal, not speech. DC-only PCM is correctly rejected by LID.
+PCM = b"".join(
+    struct.pack("<h", round(4096 * math.sin(math.tau * 220 * i / 16000)))
+    for i in range(16000)
+)
+
 
 def wav_bytes():
     stream = io.BytesIO()
     with wave.open(stream, "wb") as wav:
         wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-        wav.writeframes(b"\x00\x10" * 16000)
+        wav.writeframes(PCM)
     return stream.getvalue()
 
 
-AUDIO = NormalizedAudio(wav_bytes(), b"\x00\x10" * 16000, 1.0, -18.06)
+AUDIO = NormalizedAudio(wav_bytes(), PCM, 1.0, -21.07)
 AUDIO_B64 = base64.b64encode(wav_bytes()).decode()
 SESSION = {"session_id": "fictional-session", "language": "zh", "language_revision": 1}
 QUESTION = {
