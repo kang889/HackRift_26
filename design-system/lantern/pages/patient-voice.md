@@ -1,16 +1,8 @@
 # Lantern patient voice
 
-The patient interface is a quiet conversation on warm paper. Its focus is the original Lantern face, lit in soft amber, with a distinct green microphone below the current dialogue. Use ElevenLabs UI as a reference for audio-driven movement, Sesame for conversational pacing, and ChatGPT Voice for the clear division between voice controls and transcript. Lantern keeps its own mascot, typography and interview workflow.
+The patient interface is a quiet conversation on deep navy. Its focus is the original Lantern face, lit in teal and lavender with a soft halo, and a teal microphone below the current dialogue. Use ElevenLabs UI as a reference for audio-driven movement, Sesame for conversational pacing, and ChatGPT Voice for the clear division between voice controls and transcript. Lantern keeps its own mascot, typography and interview workflow.
 
-| Role            | Value                               |
-| --------------- | ----------------------------------- |
-| Canvas          | Warm paper `#f7f3ea`                |
-| Raised control  | Oat `#eee7db`                       |
-| Dialogue        | Charcoal green `#202923`            |
-| Supporting text | Moss gray `#505d53`                 |
-| Primary control | Deep pine `#254b3f` with white text |
-| Attention       | Chestnut `#804525`                  |
-| Focus           | Deep teal `#276656`                 |
+Use the shared palette in [MASTER.md](../MASTER.md). Use navy text and icons on teal buttons, slate `#68789d` for secondary control borders, and soft red `#ffa6ad` for the Stop link. Keep large surfaces dark and the glow close to the mascot.
 
 Use Noto Sans and its existing Chinese, Bengali and Tamil coverage. Set dialogue at 26–38 px, reading copy at 17 px, and controls at 16 px. Leave 16 px mobile gutters and use 8, 16 and 24 px spacing. Prefer a single column and flat controls. Only the manual pain tools may use two columns on wider screens.
 

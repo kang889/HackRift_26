@@ -1,17 +1,9 @@
-/* Only the patient conversation uses this palette. Review and staff retain
-   their shared handover styles. */
+/* The conversation uses the shared Lantern palette. */
 .voice-shell {
-  --color-navy: #f7f3ea;
-  --color-surface: #eee7db;
-  --color-ink: #202923;
-  --color-muted: #505d53;
-  --color-teal: #254b3f;
-  --color-lavender: #276656;
-  --color-amber: #804525;
-  --color-green: #254b3f;
-  --color-red: #892e32;
-  --voice-white: #fffefb;
-  --voice-line: #d5ccbc;
+  --voice-line: color-mix(in srgb, var(--color-muted) 22%, var(--color-navy));
+  --voice-control-line: #68789d;
+  --voice-stop-ink: #ffa6ad;
+  color-scheme: dark;
   background: var(--color-navy);
   color: var(--color-ink);
   min-height: 100dvh;
@@ -47,7 +39,7 @@
 .voice-brand-mark {
   width: 0.75rem;
   height: 0.75rem;
-  background: #bc7036;
+  background: var(--color-lavender);
   border-radius: 50% 50% 50% 10%;
   transform: rotate(-45deg);
 }
@@ -80,7 +72,7 @@
   inset: 5%;
   content: "";
   border-radius: 50%;
-  border: 1px solid #bd9363;
+  border: 1px solid var(--color-lavender);
   opacity: calc(0.28 + 0.5 * var(--voice-level));
   transform: scale(calc(1 + 0.21 * var(--voice-level)));
 }
@@ -92,15 +84,9 @@
   height: auto;
   opacity: 1 !important;
   scale: 1 !important;
-  background: radial-gradient(
-    circle at 36% 29%,
-    #fff8d2,
-    #efc681 49%,
-    #bd743b 100%
-  );
   box-shadow:
-    inset 0 0 14px #85491c38,
-    0 10px 26px #9c60232b;
+    inset 0 0 14px color-mix(in srgb, var(--color-navy) 22%, transparent),
+    0 0 26px color-mix(in srgb, var(--color-lavender) 22%, transparent);
   transform: scale(calc(1 + 0.09 * var(--voice-level)));
 }
 
@@ -160,13 +146,17 @@
   font-weight: 650;
 }
 
+.voice-caption.text-amber {
+  color: var(--color-amber);
+}
+
 .voice-state-dot {
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
   margin-inline-end: 0.55rem;
   border-radius: 50%;
-  background: #947455;
+  background: var(--color-lavender);
   vertical-align: 0.12em;
 }
 
@@ -266,7 +256,7 @@
 }
 
 .voice-stop {
-  color: var(--color-red);
+  color: var(--voice-stop-ink);
 }
 
 .voice-mic {
@@ -286,7 +276,7 @@
   place-items: center;
   width: 5rem;
   height: 5rem;
-  color: var(--voice-white);
+  color: var(--color-navy);
   background: var(--color-teal);
   border-radius: 50%;
 }
@@ -297,7 +287,7 @@
 }
 
 .voice-mic:active:not(:disabled) .voice-mic-icon {
-  background: #18362d;
+  background: color-mix(in srgb, var(--color-teal) 85%, var(--color-navy));
 }
 
 .voice-mic svg {
@@ -306,18 +296,12 @@
 }
 
 .voice-shell .btn-action,
-.voice-shell .intake-option[aria-pressed="true"],
-.voice-shell .intake-rating input:checked + span {
-  color: var(--voice-white);
-}
-
-.voice-shell .btn-action,
 .voice-shell .btn-quiet {
   border-radius: 0.875rem;
 }
 
 .voice-shell .btn-quiet {
-  border: 1px solid var(--voice-line);
+  border: 1px solid var(--voice-control-line);
 }
 
 .voice-alert {
