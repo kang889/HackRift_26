@@ -93,8 +93,7 @@ reviewed spoken fallback assets are still a team dependency.
 The backend now includes session/survey logic, R2 adapters, SQLite persistence
 when `SURVEY_DB` is set, and admin APIs. Without a configured database it uses
 memory. The Supabase migration and PostgreSQL adapter are implemented; the hosted
-application API now uses the restricted Supabase login. A protected paramedic
-dashboard remains R5 work.
+application API now uses the restricted Supabase login.
 
 ## Review recorded answers
 
@@ -116,8 +115,35 @@ because Stop removes the tab's saved token. Server-side records remain stored.
 The additive `GET /sessions/{session_id}/review` endpoint uses the existing patient
 and proxy guards with `Cache-Control: no-store`. Deploy the updated FastAPI API
 and frontend together for hosted use. Backend demo and browser mock modes support
-review with explicitly simulated answers. This does not complete the staff
-dashboard, clinical review or clinical verification workflow.
+review with explicitly simulated answers.
+
+## Paramedic dashboard
+
+Open `/paramedic` on the frontend (locally, `http://localhost:3000/paramedic`).
+Sign in with your individual staff access code. **All interviews** shows stored
+sessions. **Unresolved queue** filters for follow-up, including medication and
+allergy checks. Open an interview to compare original words, translations,
+patient decisions and separate helper accounts before recording a staff decision.
+Use **Request correction** with a note to flag a saved answer. **Mark answer
+verified** applies to a patient-confirmed answer. Both preserve the original
+answer. The dashboard shows the latest decision and reviewer, and keeps
+earlier staff decisions and notes available in the interview.
+
+Set these server-side variables for the frontend locally in `frontend/.env.local`
+or in the Vercel project's environment settings:
+
+- `BACKEND_URL` points to the FastAPI deployment running this branch.
+- `BACKEND_SHARED_SECRET` and `ADMIN_TOKEN` must match the backend configuration.
+- `STAFF_ACCESS_CODES` is a JSON object mapping reviewer names to individual
+  access codes. Generate a different code for each reviewer with
+  `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+  Give each reviewer only their own code. Removing or rotating their entry
+  invalidates their session when the frontend loads the new configuration.
+
+Deploy the backend and redeploy the frontend after changing hosted settings.
+Use a persistent backend database for shared interviews. Browser-only mock
+interviews are held in the patient tab and do not appear on the dashboard.
+Staff sessions expire after four hours. Use fictional interviews for demo QA.
 
 ## Cloud deployment
 

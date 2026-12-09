@@ -175,12 +175,26 @@ class PostgresInterviewTests(unittest.TestCase):
             self.assertTrue(entry["disputed"])
 
         admin = {"Authorization": "Bearer admin"}
+        review_path = f"/admin/sessions/{self.sid}/review"
+        response = self.client.get(review_path, headers=admin)
+        self.assertEqual(response.status_code, 200)
+        medication = next(
+            a for a in response.json()["answers"] if a["question_id"] == "medications"
+        )
+        self.assertIn("Disputed account", medication["flags"])
+        self.assertEqual(
+            medication["helper_accounts"][0]["native_text"], helper["transcript"]
+        )
         verify = f"/admin/sessions/{self.sid}/answers/medications/verification"
         self.assertEqual(
             self.client.post(
                 verify,
                 headers=admin,
-                json={"status": "needs_correction", "reviewer": "Fixture reviewer"},
+                json={
+                    "status": "needs_correction",
+                    "reviewer": "Fixture reviewer",
+                    "expected_review_version": medication["staff_review"]["version"],
+                },
             ).status_code,
             200,
         )

@@ -31,6 +31,7 @@ from app.repository import SqliteStore
 from app.review import build_review
 from app.service.client import AiServiceClient
 from app.sessions import ApiError, Engine
+from app.staff import interview_page, review_version, staff_review
 from app.summary import make_summarizer
 from app.survey import load_survey
 
@@ -71,6 +72,9 @@ class Correction(BaseModel):
 
 
 class Verification(BaseModel):
+    expected_review_version: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = (
+        None
+    )
     status: Literal["verified", "needs_correction"]
     reviewer: Annotated[str, Field(min_length=1, max_length=80)]
     note: Annotated[str, Field(max_length=1000)] = ""
@@ -339,6 +343,28 @@ def create_app(
                 raise ApiError(409, "session_not_complete")
         return {"status": "ok", "summary_en": summarizer(s), "method": "template"}
 
+    @app.get("/admin/interviews", dependencies=[Depends(admin)])
+    def interviews(
+        response: Response,
+        offset: int = 0,
+        limit: int = 20,
+        attention_only: bool = False,
+    ):
+        response.headers["Cache-Control"] = "no-store"
+        return interview_page(
+            engine.store,
+            engine.survey,
+            max(0, offset),
+            max(1, min(limit, 100)),
+            attention_only,
+        )
+
+    @app.get("/admin/sessions/{session_id}/review", dependencies=[Depends(admin)])
+    def review_interview(session_id: str, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        with engine.store.transaction(session_id) as session:
+            return staff_review(session, engine.survey)
+
     @app.get("/admin/responses", dependencies=[Depends(admin)])
     def responses(offset: int = 0, limit: int = 20):
         offset, limit = max(offset, 0), min(max(limit, 1), 100)
@@ -364,6 +390,22 @@ def create_app(
             record = s.answers.get(question_id)
             if record is None:
                 raise ApiError(404, "answer_not_found")
+            if (
+                body.expected_review_version
+                and body.expected_review_version != review_version(s, question_id)
+            ):
+                raise ApiError(409, "stale_review")
+            if body.status == "verified" and record["status"] != "patient_confirmed":
+                raise ApiError(409, "answer_not_confirmed")
+            if record.get("paramedic_reviewed_at"):
+                record.setdefault("paramedic_prior_decisions", []).append(
+                    {
+                        "status": record.get("paramedic_verification_status"),
+                        "reviewer": record.get("paramedic_reviewer"),
+                        "note": record.get("paramedic_note"),
+                        "reviewed_at": record["paramedic_reviewed_at"],
+                    }
+                )
             record["paramedic_verification_status"] = body.status
             record["paramedic_reviewer"] = body.reviewer
             record["paramedic_note"] = body.note
