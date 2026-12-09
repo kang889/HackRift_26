@@ -1,7 +1,10 @@
 # Hosted questionnaire/session API
 
 Deployed on **9 December 2026** to
-`https://kang889--voice-survey-api.us-east.modal.run`.
+`https://kang889--voice-survey-api.us-east.modal.run`. Later that day it moved to
+app `voice-survey-api-sg` at `https://kang889--voice-survey-api-sg.ap-south.modal.run`
+(region `ap-southeast`, routing `ap-south`) to sit beside the Singapore database.
+The evidence below was recorded against the original us-east app.
 The existing `voice-ai-service` hosts inference. This separate CPU-only app hosts
 `app.main`: questionnaire state, patient confirmation, authentication, persistence
 and the public routes used by the Next.js proxy. No model weights are mounted or

@@ -148,7 +148,8 @@ Staff sessions expire after four hours. Use fictional interviews for demo QA.
 ## Cloud deployment
 
 The questionnaire/session API is hosted at
-`https://kang889--voice-survey-api.us-east.modal.run`. It uses the existing
+`https://kang889--voice-survey-api-sg.ap-south.modal.run` (containers in Modal
+`ap-southeast`, beside the Singapore Supabase database). It uses the existing
 internal AI service and hosted Supabase storage. See
 [public API deployment setup](backend/deploy/modal/PUBLIC_API_SETUP.md) for the
 deployment entry point, credential handoff and verification evidence. The
