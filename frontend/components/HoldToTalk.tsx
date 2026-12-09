@@ -1,16 +1,28 @@
 "use client";
 
+import type { Language } from "@/lib/types";
+import { uiCopy } from "@/lib/ui-copy";
 import type { RecorderStatus } from "@/lib/use-recorder";
 
 type Props = {
   status: RecorderStatus;
+  language: Language;
   disabled?: boolean;
   onStart: () => void;
   onStop: () => void;
 };
 
-export function HoldToTalk({ status, disabled, onStart, onStop }: Props) {
+/** Input: recorder status, language | Action: press-and-hold recording button |
+ * Output: button labelled in the patient's language. */
+export function HoldToTalk({
+  status,
+  language,
+  disabled,
+  onStart,
+  onStop,
+}: Props) {
   const held = status !== "idle";
+  const copy = uiCopy(language);
   return (
     <button
       type="button"
@@ -49,12 +61,12 @@ export function HoldToTalk({ status, disabled, onStart, onStop }: Props) {
       }}
     >
       {status === "recording"
-        ? "Listening… release to send"
+        ? copy.listening
         : status === "stopping"
-          ? "Preparing recording…"
+          ? copy.preparing
           : status === "starting"
-            ? "Starting microphone…"
-            : "Hold to talk"}
+            ? copy.startingMic
+            : copy.hold}
     </button>
   );
 }

@@ -44,7 +44,8 @@ const en = {
   waiting: "Stop recording before playing a prompt.",
 };
 type AudioCopy = { [Key in keyof typeof en]: string };
-const drafts: Partial<Record<Language, AudioCopy>> = {
+// bn/tl/id cover only the keys the connected interview shows; others use English.
+const drafts: Partial<Record<Language, Partial<AudioCopy>>> = {
   en,
   zh: {
     title: "试用麦克风",
@@ -171,6 +172,56 @@ const drafts: Partial<Record<Language, AudioCopy>> = {
     demo: "செயல்விளக்கக் கட்டுப்பாடுகள்",
     waiting: "ஒலியை இயக்குவதற்கு முன் பதிவை நிறுத்தவும்.",
   },
+  bn: {
+    unsupported: "HTTPS বা localhost-এ সমর্থিত একটি ব্রাউজার ব্যবহার করুন।",
+    oversized: "রেকর্ডিং 3 MB ছাড়িয়েছে, তাই মুছে ফেলা হয়েছে। ছোট উত্তর দিন।",
+    empty: "কোনো শব্দ রেকর্ড হয়নি। আবার চেষ্টা করুন।",
+    failed: "রেকর্ডিং ব্যর্থ হয়েছে। মাইক্রোফোন দেখে আবার চেষ্টা করুন।",
+    denied:
+      "মাইক্রোফোনের অনুমতি দেওয়া হয়নি। সাইট সেটিংসে অনুমতি দিয়ে আবার চেষ্টা করুন।",
+    missing: "কোনো মাইক্রোফোন পাওয়া যায়নি। একটি সংযুক্ত করে আবার চেষ্টা করুন।",
+    busy: "মাইক্রোফোন পাওয়া যাচ্ছে না। এটি ব্যবহারকারী অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।",
+    sampleNotice:
+      "এটি একটি পরীক্ষামূলক শব্দ, বলা প্রশ্ন নয়। যাচাই করা প্রশ্নের অডিও পরে যুক্ত হবে।",
+    stopAudio: "অডিও থামান",
+    loading: "অডিও লোড হচ্ছে…",
+    audioFailed:
+      "অডিও চালানো যায়নি। আবার চালান, অথবা পর্দার প্রশ্ন দেখে এগিয়ে যান।",
+  },
+  tl: {
+    unsupported: "Gumamit ng suportadong browser sa HTTPS o localhost.",
+    oversized:
+      "Lumampas sa 3 MB ang recording kaya tinanggal. Subukan ang mas maikling sagot.",
+    empty: "Walang nakuhang audio. Pakisubukan ulit.",
+    failed: "Nabigo ang pag-record. Suriin ang mikropono at subukan ulit.",
+    denied:
+      "Tinanggihan ang pahintulot sa mikropono. Payagan ito sa site settings at subukan ulit.",
+    missing: "Walang nakitang mikropono. Magkabit ng isa at subukan ulit.",
+    busy: "Hindi magamit ang mikropono. Isara ang ibang app na gumagamit nito at subukan ulit.",
+    sampleNotice:
+      "Test sound ito, hindi binigkas na tanong. Ikokonekta mamaya ang nasuring audio ng tanong.",
+    stopAudio: "Ihinto ang audio",
+    loading: "Nilo-load ang audio…",
+    audioFailed:
+      "Hindi ma-play ang audio. Subukang i-replay, o magpatuloy gamit ang tanong sa screen.",
+  },
+  id: {
+    unsupported: "Gunakan browser yang didukung melalui HTTPS atau localhost.",
+    oversized:
+      "Rekaman melebihi 3 MB dan dihapus. Coba jawaban yang lebih singkat.",
+    empty: "Tidak ada audio yang terekam. Silakan coba lagi.",
+    failed: "Perekaman gagal. Periksa mikrofon Anda lalu coba lagi.",
+    denied:
+      "Izin mikrofon ditolak. Izinkan akses di pengaturan situs lalu coba lagi.",
+    missing: "Mikrofon tidak ditemukan. Sambungkan mikrofon lalu coba lagi.",
+    busy: "Mikrofon tidak tersedia. Tutup aplikasi lain yang memakainya lalu coba lagi.",
+    sampleNotice:
+      "Ini suara uji, bukan pertanyaan yang diucapkan. Audio pertanyaan yang ditinjau akan dihubungkan nanti.",
+    stopAudio: "Hentikan audio",
+    loading: "Memuat audio…",
+    audioFailed:
+      "Audio tidak dapat diputar. Coba putar ulang, atau lanjutkan dengan pertanyaan di layar.",
+  },
 };
 
 // Connected UI wording overrides the legacy local-only recording demo.
@@ -209,8 +260,27 @@ const connected: Partial<Record<Language, Partial<AudioCopy>>> = {
     ready:
       "நேர்காணலுக்கான பதிவு பெறப்பட்டது. உறுதிப்படுத்தும் முன் முன்மொழியப்பட்ட பதிலைச் சரிபார்க்கவும்.",
   },
+  bn: {
+    play: "নির্দেশনা চালান / আবার চালান",
+    playing: "অডিও চলছে। রেকর্ডিং বন্ধ আছে।",
+    prompt: "নির্দেশনার অডিও",
+  },
+  tl: {
+    play: "I-play / i-replay ang tanong",
+    playing: "Nagpe-play ang audio. Naka-disable ang pag-record.",
+    prompt: "Audio ng tanong",
+  },
+  id: {
+    play: "Putar / putar ulang pertanyaan",
+    playing: "Audio sedang diputar. Perekaman dinonaktifkan.",
+    prompt: "Audio pertanyaan",
+  },
 };
+
+/** Input: language | Action: layer English, drafts, connected wording | Output: copy. */
 export const audioCopy = (language: Language): AudioCopy => ({
-  ...(drafts[language] ?? en),
-  ...(connected[language] ?? connected.en),
+  ...en,
+  ...connected.en,
+  ...drafts[language],
+  ...connected[language],
 });

@@ -8,6 +8,7 @@ import { intakeCopy } from "@/lib/intake-copy";
 import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
 import { createPromptAudioCache } from "@/lib/prompt-audio";
+import { explainFailure, uiCopy } from "@/lib/ui-copy";
 import type { SessionReview } from "@/lib/review";
 import {
   type AnswerResponse,
@@ -47,35 +48,6 @@ type Notice = { tone: "saved" | "open"; text: string } | null;
 // speech models are connected, to drop the "simulated" label and mic check.
 const MOCK = process.env.NEXT_PUBLIC_MOCK === "1";
 const DEMO = process.env.NEXT_PUBLIC_DEMO !== "0";
-
-const STATUS: Record<UiState, string> = {
-  idle: "",
-  detecting: "Detecting your language…",
-  confirming: "Is this your language?",
-  speaking: "Speaking",
-  listening: "Listening",
-  processing: "Working…",
-  clarifying: "One more detail, please",
-  retry: "Let’s try again",
-  complete: "Finished",
-  error: "Something went wrong",
-  awaiting_answer_confirmation: "Waiting for you to check",
-  correcting: "Correcting",
-  manual_input: "Type your answer",
-};
-
-function explain(status: number) {
-  if (status === 429) return "The system is busy. Wait a moment and try again.";
-  if (status === 503 || status === 0) {
-    return "The service cannot be reached. You can try again, or ask a person for help.";
-  }
-  if (status === 409)
-    return "That screen was out of date. It has been refreshed.";
-  if (status === 422) return "That could not be used. Say it again or type it.";
-  if (status === 413)
-    return "That recording was too large. Please record a shorter answer.";
-  return "Something went wrong. Please try again or ask a person for help.";
-}
 
 const nameOf = (code: Language) =>
   LANGUAGES.find((item) => item.code === code)?.name;
@@ -138,6 +110,9 @@ export function Interview() {
     "idle" | "pending" | "saved" | "failed"
   >("idle");
 
+  // Interview wording follows the chosen language; English until one is chosen.
+  const copy = uiCopy(language);
+
   const client = () =>
     (api.current ??= MOCK ? createMockApi() : createHttpApi());
   const [promptAudio] = useState(() =>
@@ -155,7 +130,7 @@ export function Interview() {
     } catch (reason) {
       if (mine !== run.current) return;
       const status = reason instanceof ApiFailure ? reason.status : -1;
-      setFailure(explain(status));
+      setFailure(explainFailure(status, copy));
       if (status === 401) {
         setReviewOpen(false);
         setReview(null);
@@ -220,14 +195,10 @@ export function Interview() {
         forgetSession();
         api.current = null;
         setResumeFailed(false);
-        setFailure(
-          "Your previous session is no longer available. Start a new interview.",
-        );
+        setFailure(copy.sessionGone);
       } else {
         setResumeFailed(true);
-        setFailure(
-          "Your previous interview could not be loaded. Retry when connected.",
-        );
+        setFailure(copy.resumeFailed);
       }
     } finally {
       if (mine === run.current) setBusy(false);
@@ -319,9 +290,9 @@ export function Interview() {
         apply(response);
         // Green "Saved" only for a confirmed answer the server saved.
         if (action === "confirm" && response.status === "saved") {
-          setNotice({ tone: "saved", text: "✓ Saved: your last answer" });
+          setNotice({ tone: "saved", text: copy.saved });
         } else if (action !== "reject") {
-          setNotice({ tone: "open", text: "Marked for the paramedic" });
+          setNotice({ tone: "open", text: copy.marked });
         }
       },
     );
@@ -334,7 +305,7 @@ export function Interview() {
       () => client().decideQuestion(question.id, question.revision, action),
       (response) => {
         apply(response);
-        setNotice({ tone: "open", text: "Marked for the paramedic" });
+        setNotice({ tone: "open", text: copy.marked });
       },
     );
   }
@@ -421,7 +392,7 @@ export function Interview() {
     currentRecorder.error === "short"
       ? screen === "language"
         ? "Not enough clear speech yet. Hold the button and say a short phrase, or tap your language."
-        : "That was too short. Hold the button while you speak."
+        : copy.tooShort
       : currentRecorder.error && words[currentRecorder.error];
   const active = screen !== "done" && screen !== "stopped";
   const state = mascotState();
@@ -473,6 +444,7 @@ export function Interview() {
   const talk = (
     <HoldToTalk
       status={currentRecorder.status}
+      language={screen === "language" ? "en" : language}
       disabled={
         busy ||
         playing ||
@@ -497,9 +469,7 @@ export function Interview() {
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
           <div>
             <p className="font-bold">Lantern</p>
-            {DEMO && (
-              <p className="text-muted text-sm">Demo: answers are simulated</p>
-            )}
+            {DEMO && <p className="text-muted text-sm">{copy.demo}</p>}
           </div>
           {active && (
             <div className="flex gap-2">
@@ -509,7 +479,7 @@ export function Interview() {
                 <button
                   type="button"
                   className="btn-quiet min-h-12 rounded-xl px-3 font-semibold"
-                  aria-label="Change language"
+                  aria-label={copy.changeLanguage}
                   disabled={busy}
                   onClick={() => {
                     recorder.stop(false);
@@ -522,7 +492,7 @@ export function Interview() {
                 </button>
               )}
               <button type="button" className="btn-stop" onClick={stop}>
-                Stop
+                {copy.stop}
               </button>
             </div>
           )}
@@ -532,6 +502,7 @@ export function Interview() {
       <main
         className={`screen${painQuestion ? " intake-wide" : ""}`}
         data-screen={painQuestion ? "pain" : screen}
+        lang={screen === "consent" || screen === "language" ? "en" : language}
       >
         {active && screen !== "consent" && (
           <button
@@ -545,12 +516,12 @@ export function Interview() {
             onClick={openReview}
             className="btn-quiet min-h-14 self-end rounded-2xl px-4 text-sm font-semibold disabled:opacity-50"
           >
-            Review recorded answers ↗
+            {copy.review} ↗
           </button>
         )}
         <Mascot state={state} />
         <p role="status" className="text-muted min-h-6 text-center">
-          {STATUS[state]}
+          {copy.status[state]}
         </p>
         {notice && (
           <p
@@ -727,14 +698,14 @@ export function Interview() {
           <>
             {progress && (
               <p className="text-muted">
-                Question {progress.answered + 1} of {progress.total}
+                {copy.questionOf(progress.answered + 1, progress.total)}
               </p>
             )}
             {language !== "en" && (
               <p className="text-amber">
                 {promptLanguage === language
-                  ? `Draft ${nameOf(language)} wording, not yet reviewed.`
-                  : `${nameOf(language)} wording is not available yet. Shown in English.`}
+                  ? copy.draft(nameOf(language) ?? language)
+                  : copy.noWording(nameOf(language) ?? language)}
               </p>
             )}
             {note && <p className="text-lg">{note}</p>}
@@ -771,9 +742,9 @@ export function Interview() {
                 {talk}
                 <SmallButtons<QuestionAction>
                   items={[
-                    ["unresolved", "Not sure"],
-                    ["skip", "Skip"],
-                    ["decline", "Decline"],
+                    ["unresolved", copy.notSure],
+                    ["skip", copy.skip],
+                    ["decline", copy.decline],
                   ]}
                   disabled={busy}
                   onPick={decideQuestion}
@@ -786,9 +757,7 @@ export function Interview() {
         {screen === "confirm" && pending && (
           <>
             <section className="border-amber bg-surface rounded-2xl border-2 p-4">
-              <p className="text-amber font-bold">
-                Not saved yet. Please check.
-              </p>
+              <p className="text-amber font-bold">{copy.notSaved}</p>
               <h1
                 tabIndex={-1}
                 lang={promptLanguage}
@@ -800,7 +769,7 @@ export function Interview() {
                 <PainSelection entry={pending.pain_entry} language={language} />
               ) : (
                 <p lang={language} className="text-muted mt-3 break-words">
-                  What was heard: {pending.native_transcript}
+                  {copy.heard} {pending.native_transcript}
                 </p>
               )}
               {respondent === "helper" && (
@@ -814,15 +783,14 @@ export function Interview() {
             </section>
             {promptLanguage !== language && (
               <p role="status" className="text-amber">
-                This confirmation could not be translated. Shown in English;
-                please ask for help if you cannot check it.
+                {copy.untranslated}
               </p>
             )}
             <PromptPlayer
               key={promptId + pending.id + pending.revision}
               load={(signal) => promptAudio.get(promptId, signal)}
               language={promptLanguage}
-              label="▶ Play confirmation"
+              label={copy.playConfirmation}
               disabled={busy || typing !== null}
               onPlaying={setPlaying}
             />
@@ -835,7 +803,7 @@ export function Interview() {
                   disabled={busy}
                   onClick={() => decide("confirm")}
                 >
-                  {pending.pain_entry ? intake.confirm : "Confirm"}
+                  {pending.pain_entry ? intake.confirm : copy.confirm}
                 </button>
                 <button
                   type="button"
@@ -843,7 +811,7 @@ export function Interview() {
                   disabled={busy}
                   onClick={() => decide("reject")}
                 >
-                  {pending.pain_entry ? intake.edit : "Say again"}
+                  {pending.pain_entry ? intake.edit : copy.sayAgain}
                 </button>
                 {!pending.pain_entry && (
                   <button
@@ -852,14 +820,14 @@ export function Interview() {
                     disabled={busy}
                     onClick={() => setTyping("")}
                   >
-                    Type
+                    {copy.type}
                   </button>
                 )}
                 <SmallButtons<PendingAction>
                   items={[
-                    ["unsure", "Not sure"],
-                    ["skip", "Skip"],
-                    ["decline", "Decline"],
+                    ["unsure", copy.notSure],
+                    ["skip", copy.skip],
+                    ["decline", copy.decline],
                   ]}
                   disabled={busy}
                   onPick={decide}
@@ -870,7 +838,7 @@ export function Interview() {
                   disabled={busy}
                   onClick={() => decide("unresolved")}
                 >
-                  Ask a paramedic about this
+                  {copy.askParamedic}
                 </button>
               </>
             ) : (
@@ -890,7 +858,7 @@ export function Interview() {
                 }}
               >
                 <label htmlFor="correction" className="font-semibold">
-                  Type your answer
+                  {copy.typeLabel}
                 </label>
                 <textarea
                   id="correction"
@@ -905,14 +873,14 @@ export function Interview() {
                   className="btn btn-action"
                   disabled={busy || !typing.trim()}
                 >
-                  Check my typed answer
+                  {copy.checkTyped}
                 </button>
                 <button
                   type="button"
                   className="btn btn-quiet"
                   onClick={() => setTyping(null)}
                 >
-                  Cancel
+                  {copy.cancel}
                 </button>
               </form>
             )}
@@ -922,25 +890,23 @@ export function Interview() {
         {!active && (
           <>
             <h1 tabIndex={-1} className="text-3xl font-bold">
-              {screen === "done" ? "All done" : "Stopped"}
+              {screen === "done" ? copy.doneTitle : copy.stoppedTitle}
             </h1>
             <p className="text-lg">
-              {screen === "done"
-                ? "Thank you. A paramedic still needs to check your answers."
-                : "Recording has stopped on this device. Please tell a paramedic or another person that you stopped."}
+              {screen === "done" ? copy.doneBody : copy.stoppedBody}
             </p>
             {screen === "stopped" && (
               <p role={stopStatus === "failed" ? "alert" : "status"}>
                 {stopStatus === "pending"
-                  ? "Waiting for the server to acknowledge the stop…"
+                  ? copy.stopPending
                   : stopStatus === "saved"
-                    ? "The server acknowledged the stop."
-                    : "The server has not acknowledged the stop. Its session may still be active; retry when connected."}
+                    ? copy.stopSaved
+                    : copy.stopFailed}
               </p>
             )}
             {screen === "stopped" && stopStatus === "failed" && (
               <button className="btn btn-action" onClick={() => void stop()}>
-                Retry notifying server
+                {copy.retryStop}
               </button>
             )}
             <button
@@ -949,14 +915,14 @@ export function Interview() {
               disabled={busy || stopStatus === "pending"}
               onClick={openReview}
             >
-              Review recorded answers
+              {copy.review}
             </button>
             <button
               type="button"
               className="btn btn-quiet mt-auto"
               onClick={restart}
             >
-              Restart demo
+              {copy.restart}
             </button>
           </>
         )}
