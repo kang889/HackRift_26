@@ -56,6 +56,33 @@ const DEMO = process.env.NEXT_PUBLIC_DEMO !== "0";
 const nameOf = (code: Language) =>
   LANGUAGES.find((item) => item.code === code)?.name;
 
+const ENGLISH_NAME: Record<Language, string> = {
+  en: "Start in English",
+  zh: "Mandarin",
+  ms: "Malay",
+  ta: "Tamil",
+  bn: "Bengali",
+  tl: "Tagalog",
+  id: "Indonesian",
+};
+
+const personIcon = (extra: boolean) => (
+  <svg
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+  >
+    <circle cx="10" cy="8" r="3.5" />
+    <path d="M3.5 20a6.5 6.5 0 0 1 13 0" />
+    {extra && <path d="M19 6v6m-3-3h6" />}
+  </svg>
+);
+
 function SmallButtons<T extends string>({
   items,
   disabled,
@@ -644,29 +671,35 @@ export function Interview() {
                   Tap your language below. This demo does not analyze speech.
                 </p>
               ) : (
-                <>
-                  {talk}
-                  <p className="text-muted">
-                    Tap the microphone, then say a short phrase when you see
-                    Listening. Tap again when you finish, or choose your
-                    language.
+                <section className="voice-detect">
+                  <p className="voice-eyebrow">Voice auto-detect</p>
+                  <p>
+                    To detect your language through the microphone, press the
+                    button below and speak.
                   </p>
-                  <p className="text-muted">
+                  {talk}
+                  <p className="text-sm opacity-80">
+                    Tap the microphone, then say a short phrase when you see
+                    Listening. Tap again when you finish.
+                  </p>
+                  <p className="text-sm opacity-80">
                     Chinese example: <span lang="zh">我想用中文回答问题。</span>
                   </p>
-                </>
+                </section>
               )}
-              <div className="grid grid-cols-2 gap-2">
+              <p className="voice-eyebrow">Or select a language</p>
+              <div className="grid grid-cols-2 gap-3">
                 {LANGUAGES.map((item) => (
                   <button
                     key={item.code}
                     type="button"
                     lang={item.code}
-                    className="btn btn-quiet"
+                    className="voice-card"
                     disabled={busy}
                     onClick={() => chooseLanguage(item.code)}
                   >
-                    {item.name}
+                    <b>{item.name}</b>
+                    <small lang="en">{ENGLISH_NAME[item.code]}</small>
                   </button>
                 ))}
               </div>
@@ -680,26 +713,28 @@ export function Interview() {
               </h1>
               <button
                 type="button"
-                className="btn btn-action"
+                className="voice-card"
                 disabled={busy}
                 onClick={() =>
                   void call(() => client().selectRespondent("patient"), restore)
                 }
               >
-                {intake.patient}
+                <span className="voice-card-icon">{personIcon(false)}</span>
+                <b>{intake.patient}</b>
               </button>
               <button
                 type="button"
-                className="btn btn-quiet"
+                className="voice-card"
                 aria-describedby="relay-hint"
                 disabled={busy}
                 onClick={() =>
                   void call(() => client().selectRespondent("helper"), restore)
                 }
               >
-                {intake.helper}
+                <span className="voice-card-icon">{personIcon(true)}</span>
+                <b>{intake.helper}</b>
               </button>
-              <p id="relay-hint" className="text-muted leading-relaxed">
+              <p id="relay-hint" className="voice-note leading-relaxed">
                 {intake.relay}
               </p>
             </section>
@@ -708,9 +743,16 @@ export function Interview() {
           {screen === "question" && question && (
             <>
               {progress && (
-                <p className="voice-progress">
-                  {copy.questionOf(progress.answered + 1, progress.total)}
-                </p>
+                <>
+                  <div className="voice-steps" aria-hidden="true">
+                    {Array.from({ length: progress.total }, (_, i) => (
+                      <span key={i} data-done={i <= progress.answered} />
+                    ))}
+                  </div>
+                  <p className="voice-progress">
+                    {copy.questionOf(progress.answered + 1, progress.total)}
+                  </p>
+                </>
               )}
               {language !== "en" && promptLanguage !== language && (
                 <p className="voice-caption">
