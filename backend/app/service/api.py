@@ -551,6 +551,7 @@ def create_app(backends, settings):
         """
         if gates["gpu"].free <= 0:
             raise ServiceError(429, "gpu", "gpu_busy")  # Before any CPU work.
+        started = time.perf_counter()
         audio = await run(
             "preprocess",
             "cpu",
@@ -558,6 +559,7 @@ def create_app(backends, settings):
             decode(body.audio_base64),
             body.content_type,
         )
+        preprocessed = time.perf_counter()
         result = as_dict(
             await run(
                 "infer_answer",
@@ -568,6 +570,12 @@ def create_app(backends, settings):
                 body.question.to_context(),
             )
         )
+        # Gateway-side timings: decode, and the full GPU round trip (which
+        # minus the worker's own `total` is the gateway<->GPU network hop).
+        gateway_timing = {
+            "gateway_preprocess": preprocessed - started,
+            "gateway_gpu_call": time.perf_counter() - preprocessed,
+        }
         unresolved = result["status"] == "unresolved"
         errors = [
             error_item(item["component"], item["code"], unresolved=unresolved)
@@ -576,7 +584,7 @@ def create_app(backends, settings):
         status = 200
         if result["status"] == "error":
             status = inference_status(errors[0]["code"]) if errors else 502
-        latencies = dict(result.get("latencies", {}))
+        latencies = {**result.get("latencies", {}), **gateway_timing}
         confirmation = None
         if body.confirmation and result.get("interpretation"):
             started = time.perf_counter()

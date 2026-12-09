@@ -285,6 +285,9 @@ class QwenInterpretationAdapter:
                     ),
                 },
                 **SAMPLING,
+                # Benchmarks disabled this for reproducible timings. In service,
+                # reusing the fixed system-prompt prefix skips re-reading it.
+                "cache_prompt": True,
                 "max_tokens": self.max_tokens,
             }
         )

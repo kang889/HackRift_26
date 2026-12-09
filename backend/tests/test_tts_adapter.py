@@ -156,6 +156,7 @@ class SpeechClientTests(unittest.TestCase):
             reply = Mock()
             reply.status = status
             reply.read.return_value = body
+            reply.getheaders.return_value = []
             responses.append(reply)
         connection.getresponse.side_effect = responses
         return connection
@@ -186,7 +187,7 @@ class SpeechClientTests(unittest.TestCase):
         self.assertEqual(audio, AUDIO)
         self.assertEqual(connection.request.call_count, 2)
         # SSML carries the voice and locale; credentials are never in the body.
-        body = connection.request.call_args.kwargs["body"].decode("utf-8")
+        body = connection.request.call_args.args[2].decode("utf-8")
         self.assertIn("en-SG-LunaNeural", body)
         self.assertIn("en-SG", body)
 
@@ -253,7 +254,11 @@ class SpeechClientTests(unittest.TestCase):
         client = AzureSpeechClient()
         connection = Mock()
         connection.getresponse.side_effect = [
-            Mock(status=200, read=Mock(return_value=b"token"))
+            Mock(
+                status=200,
+                read=Mock(return_value=b"token"),
+                getheaders=Mock(return_value=[]),
+            )
         ]
         # Second request (synthesis) raises a socket timeout.
         connection.request.side_effect = [None, TimeoutError()]
@@ -309,7 +314,11 @@ class SpeechClientTests(unittest.TestCase):
         client = AzureSpeechClient()
         connection = Mock()
         connection.getresponse.side_effect = [
-            Mock(status=200, read=Mock(return_value=b"token"))
+            Mock(
+                status=200,
+                read=Mock(return_value=b"token"),
+                getheaders=Mock(return_value=[]),
+            )
         ]
         connection.request.side_effect = [None, http.client.HTTPException()]
         with (
@@ -329,3 +338,34 @@ class SpeechClientTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpeechKeepAliveTests(unittest.TestCase):
+    def test_token_and_synthesis_reuse_kept_alive_connections(self):
+        replies = []
+        for body in (b"fake-token", AUDIO, AUDIO):
+            reply = Mock(status=200, will_close=False)
+            reply.read.return_value = body
+            reply.getheaders.return_value = []
+            reply.isclosed.return_value = True
+            replies.append(reply)
+        connection = Mock()
+        connection.getresponse.side_effect = replies
+        client = AzureSpeechClient()
+        with (
+            patch.dict(
+                "os.environ",
+                {"SPEECH_KEY": "fictional", "SPEECH_REGION": "japaneast"},
+                clear=True,
+            ),
+            patch(
+                "app.inference.tts.http.client.HTTPSConnection",
+                return_value=connection,
+            ) as connect,
+        ):
+            client.synthesize("one", "en-SG-LunaNeural", "en-SG")
+            client.synthesize("two", "en-SG-LunaNeural", "en-SG")
+        # One connection per host (token, synthesis); the second call reuses both.
+        self.assertEqual(connect.call_count, 2)
+        self.assertEqual(connection.request.call_count, 3)
+        connection.close.assert_not_called()

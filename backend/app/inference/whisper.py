@@ -10,6 +10,27 @@ from app.inference.types import InferenceFailure, TextResult
 from app.language_id import SUPPORTED_LANGUAGES
 
 
+def _warm_up(model):
+    """Input: loaded model | Action: decode 1 s of silence once | Output: None.
+
+    The first GPU decode pays one-off CUDA setup (~1 s measured). Doing it at
+    container start keeps that off the patient's first answer. Best effort.
+    """
+    try:
+        import numpy as np
+
+        segments, _ = model.transcribe(
+            np.zeros(SAMPLE_RATE, dtype=np.float32),
+            language="en",
+            task="transcribe",
+            beam_size=5,
+            vad_filter=False,
+        )
+        list(segments)
+    except Exception:
+        pass  # A failed warm-up must never block the real worker.
+
+
 def whisper_worker(connection, model_path):
     """Spawn target; heavy imports stay outside local web/unit-test environment."""
     try:
@@ -23,6 +44,7 @@ def whisper_worker(connection, model_path):
             num_workers=1,
             local_files_only=True,
         )
+        _warm_up(model)
         connection.send({"ready": True})
         while True:
             request = connection.recv()

@@ -17,6 +17,7 @@ from threading import Lock
 from xml.sax.saxutils import escape
 
 from app.inference.types import InferenceFailure
+from app.keepalive import KeepAlivePool
 
 # Explicit confirmed-language -> Azure neural voice mapping. en/zh/ms/ta voices
 # were actually verified in the R2-01 smoke; bn/tl/id use documented GA neural
@@ -84,6 +85,9 @@ class AzureSpeechClient:
         self._token = None
         self._token_expiry = 0.0
         self._lock = Lock()
+        # One keep-alive pool per Azure host (token and synthesis endpoints).
+        self._pools = {}
+        self._lock_pools = Lock()
 
     def _load_config(self):
         # Input: environment secret | Action: validate | Output: host endpoints.
@@ -101,14 +105,16 @@ class AzureSpeechClient:
     def _request(
         self, host, method, path, headers, body=None, *, limit=4 * 1024 * 1024
     ):
-        # Input: HTTPS request parts | Action: bounded call | Output: (status, data).
-        connection = http.client.HTTPSConnection(host, timeout=self.timeout)
-        try:
-            connection.request(method, path, body=body, headers=headers)
-            response = connection.getresponse()
-            return response.status, response.read(limit + 1)
-        finally:
-            connection.close()
+        """Input: HTTPS request parts | Action: bounded call on a kept-alive
+        connection to that Azure host | Output: (status, data)."""
+        with self._lock_pools:
+            pool = self._pools.get(host)
+            if pool is None:
+                pool = self._pools[host] = KeepAlivePool(
+                    lambda: http.client.HTTPSConnection(host, timeout=self.timeout)
+                )
+        status, _, data = pool.request(method, path, body, headers, limit + 1)
+        return status, data
 
     def _get_token(self):
         # Input: cached token | Action: refresh if expired | Output: bearer token.

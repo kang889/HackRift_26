@@ -69,23 +69,55 @@ class NormalizedAudio:
     channels: int = 1
 
 
-def signal_level(pcm, limits):
-    """Energy heuristic only; it cannot distinguish speech from background noise."""
+def _levels_python(pcm, frame_size, threshold_power):
+    """Input: PCM + frame size + threshold | Action: pure-Python energy |
+    Output: (sample count, total power, active samples)."""
     samples = array.array("h")
     samples.frombytes(pcm)
     if sys.byteorder != "little":
         samples.byteswap()
     if not samples:
-        raise AudioError("empty_audio")
+        return 0, 0.0, 0
     power = sum(value * value for value in samples) / len(samples)
-    dbfs = 10 * math.log10(power / (32768**2)) if power else -math.inf
-    frame_size = SAMPLE_RATE // 50  # 20 ms
     active = 0
-    threshold_power = 32768**2 * 10 ** (limits.active_frame_dbfs / 10)
     for start in range(0, len(samples), frame_size):
         frame = samples[start : start + frame_size]
         if sum(value * value for value in frame) / len(frame) >= threshold_power:
             active += len(frame)
+    return len(samples), power, active
+
+
+def _levels_numpy(np, pcm, frame_size, threshold_power):
+    """Input: numpy + PCM + frame size + threshold | Action: same integer sums
+    vectorised | Output: (sample count, total power, active samples)."""
+    if len(pcm) % 2:
+        raise ValueError("bytes length not a multiple of item size")
+    squares = np.frombuffer(pcm, dtype="<i2").astype(np.int64) ** 2
+    if not squares.size:
+        return 0, 0.0, 0
+    power = int(squares.sum()) / squares.size
+    starts = np.arange(0, squares.size, frame_size)
+    sums = np.add.reduceat(squares, starts)
+    lengths = np.diff(np.append(starts, squares.size))
+    active = int(lengths[sums / lengths >= threshold_power].sum())
+    return int(squares.size), power, active
+
+
+def signal_level(pcm, limits):
+    """Energy heuristic only; it cannot distinguish speech from background noise."""
+    frame_size = SAMPLE_RATE // 50  # 20 ms
+    threshold_power = 32768**2 * 10 ** (limits.active_frame_dbfs / 10)
+    try:
+        import numpy as np  # Present in the AI images; R1's image falls back.
+    except ImportError:
+        np = None
+    if np is None:
+        count, power, active = _levels_python(pcm, frame_size, threshold_power)
+    else:
+        count, power, active = _levels_numpy(np, pcm, frame_size, threshold_power)
+    if not count:
+        raise AudioError("empty_audio")
+    dbfs = 10 * math.log10(power / (32768**2)) if power else -math.inf
     if dbfs < limits.silence_dbfs or active / SAMPLE_RATE < limits.min_active_seconds:
         raise AudioError("silent_or_too_quiet_audio")
     return dbfs
