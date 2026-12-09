@@ -46,6 +46,13 @@ def _public(error: AiServiceError):
     return ApiError(503, "inference_unavailable")
 
 
+def _rejects_confirmation(error: AiServiceError):
+    """Input: service error | Action: check if only the optional confirmation
+    spec was refused | Output: bool."""
+    detail = (error.body or {}).get("error") or {}
+    return error.status == 422 and "body.confirmation" in (detail.get("fields") or [])
+
+
 class Identifier:
     def __init__(self, client):
         self.client = client
@@ -176,13 +183,23 @@ class Inference:
             "language_source": session.source,
         }
         try:
-            result = self.client.infer_answer(
-                audio.data,
-                audio.content_type,
-                state,
-                _question(context),
-                confirmation=confirmation,
-            )
+            try:
+                result = self.client.infer_answer(
+                    audio.data,
+                    audio.content_type,
+                    state,
+                    _question(context),
+                    confirmation=confirmation,
+                )
+            except AiServiceError as exc:
+                if confirmation is None or not _rejects_confirmation(exc):
+                    raise
+                # An older deployed service lacks this optional field. Stop
+                # sending it; R1 then translates the confirmation itself.
+                self.prepares_confirmation = False
+                result = self.client.infer_answer(
+                    audio.data, audio.content_type, state, _question(context)
+                )
         except AiServiceError as exc:
             # A later stage failing keeps the transcript for manual correction.
             result = exc.body or {}

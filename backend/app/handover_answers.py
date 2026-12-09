@@ -39,7 +39,11 @@ def review_answers(session, survey):
         answers.append(
             {
                 "question_id": question.id,
-                "title": question.id.replace("_", " ").title(),
+                "title": (
+                    "Pain location and severity"
+                    if question.type == "pain_map"
+                    else question.id.replace("_", " ").title()
+                ),
                 "question": question.text["en"],
                 "status": status,
                 "has_fields": bool(values),

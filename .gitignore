@@ -41,6 +41,7 @@ Thumbs.db
 .vscode/
 .codex
 .kiro
+.agents
 
 # Local session database (health text)
 backend/data/

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { audioCopy } from "@/lib/audio-copy";
 import { debugEvent } from "@/lib/debug";
 import { createHttpApi, forgetSession, hasSavedSession } from "@/lib/http";
+import { intakeCopy } from "@/lib/intake-copy";
 import { languageFeedback } from "@/lib/language-feedback";
 import { createMockApi } from "@/lib/mock";
 import { createPromptAudioCache } from "@/lib/prompt-audio";
@@ -16,6 +17,7 @@ import {
   LANGUAGES,
   type PendingAction,
   type PendingAnswer,
+  type PainEntry,
   type Progress,
   type Question,
   type QuestionAction,
@@ -27,11 +29,18 @@ import { useLanguageRecorder } from "@/lib/use-language-recorder";
 import { ClipCheck } from "./ClipCheck";
 import { HoldToTalk } from "./HoldToTalk";
 import { Mascot } from "./mascot/Mascot";
+import { emptyPain, PainForm, PainSelection } from "./PainForm";
 import { PromptPlayer } from "./PromptPlayer";
 import { ReviewForm } from "./ReviewForm";
 
 type Screen =
-  "consent" | "language" | "question" | "confirm" | "done" | "stopped";
+  | "consent"
+  | "language"
+  | "respondent"
+  | "question"
+  | "confirm"
+  | "done"
+  | "stopped";
 type Notice = { tone: "saved" | "open"; text: string } | null;
 
 // NEXT_PUBLIC_MOCK=1 runs without a backend. Set NEXT_PUBLIC_DEMO=0 once real
@@ -117,6 +126,8 @@ export function Interview() {
   const [playing, setPlaying] = useState(false);
   const [followUp, setFollowUp] = useState<"clarify" | "retry" | null>(null);
   const [pending, setPending] = useState<PendingAnswer | null>(null);
+  const [pain, setPain] = useState<PainEntry>(emptyPain);
+  const [respondent, setRespondent] = useState<SessionView["respondent"]>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -172,12 +183,16 @@ export function Interview() {
   function restore(view: SessionView) {
     setProgress(view.progress);
     setPending(view.pending_answer);
+    setRespondent(view.respondent);
+    if (view.pending_answer?.pain_entry)
+      setPain(view.pending_answer.pain_entry);
     setTyping(null);
     setFollowUp(null);
     setNote("");
     if (view.language) setLanguage(view.language);
     if (view.status === "complete") setScreen("done");
     else if (view.status === "stopped") setScreen("stopped");
+    else if (view.needs_respondent) setScreen("respondent");
     else if (!view.question) setScreen("language");
     else {
       showQuestion(view.question);
@@ -248,6 +263,8 @@ export function Interview() {
   function apply(response: AnswerResponse) {
     setProgress(response.progress);
     setPending(response.pending_answer);
+    if (response.pending_answer?.pain_entry)
+      setPain(response.pending_answer.pain_entry);
     setTyping(null);
     setFollowUp(null);
     setNote("");
@@ -371,6 +388,8 @@ export function Interview() {
     setLanguageHint(null);
     setQuestion(null);
     setPending(null);
+    setPain(emptyPain);
+    setRespondent(null);
     setProgress(null);
     setTyping(null);
     setFollowUp(null);
@@ -396,6 +415,8 @@ export function Interview() {
   }
 
   const words = audioCopy(language);
+  const intake = intakeCopy(language);
+  const painQuestion = screen === "question" && question?.type === "pain_map";
   const recorderMessage =
     currentRecorder.error === "short"
       ? screen === "language"
@@ -482,7 +503,9 @@ export function Interview() {
           </div>
           {active && (
             <div className="flex gap-2">
-              {(screen === "question" || screen === "confirm") && (
+              {(screen === "respondent" ||
+                screen === "question" ||
+                screen === "confirm") && (
                 <button
                   type="button"
                   className="btn-quiet min-h-12 rounded-xl px-3 font-semibold"
@@ -506,7 +529,10 @@ export function Interview() {
         </div>
       </header>
 
-      <main className="screen" data-screen={screen}>
+      <main
+        className={`screen${painQuestion ? " intake-wide" : ""}`}
+        data-screen={painQuestion ? "pain" : screen}
+      >
         {active && screen !== "consent" && (
           <button
             type="button"
@@ -577,7 +603,7 @@ export function Interview() {
               disabled={busy || resumeFailed}
               onClick={() =>
                 call(
-                  () => client().createSession(),
+                  () => client().createSession(true),
                   () => setScreen("language"),
                 )
               }
@@ -630,15 +656,24 @@ export function Interview() {
                 Yes, use {nameOf(suggestion)}
               </button>
             )}
-            {talk}
-            <p className="text-muted">
-              Say a short phrase once Listening appears. We try after about 1–2
-              seconds of speech; keep holding and speaking if unsure. You can
-              release whenever you finish, or tap your language below.
-            </p>
-            <p className="text-muted">
-              Chinese example: <span lang="zh">我想用中文回答问题。</span>
-            </p>
+            {DEMO || MOCK ? (
+              <p className="text-muted">
+                Tap your language below. This demo does not analyze speech.
+              </p>
+            ) : (
+              <>
+                {talk}
+                <p className="text-muted">
+                  Say a short phrase once Listening appears. We try after about
+                  1–2 seconds of speech; keep holding and speaking if unsure.
+                  You can release whenever you finish, or tap your language
+                  below.
+                </p>
+                <p className="text-muted">
+                  Chinese example: <span lang="zh">我想用中文回答问题。</span>
+                </p>
+              </>
+            )}
             <div className="grid grid-cols-2 gap-2">
               {LANGUAGES.map((item) => (
                 <button
@@ -654,6 +689,38 @@ export function Interview() {
               ))}
             </div>
           </>
+        )}
+
+        {screen === "respondent" && (
+          <section className="intake-form" lang={language}>
+            <h1 tabIndex={-1} className="intake-heading">
+              {intake.who}
+            </h1>
+            <button
+              type="button"
+              className="btn btn-action"
+              disabled={busy}
+              onClick={() =>
+                void call(() => client().selectRespondent("patient"), restore)
+              }
+            >
+              {intake.patient}
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              aria-describedby="relay-hint"
+              disabled={busy}
+              onClick={() =>
+                void call(() => client().selectRespondent("helper"), restore)
+              }
+            >
+              {intake.helper}
+            </button>
+            <p id="relay-hint" className="text-muted leading-relaxed">
+              {intake.relay}
+            </p>
+          </section>
         )}
 
         {screen === "question" && question && (
@@ -685,18 +752,34 @@ export function Interview() {
               disabled={busy || recorder.status !== "idle"}
               onPlaying={setPlaying}
             />
-            <div className="mt-auto flex flex-col gap-3">
-              {talk}
-              <SmallButtons<QuestionAction>
-                items={[
-                  ["unresolved", "Not sure"],
-                  ["skip", "Skip"],
-                  ["decline", "Decline"],
-                ]}
-                disabled={busy}
-                onPick={decideQuestion}
+            {question.type === "pain_map" ? (
+              <PainForm
+                language={language}
+                entry={pain}
+                onChange={setPain}
+                busy={busy}
+                onSubmit={() =>
+                  void call(
+                    () => client().submitPain(question.revision, pain),
+                    apply,
+                  )
+                }
+                onSkip={() => decideQuestion("skip")}
               />
-            </div>
+            ) : (
+              <div className="mt-auto flex flex-col gap-3">
+                {talk}
+                <SmallButtons<QuestionAction>
+                  items={[
+                    ["unresolved", "Not sure"],
+                    ["skip", "Skip"],
+                    ["decline", "Decline"],
+                  ]}
+                  disabled={busy}
+                  onPick={decideQuestion}
+                />
+              </div>
+            )}
           </>
         )}
 
@@ -713,10 +796,21 @@ export function Interview() {
               >
                 {pending.confirmation_text}
               </h1>
-              <p lang={language} className="text-muted mt-3 break-words">
-                What was heard: {pending.native_transcript}
-              </p>
-              {DEMO && clip && !playing && <ClipCheck audio={clip} />}
+              {pending.pain_entry ? (
+                <PainSelection entry={pending.pain_entry} language={language} />
+              ) : (
+                <p lang={language} className="text-muted mt-3 break-words">
+                  What was heard: {pending.native_transcript}
+                </p>
+              )}
+              {respondent === "helper" && (
+                <p lang={language} className="mt-3 text-muted">
+                  {intake.relay}
+                </p>
+              )}
+              {!pending.pain_entry && DEMO && clip && !playing && (
+                <ClipCheck audio={clip} />
+              )}
             </section>
             {promptLanguage !== language && (
               <p role="status" className="text-amber">
@@ -741,7 +835,7 @@ export function Interview() {
                   disabled={busy}
                   onClick={() => decide("confirm")}
                 >
-                  Confirm
+                  {pending.pain_entry ? intake.confirm : "Confirm"}
                 </button>
                 <button
                   type="button"
@@ -749,16 +843,18 @@ export function Interview() {
                   disabled={busy}
                   onClick={() => decide("reject")}
                 >
-                  Say again
+                  {pending.pain_entry ? intake.edit : "Say again"}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={() => setTyping("")}
-                >
-                  Type
-                </button>
+                {!pending.pain_entry && (
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    disabled={busy}
+                    onClick={() => setTyping("")}
+                  >
+                    Type
+                  </button>
+                )}
                 <SmallButtons<PendingAction>
                   items={[
                     ["unsure", "Not sure"],

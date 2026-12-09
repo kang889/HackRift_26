@@ -20,6 +20,7 @@ from app import ai, demo
 from app.audio import AudioError, AudioPreprocessor
 from app.inference.tts import AzureTtsAdapter
 from app.inference.types import InferenceFailure
+from app.intake import intake_survey
 from app.language_id import (
     InvalidLanguage,
     LanguageConflict,
@@ -44,12 +45,27 @@ RequestId = Annotated[str, Field(min_length=1, max_length=128)]
 class CreateSession(BaseModel):
     survey_id: str
     consent: Literal[True]
+    survey_version: str | None = None
 
 
 class ConfirmLanguage(BaseModel):
     language: str
     expected_language_revision: int | None = None
     source: Literal["detected", "manual"] = "detected"
+
+
+class RespondentChoice(BaseModel):
+    respondent: Literal["patient", "helper"]
+    language_revision: Annotated[int, Field(ge=1, strict=True)]
+
+
+class PainEntry(BaseModel):
+    question_revision: Annotated[int, Field(ge=1, strict=True)]
+    request_id: RequestId
+    regions: Annotated[list[str], Field(max_length=41)]
+    location_unknown: Annotated[bool, Field(strict=True)]
+    severity: Annotated[int, Field(ge=0, le=10, strict=True)] | None
+    severity_unknown: Annotated[bool, Field(strict=True)]
 
 
 class Decision(BaseModel):
@@ -137,8 +153,18 @@ def create_app(
 ):
     app = FastAPI(title="Voice Survey API")
     app.add_middleware(BodyLimit)
-    engine = Engine(survey or load_survey(), store, inference)
-    summarizer = summarizer or make_summarizer(engine.survey)
+    base_survey = survey or load_survey()
+    engine = Engine(
+        base_survey,
+        store,
+        inference,
+        intake=intake_survey(base_survey) if survey is None else None,
+    )
+    if summarizer is None:
+
+        def summarizer(session):
+            return make_summarizer(engine.survey_for(session))(session)
+
     preprocessor = preprocessor or AudioPreprocessor()
     tts = tts or AzureTtsAdapter()
     languages = SessionLanguageService(preprocessor, identifier, engine)
@@ -208,7 +234,7 @@ def create_app(
 
     @app.post("/sessions", dependencies=[Depends(proxy)])
     def create_session(body: CreateSession):
-        session = engine.create_session(body.survey_id)
+        session = engine.create_session(body.survey_id, body.survey_version)
         # Start the gateway, language-ID model and GPU while the patient reads
         # the first screen, so detection and the first answer avoid cold starts.
         warm_gpu(language_id=True)
@@ -222,7 +248,7 @@ def create_app(
     def review_session(session_id: Patient, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with engine.store.transaction(session_id) as session:
-            return build_review(session, engine.survey)
+            return build_review(session, engine.survey_for(session))
 
     @app.post("/sessions/{session_id}/detect-language")
     def detect_language(session_id: Patient, audio: Annotated[UploadFile, File()]):
@@ -255,6 +281,20 @@ def create_app(
             "language_revision": state.revision,
             "question": engine.view(session_id)["question"],
         }
+
+    @app.post("/sessions/{session_id}/respondent")
+    def select_respondent(session_id: Patient, body: RespondentChoice):
+        engine.select_respondent(session_id, body.respondent, body.language_revision)
+        return engine.view(session_id)
+
+    @app.post("/sessions/{session_id}/pain")
+    def submit_pain(session_id: Patient, body: PainEntry):
+        return engine.submit_pain(
+            session_id,
+            body.question_revision,
+            body.request_id,
+            body.model_dump(exclude={"question_revision", "request_id"}),
+        )
 
     @app.post("/sessions/{session_id}/answers")
     def answer(
@@ -370,7 +410,7 @@ def create_app(
         response.headers["Cache-Control"] = "no-store"
         return interview_page(
             engine.store,
-            engine.survey,
+            engine.survey_for,
             max(0, offset),
             max(1, min(limit, 100)),
             attention_only,
@@ -380,7 +420,7 @@ def create_app(
     def review_interview(session_id: str, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with engine.store.transaction(session_id) as session:
-            return staff_review(session, engine.survey)
+            return staff_review(session, engine.survey_for(session))
 
     @app.get("/admin/responses", dependencies=[Depends(admin)])
     def responses(offset: int = 0, limit: int = 20):

@@ -9,8 +9,10 @@ import type {
   AnswerResponse,
   Api,
   Language,
+  PainEntry,
   PendingAnswer,
   Question,
+  Respondent,
 } from "./types";
 
 const QUESTIONS: {
@@ -44,7 +46,10 @@ const QUESTIONS: {
   },
 ];
 
-export function createMockApi(delayMs = 700): Api {
+export function createMockApi(delayMs = 700) {
+  let questions = QUESTIONS;
+  let intake = false;
+  let respondent: Respondent | null = null;
   let index = 0;
   let revision = 0;
   let pending: PendingAnswer | null = null;
@@ -55,7 +60,7 @@ export function createMockApi(delayMs = 700): Api {
   const recorded = new Map<string, ReviewAnswer>();
 
   function reviewAnswer(i: number, status: ReviewStatus): ReviewAnswer {
-    const q = QUESTIONS[i];
+    const q = questions[i];
     const transcript =
       pending?.question_id === q.id && !["skipped", "declined"].includes(status)
         ? pending.native_transcript
@@ -65,21 +70,49 @@ export function createMockApi(delayMs = 700): Api {
       title: q.id.replaceAll("_", " "),
       question: q.text,
       status,
-      fields: [
-        {
-          name: "answer",
-          label: "Demo answer",
-          assertion: transcript ? "present" : "insufficient_detail",
-          value: transcript,
-          evidence: transcript ?? "",
-        },
-      ],
+      fields: pending?.pain_entry
+        ? [
+            {
+              name: "pain_location",
+              label: "Pain location",
+              assertion: pending.pain_entry.location_unknown
+                ? "unknown"
+                : pending.pain_entry.regions.length
+                  ? "present"
+                  : "absent",
+              value:
+                pending.pain_entry.regions.join(", ").replaceAll("_", " ") ||
+                null,
+              evidence: "",
+            },
+            {
+              name: "pain_severity",
+              label: "Pain severity",
+              assertion: pending.pain_entry.severity_unknown
+                ? "unknown"
+                : "present",
+              value:
+                pending.pain_entry.severity === null
+                  ? null
+                  : `${pending.pain_entry.severity}/10`,
+              evidence: "",
+            },
+          ]
+        : [
+            {
+              name: "answer",
+              label: "Demo answer",
+              assertion: transcript ? "present" : "insufficient_detail",
+              value: transcript,
+              evidence: transcript ?? "",
+            },
+          ],
       transcript,
       english_translation: transcript,
       source_language: language,
       contributor: {
         source: "patient",
-        entered_by: "patient",
+        entered_by: respondent ?? "patient",
         relationship: null,
       },
       uncertainty: { explicit: status === "unsure", evidence: "" },
@@ -93,7 +126,7 @@ export function createMockApi(delayMs = 700): Api {
   }
 
   function remember(status: ReviewStatus) {
-    recorded.set(QUESTIONS[index].id, {
+    recorded.set(questions[index].id, {
       ...reviewAnswer(index, status),
       decided_at: new Date().toISOString(),
     });
@@ -107,8 +140,8 @@ export function createMockApi(delayMs = 700): Api {
   });
 
   function question(): Question | null {
-    const q = QUESTIONS[index];
-    if (!q) return null;
+    const q = questions[index];
+    if (!q || (intake && !respondent)) return null;
     const draft = q.drafts?.[language];
     const reply = draft
       ? { text: draft, language, prompt_id: "mock" }
@@ -116,7 +149,7 @@ export function createMockApi(delayMs = 700): Api {
     return {
       id: q.id,
       text: reply.text,
-      type: "free_text",
+      type: q.id === "pain_location_severity" ? "pain_map" : "free_text",
       reply,
       revision,
     };
@@ -131,7 +164,7 @@ export function createMockApi(delayMs = 700): Api {
       status,
       reply: english(text),
       next_question: advanced ? question() : null,
-      progress: { answered: index, total: QUESTIONS.length },
+      progress: { answered: index, total: questions.length },
       pending_answer: pending,
       question_revision: revision,
     };
@@ -142,17 +175,21 @@ export function createMockApi(delayMs = 700): Api {
     revision += 1;
     pending = null;
     clarified = false;
-    return respond(status, QUESTIONS[index]?.text ?? "Thank you.", true);
+    return respond(status, questions[index]?.text ?? "Thank you.", true);
   }
 
-  function draft(transcript: string) {
+  function draft(transcript: string, pain?: PainEntry) {
     revision += 1;
     pending = {
       id: pending?.id ?? `pending-${index}-${revision}`,
       revision: (pending?.revision ?? 0) + 1,
-      question_id: QUESTIONS[index].id,
+      question_id: questions[index].id,
       native_transcript: transcript,
       confirmation_text: `I understood: “${transcript}” Is that correct?`,
+      ...(pain && {
+        pain_entry: pain,
+        confirmation_text: "Check your selections",
+      }),
     };
     return respond("pending_confirmation", pending.confirmation_text);
   }
@@ -163,13 +200,40 @@ export function createMockApi(delayMs = 700): Api {
     }
   }
 
+  function view() {
+    return {
+      status: (stopped
+        ? "stopped"
+        : questions[index]
+          ? "active"
+          : "complete") as "stopped" | "active" | "complete",
+      language,
+      question: question(),
+      pending_answer: pending,
+      progress: { answered: index, total: questions.length },
+      reply: question()?.reply ?? null,
+      ...(intake && { respondent, needs_respondent: !respondent }),
+    };
+  }
+
   return {
-    async createSession() {
+    async createSession(useIntake = false) {
       await wait();
+      intake = useIntake;
+      if (intake)
+        questions = [
+          QUESTIONS[0],
+          { id: "onset", text: "When did this start?" },
+          {
+            id: "pain_location_severity",
+            text: "Where does it hurt, and how severe is the pain?",
+          },
+          ...QUESTIONS.slice(1),
+        ];
     },
     async detectLanguage() {
       await wait();
-      return { language: "en" };
+      return { language: null, needs_manual_selection: true };
     },
     async confirmLanguage(chosen) {
       await wait();
@@ -178,9 +242,22 @@ export function createMockApi(delayMs = 700): Api {
       revision += 1;
       return { question: question()! };
     },
-    async answer(questionId) {
+    async selectRespondent(chosen) {
       await wait();
-      const q = QUESTIONS[index];
+      respondent = chosen;
+      revision += 1;
+      return view();
+    },
+    async submitPain(rev, entry) {
+      await wait();
+      if (question()?.type !== "pain_map" || revision !== rev || pending)
+        throw new Error("stale_question");
+      return draft("", entry);
+    },
+    async answer(questionId, audio) {
+      await wait();
+      if (!audio.size) throw new Error("empty_audio");
+      const q = questions[index];
       if (q?.id !== questionId) throw new Error("stale_question");
       if (q.clarification && !clarified) {
         clarified = true;
@@ -217,7 +294,7 @@ export function createMockApi(delayMs = 700): Api {
     },
     async decideQuestion(questionId, rev, action) {
       await wait();
-      if (QUESTIONS[index]?.id !== questionId || rev !== revision) {
+      if (questions[index]?.id !== questionId || rev !== revision) {
         throw new Error("stale_question");
       }
       remember(
@@ -230,21 +307,14 @@ export function createMockApi(delayMs = 700): Api {
       return advance(action === "unresolved" ? "unresolved" : "saved");
     },
     async view() {
-      return {
-        status: stopped ? "stopped" : QUESTIONS[index] ? "active" : "complete",
-        language,
-        question: question(),
-        pending_answer: pending,
-        progress: { answered: index, total: QUESTIONS.length },
-        reply: question()?.reply ?? null,
-      };
+      return view();
     },
     async promptAudio() {
       throw new Error("mock_has_no_audio");
     },
     async review() {
       await wait();
-      const answers = QUESTIONS.map(
+      const answers = questions.map(
         (q, i) =>
           recorded.get(q.id) ??
           reviewAnswer(
@@ -260,12 +330,13 @@ export function createMockApi(delayMs = 700): Api {
       );
       return {
         session_id: "browser-demo",
-        status: stopped ? "stopped" : QUESTIONS[index] ? "active" : "complete",
+        status: stopped ? "stopped" : questions[index] ? "active" : "complete",
         language,
         created_at: createdAt,
         completed_at: null,
         survey_version: "browser-demo",
         clinically_reviewed: false,
+        respondent,
         answers,
         not_asked: [],
         summary_en:
@@ -281,5 +352,5 @@ export function createMockApi(delayMs = 700): Api {
     async stop() {
       stopped = true;
     },
-  };
+  } satisfies Api;
 }

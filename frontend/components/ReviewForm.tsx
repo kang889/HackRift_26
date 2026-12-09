@@ -55,7 +55,9 @@ export function AnswerCard({
         <span
           className={`review-badge ${confirmed ? "bg-green/10 text-green" : "bg-amber/10 text-amber"}`}
         >
-          {REVIEW_LABELS[answer.status]}
+          {confirmed && answer.contributor.entered_by === "helper"
+            ? "Confirmed by helper"
+            : REVIEW_LABELS[answer.status]}
         </span>
       </div>
       <p className="text-muted mt-4 text-sm leading-relaxed">
@@ -114,8 +116,8 @@ export function AnswerCard({
       )}
       <div className="text-muted mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs leading-relaxed">
         <span>
-          {answer.contributor.source === "helper"
-            ? `Reported by helper${answer.contributor.relationship ? ` (${answer.contributor.relationship})` : ""}`
+          {answer.contributor.entered_by === "helper"
+            ? `Patient answer relayed by helper${answer.contributor.relationship ? ` (${answer.contributor.relationship})` : ""}`
             : "Patient interview"}
           {answer.decided_at ? ` · ${time(answer.decided_at)}` : ""}
         </span>
@@ -319,7 +321,10 @@ export function ReviewForm({
               {[
                 {
                   value: `${confirmed}/${review.answers.length}`,
-                  label: "Patient confirmed",
+                  label:
+                    review.respondent === "helper"
+                      ? "Confirmed by helper"
+                      : "Patient confirmed",
                   color: "text-green",
                 },
                 {
@@ -358,6 +363,16 @@ export function ReviewForm({
                     This interview
                   </p>
                   <dl className="mt-4 space-y-4 text-sm">
+                    {review.respondent && (
+                      <div>
+                        <dt className="text-muted text-xs">Answered by</dt>
+                        <dd className="mt-1 font-semibold">
+                          {review.respondent === "helper"
+                            ? "Helper relaying patient answers"
+                            : "Patient"}
+                        </dd>
+                      </div>
+                    )}
                     <div>
                       <dt className="text-muted text-xs">Session language</dt>
                       <dd className="mt-1 font-semibold">{lang}</dd>

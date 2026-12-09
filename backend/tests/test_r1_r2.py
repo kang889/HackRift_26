@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from app import ai
 from app.inference.types import InferenceFailure
 from app.main import create_app
-from app.service.client import AiServiceClient
+from app.service.client import AiServiceClient, AiServiceError
 from tests.test_ai_service import TOKEN, Harness, interpretation, wav_bytes
 
 
@@ -122,6 +122,31 @@ class R1WithR2Tests(unittest.TestCase):
         english = self.r2.translator.to_native.call_args.args[0]
         self.assertIn("penicillin", english)
         self.assertEqual(self.r2.translator.to_native.call_args.args[1], "zh")
+
+    def test_service_without_confirmation_support_still_answers(self):
+        # Regression: an older deployment refused body.confirmation with 422,
+        # so every non-English answer failed.
+        self.post("/confirm-language", json={"language": "zh"})
+        self.skip_to_allergies()
+        self.r2.qwen.interpret.return_value = interpretation()
+        real = self.client.infer_answer
+        calls = []
+
+        def old_service(*args, confirmation=None, **kwargs):
+            calls.append(confirmation)
+            if confirmation is not None:
+                body = {"error": {"code": "invalid_request",
+                                  "fields": ["body.confirmation"]}}
+                raise AiServiceError(422, "invalid_request", "request", False, "r", body)
+            return real(*args, **kwargs)
+
+        with patch.object(self.client, "infer_answer", side_effect=old_service):
+            draft = self.upload("1", "allergies").json()
+        self.assertEqual(draft["status"], "pending_confirmation", draft)
+        self.assertEqual(draft["reply"]["language"], "zh")
+        self.assertIn("青霉素", draft["pending_answer"]["native_transcript"])
+        self.assertIsNotNone(calls[0])
+        self.assertIsNone(calls[1])
 
     def test_back_translation_failure_in_answer_call_falls_back_to_r1(self):
         self.post("/confirm-language", json={"language": "zh"})

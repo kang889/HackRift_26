@@ -60,7 +60,7 @@ def staff_review(session, survey):
     return review
 
 
-def interview_page(store, survey, offset, limit, attention_only):
+def interview_page(store, survey_for, offset, limit, attention_only):
     # Apply the queue filter before pagination so each page contains matching cases.
     start = 0 if attention_only else offset
     skip = offset if attention_only else 0
@@ -69,7 +69,7 @@ def interview_page(store, survey, offset, limit, attention_only):
     while len(rows) <= limit:
         sessions = store.page(start, batch_size)
         for session in sessions:
-            answers = review_answers(session, survey)
+            answers = review_answers(session, survey_for(session))
             flags = list(
                 dict.fromkeys(
                     flag for a in answers for flag in review_flags(a, session.status)

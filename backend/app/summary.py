@@ -26,6 +26,9 @@ DECISIONS = {
 def _answer_text(answer):
     status = answer["status"]
     text = DECISIONS[status]
+    contributor = answer["contributor"]
+    if status == "patient_confirmed" and contributor["entered_by"] == "helper":
+        text = "Relayed and confirmed by helper"
     if answer["has_fields"]:
         parts = []
         for field in answer["fields"]:
@@ -45,7 +48,6 @@ def _answer_text(answer):
             text += f" (unconfirmed source, {language}): " + json.dumps(
                 excerpt, ensure_ascii=False
             )
-    contributor = answer["contributor"]
     if contributor["entered_by"] == "helper":
         text += (
             f" [patient-reported, entered by {contributor['relationship'] or 'helper'}]"
@@ -87,6 +89,10 @@ def _helper_text(account):
 
 def format_summary(session, survey, answers):
     lines = [f"Interview status: {session.status}"]
+    if session.respondent == "helper":
+        lines.append("Answered by: Helper relaying the patient's answers.")
+    elif session.respondent == "patient":
+        lines.append("Answered by: Patient.")
     if not survey.reviewed:
         lines.append("Questionnaire NOT clinically reviewed. Prototype only.")
     for answer in answers:

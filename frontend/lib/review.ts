@@ -1,4 +1,4 @@
-import type { Language } from "./types.ts";
+import type { Language, Respondent } from "./types.ts";
 
 export type ReviewStatus =
   | "patient_confirmed"
@@ -56,6 +56,7 @@ export type SessionReview = {
   created_at: string;
   completed_at: string | null;
   survey_version: string;
+  respondent?: Respondent | null;
   clinically_reviewed: boolean;
   answers: ReviewAnswer[];
   not_asked: string[];

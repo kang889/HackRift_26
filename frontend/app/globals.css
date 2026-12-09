@@ -24,6 +24,7 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-lavender);
   outline-offset: 3px;
+  scroll-margin-block-start: 6rem;
 }
 
 @layer components {
@@ -31,7 +32,7 @@ body {
     @apply mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-4;
   }
   .btn {
-    @apply min-h-14 w-full rounded-2xl px-4 py-3 text-lg font-semibold disabled:opacity-50;
+    @apply min-h-14 w-full cursor-pointer rounded-2xl px-4 py-3 text-lg font-semibold leading-snug disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-action {
     @apply bg-teal text-navy;
@@ -54,6 +55,87 @@ body {
       var(--color-lavender)
     );
     box-shadow: 0 0 48px 8px rgb(184 166 255 / 45%);
+  }
+}
+
+@layer components {
+  .intake-heading {
+    @apply text-balance text-3xl leading-tight font-bold;
+  }
+  .intake-form,
+  .intake-grid {
+    @apply grid min-w-0 gap-4;
+  }
+  .intake-panel {
+    @apply grid min-w-0 content-start gap-3 rounded-2xl border border-muted/40 bg-surface px-4 pb-4;
+  }
+  .intake-panel legend {
+    @apply max-w-full px-2 text-lg leading-snug font-semibold;
+  }
+  .intake-option,
+  .intake-rating > span,
+  .intake-disclosure {
+    @apply min-h-14 cursor-pointer rounded-xl border border-muted/60 bg-navy px-3 py-3 leading-snug font-semibold text-ink;
+  }
+  .intake-option[aria-pressed="true"],
+  .intake-rating input:checked + span {
+    @apply border-teal bg-teal text-navy;
+  }
+  .intake-rating {
+    @apply relative min-w-0;
+  }
+  .intake-rating > span {
+    @apply grid place-items-center px-1 tabular-nums;
+  }
+  .intake-rating input:checked + span {
+    box-shadow: inset 0 0 0 2px var(--color-navy);
+  }
+  .intake-rating input:focus-visible + span {
+    outline: 3px solid var(--color-lavender);
+    outline-offset: 3px;
+  }
+  .intake-map {
+    @apply rounded-xl border border-muted/40 bg-navy;
+  }
+  .intake-map path {
+    @apply cursor-pointer;
+    fill: var(--color-surface);
+    stroke: var(--color-muted);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+  .intake-map path[data-selected="true"] {
+    fill: var(--color-teal);
+    stroke: var(--color-navy);
+  }
+  .intake-panel:disabled {
+    opacity: 0.65;
+  }
+  .intake-panel:disabled svg {
+    pointer-events: none;
+  }
+  [data-screen="pain"] .mascot,
+  [data-screen="respondent"] .mascot {
+    @apply size-24;
+  }
+  @media (min-width: 48rem) {
+    .intake-wide {
+      @apply max-w-3xl;
+    }
+    .intake-grid {
+      @apply grid-cols-2 items-start gap-6;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intake-option,
+  .intake-rating > span,
+  .intake-map path {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      fill 120ms ease;
   }
 }
 

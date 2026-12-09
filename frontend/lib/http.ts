@@ -160,14 +160,18 @@ export function createHttpApi(): Api {
   }
 
   return {
-    async createSession() {
+    async createSession(intake = false) {
       session = null;
       store(null);
       unfinished.clear();
       const response = await fetchOk("sessions", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ survey_id: "patient_history", consent: true }),
+        body: JSON.stringify({
+          survey_id: "patient_history",
+          consent: true,
+          ...(intake && { survey_version: "0.3-draft" }),
+        }),
       });
       const made = await response.json();
       session = { id: made.session_id, token: made.session_token };
@@ -182,6 +186,12 @@ export function createHttpApi(): Api {
         source: "manual",
         expected_language_revision: languageRevision,
       }),
+    selectRespondent: (respondent) =>
+      send("/respondent", { respondent, language_revision: languageRevision }),
+    submitPain: (question_revision, entry) =>
+      once(`pain|${question_revision}|${JSON.stringify(entry)}`, (request_id) =>
+        send("/pain", { ...entry, question_revision, request_id }),
+      ),
     answer: (questionId, audio) =>
       once(`answer|${questionId}|${audioId(audio)}`, (request_id) =>
         send(

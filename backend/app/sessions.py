@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 
 from app.confirmation import answer_summary, fill
 from app.inference.types import InferenceFailure
+from app.intake import INTAKE_VERSION, PAIN_CHECK, PAIN_ID, pain_fields
 from app.language_id import LanguageConflict, SessionLanguageState
 from app.survey import Survey, merge_fields
 
@@ -102,6 +103,7 @@ class Session:
     created_at: str = field(default_factory=_now)
     completed_at: str | None = None
     helper_accounts: dict = field(default_factory=dict)
+    respondent: str | None = None
 
 
 class MemoryStore:
@@ -136,21 +138,23 @@ class MemoryStore:
 
 
 class Engine:
-    def __init__(self, survey: Survey, store=None, inference=None):
+    def __init__(self, survey: Survey, store=None, inference=None, *, intake=None):
         self.survey = survey
+        self.intake = intake
         self.store = store or MemoryStore()
         self.inference = inference  # R2 ProvisionalInferenceService or None.
         self._gpu = threading.Lock()  # One inference at a time; others get 429.
 
     # --- sessions and authorisation ---
 
-    def create_session(self, survey_id):
+    def create_session(self, survey_id, version=None):
         if survey_id != self.survey.id:
             raise ApiError(422, "unknown_survey")
+        survey = self.intake if version == INTAKE_VERSION else self.survey
+        if survey is None or (version is not None and survey.version != version):
+            raise ApiError(422, "unknown_survey_version")
         token = secrets.token_urlsafe(32)
-        session = Session(
-            str(uuid.uuid4()), _hash(token), self.survey.id, self.survey.version
-        )
+        session = Session(str(uuid.uuid4()), _hash(token), survey.id, survey.version)
         self.store.create(session)
         return {"session_id": session.id, "session_token": token}
 
@@ -183,16 +187,44 @@ class Engine:
             # Nothing rendered in the old language may be confirmed later.
             s.pending = s.partial = None
             s.prompts = {}
-            self._ask(s)
+            if not self._needs_respondent(s):
+                self._ask(s)
             return SessionLanguageState(s.id, language, s.language_revision, source)
 
     # --- views ---
 
+    def survey_for(self, s):
+        if self.intake and s.survey_version == self.intake.version:
+            return self.intake
+        return self.survey
+
+    def _needs_respondent(self, s):
+        return s.survey_version == INTAKE_VERSION and s.respondent is None
+
+    @staticmethod
+    def _contributor(s):
+        if s.respondent == "helper":
+            return {"source": "patient", "entered_by": "helper", "relationship": None}
+        return PATIENT_ENTRY
+
+    def select_respondent(self, session_id, respondent, language_revision):
+        with self.store.transaction(session_id) as s:
+            self._require_active(s)
+            if s.survey_version != INTAKE_VERSION or s.language is None:
+                raise ApiError(409, "respondent_selection_unavailable")
+            if s.language_revision != language_revision:
+                raise ApiError(409, "stale_language_revision")
+            if s.respondent is not None and s.respondent != respondent:
+                raise ApiError(409, "respondent_already_selected")
+            if s.respondent is None:
+                s.respondent = respondent
+                self._ask(s)
+
     def _question(self, s):
-        return self.survey.questions[s.current_index]
+        return self.survey_for(s).questions[s.current_index]
 
     def _progress(self, s):
-        return {"answered": s.current_index, "total": len(self.survey.questions)}
+        return {"answered": s.current_index, "total": len(self.survey_for(s).questions)}
 
     def _set_reply(self, s, text, language, kind):
         prompt_id = uuid.uuid4().hex
@@ -223,7 +255,7 @@ class Engine:
         )
 
     def question_view(self, s):
-        if s.status != "active" or s.language is None:
+        if s.status != "active" or s.language is None or self._needs_respondent(s):
             return None
         q = self._question(s)
         return {
@@ -245,6 +277,18 @@ class Engine:
                 "reply": s.reply,
                 "pending_answer": s.pending,
                 "helper_accounts": s.helper_accounts,
+                **(
+                    {
+                        "respondent": s.respondent,
+                        "needs_respondent": bool(
+                            s.status == "active"
+                            and s.language
+                            and self._needs_respondent(s)
+                        ),
+                    }
+                    if s.survey_version == INTAKE_VERSION
+                    else {}
+                ),
             }
 
     def _response(self, s, status, *, next_question=None, answer_en=None, state=None):
@@ -269,6 +313,8 @@ class Engine:
         self._require_active(s)
         if s.language is None:
             raise ApiError(409, "language_not_confirmed")
+        if self._needs_respondent(s):
+            raise ApiError(409, "respondent_not_selected")
         if self._question(s).id != question_id:
             raise ApiError(409, "stale_question")
 
@@ -319,6 +365,10 @@ class Engine:
 
         def check(s):
             self._require_question(s, question_id)
+            if question_id == PAIN_ID:
+                raise ApiError(422, "use_pain_form")
+            if s.respondent and contributor and contributor != self._contributor(s):
+                raise ApiError(409, "answer_contributor_changed")
             if s.pending or pending_id:
                 self._require_pending(s, pending_id, revision)
             previous = s.partial or s.pending or {}
@@ -361,7 +411,9 @@ class Engine:
                 if (s.language_revision, s.question_revision) != before:
                     raise ApiError(409, "stale_question")
                 previous = s.partial or s.pending or {}
-                reporter = contributor or previous.get("contributor") or PATIENT_ENTRY
+                reporter = (
+                    contributor or previous.get("contributor") or self._contributor(s)
+                )
                 response = self._apply_result(s, result)
                 draft = (
                     s.pending
@@ -451,7 +503,18 @@ class Engine:
             ),
         }
 
-    def _present(self, s, native, english, fields, uncertainty, issues, prepared=None):
+    def _present(
+        self,
+        s,
+        native,
+        english,
+        fields,
+        uncertainty,
+        issues,
+        prepared=None,
+        *,
+        direct_entry=None,
+    ):
         """Input: interpretation (+ optional service back-translation) | Action:
         stage a pending answer and its confirmation | Output: public response."""
         q = self._question(s)
@@ -463,7 +526,9 @@ class Engine:
         text, language = self.survey.message("confirm", "en")
         text = fill(text, answer_en or english or native)
         translator = getattr(self.inference, "translator", None)
-        if (
+        if direct_entry is not None:
+            text, language = self.survey.localized(PAIN_CHECK, s.language)
+        elif (
             language != s.language
             and prepared
             and prepared.get("english") == text
@@ -483,7 +548,7 @@ class Engine:
             "id": previous["id"] if previous else uuid.uuid4().hex,
             "revision": previous["revision"] + 1 if previous else 1,
             "question_id": q.id,
-            "contributor": (previous or {}).get("contributor") or PATIENT_ENTRY,
+            "contributor": (previous or {}).get("contributor") or self._contributor(s),
             "source_language": s.language,
             "native_transcript": native,
             "english_translation": english,
@@ -496,10 +561,39 @@ class Engine:
             "confirmation_state": "pending",
             "validation_issues": issues,
         }
+        if direct_entry is not None:
+            s.pending["pain_entry"] = direct_entry
         self._set_reply(s, text, language, "confirmation")
         return self._response(s, "pending_confirmation", answer_en=answer_en)
 
     # --- patient decisions ---
+
+    def submit_pain(self, session_id, question_revision, request_id, entry):
+        try:
+            fields = pain_fields(**entry)
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        fingerprint = _hash(
+            f"pain|{question_revision}|{json.dumps(entry, sort_keys=True)}"
+        )
+        with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
+            self._require_question(s, PAIN_ID)
+            if s.question_revision != question_revision or s.pending:
+                raise ApiError(409, "stale_question")
+            # Structured patient selections are already interpreted. They enter
+            # the same revisioned confirmation transaction as voice drafts.
+            response = self._present(
+                s,
+                "",
+                "",
+                fields,
+                {"explicit": False, "evidence": ""},
+                [],
+                direct_entry=entry,
+            )
+            return self._remember(s, request_id, fingerprint, response)
 
     def decide(self, session_id, pending_id, revision, request_id, action):
         if action not in DECISIONS:
@@ -550,7 +644,8 @@ class Engine:
         draft = keep["provisional_interpretation"] if keep else {}
         s.answers[q.id] = {
             "question_id": q.id,
-            "contributor": (p or s.partial or {}).get("contributor") or PATIENT_ENTRY,
+            "contributor": (p or s.partial or {}).get("contributor")
+            or self._contributor(s),
             "source_language": s.language,
             "language_revision": s.language_revision,
             "request_id": request_id,
@@ -574,7 +669,7 @@ class Engine:
         s.pending = s.partial = None
         s.clarification_count = s.retries = 0
         s.current_index += 1
-        if s.current_index >= len(self.survey.questions):
+        if s.current_index >= len(self.survey_for(s).questions):
             s.status, s.completed_at = "complete", _now()
             s.question_revision += 1
             self._say(s, "complete")
@@ -609,6 +704,8 @@ class Engine:
                 return replay
             self._require_pending(s, pending_id, revision)
             p, q, language = copy.deepcopy(s.pending), self._question(s), s.language
+            if p.get("pain_entry") is not None:
+                raise ApiError(422, "use_pain_form")
         draft = p["provisional_interpretation"]
         native, english = p["native_transcript"], p["english_translation"]
         fields, uncertainty = draft["fields"], draft["uncertainty"]
@@ -664,7 +761,7 @@ class Engine:
             if replay := self._replay(s, request_id, fingerprint):
                 return replay
             self._require_active(s)
-            if question_id not in {q.id for q in self.survey.questions}:
+            if question_id not in {q.id for q in self.survey_for(s).questions}:
                 raise ApiError(422, "unknown_question")
         # Translate once on intake. A timeout leaves the original available,
         # and stopping the interview never waits for this provider call.

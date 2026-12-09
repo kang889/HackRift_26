@@ -5,7 +5,7 @@ const ALLOWED = [
   `sessions`,
   `sessions/${ID}`,
   `sessions/${ID}/review`,
-  `sessions/${ID}/(detect-language|confirm-language|answers|stop)`,
+  `sessions/${ID}/(detect-language|confirm-language|respondent|pain|answers|stop)`,
   `sessions/${ID}/answers/${ID}/(confirm|corrections)`,
   `sessions/${ID}/questions/${ID}/(decision|accounts)`,
   `sessions/${ID}/prompts/${ID}/audio`,

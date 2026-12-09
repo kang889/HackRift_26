@@ -58,7 +58,7 @@ class DemoPreprocessor:
 
 class DemoIdentifier:
     def detect(self, audio):
-        return LanguageDetection("en", 0.0, True, False, "demo")
+        return LanguageDetection(None, 0.0, False, True, "demo")
 
 
 class DemoTts:

@@ -273,6 +273,13 @@ async function Detail({ session }: { session: string }) {
         <p className="mt-2 text-muted">
           {date(data.created_at)} · {language(data.language)} · {data.status}
         </p>
+        {data.respondent && (
+          <p className="mt-1 text-muted">
+            {data.respondent === "helper"
+              ? "Helper relaying patient answers"
+              : "Patient answered directly"}
+          </p>
+        )}
       </div>
       {flagged.length > 0 && (
         <nav

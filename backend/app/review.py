@@ -1,6 +1,7 @@
 """Read-only, session-scoped handover. Never promotes drafts to saved facts."""
 
 from app.handover_answers import review_answers
+from app.intake import INTAKE_VERSION
 from app.summary import format_summary
 
 
@@ -17,4 +18,9 @@ def build_review(session, survey):
         "answers": answers,
         "not_asked": list(survey.not_asked),
         "summary_en": format_summary(session, survey, answers),
+        **(
+            {"respondent": session.respondent}
+            if session.survey_version == INTAKE_VERSION
+            else {}
+        ),
     }

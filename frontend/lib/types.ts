@@ -10,6 +10,13 @@ export const LANGUAGES = [
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]["code"];
+export type Respondent = "patient" | "helper";
+export type PainEntry = {
+  regions: string[];
+  location_unknown: boolean;
+  severity: number | null;
+  severity_unknown: boolean;
+};
 
 export type UiState =
   | "idle"
@@ -44,6 +51,7 @@ export type PendingAnswer = {
   question_id: string;
   native_transcript: string;
   confirmation_text: string;
+  pain_entry?: PainEntry;
 };
 
 export type AnswerStatus =
@@ -74,6 +82,8 @@ export type SessionView = {
   pending_answer: PendingAnswer | null;
   progress: Progress;
   reply: Reply | null;
+  needs_respondent?: boolean;
+  respondent?: Respondent | null;
 };
 
 // status 0 means the request never got an answer.
@@ -88,7 +98,7 @@ export class ApiFailure extends Error {
 // Implemented by lib/http.ts (backend) and lib/mock.ts (offline).
 export type Api = {
   review(): Promise<import("./review").SessionReview>;
-  createSession(): Promise<void>;
+  createSession(intake?: boolean): Promise<void>;
   detectLanguage(audio: Blob): Promise<{
     language: Language | null;
     needs_manual_selection?: boolean;
@@ -96,7 +106,9 @@ export type Api = {
     runner_up_score?: number | null;
     score_margin?: number | null;
   }>;
-  confirmLanguage(language: Language): Promise<{ question: Question }>;
+  confirmLanguage(language: Language): Promise<{ question: Question | null }>;
+  selectRespondent(respondent: Respondent): Promise<SessionView>;
+  submitPain(revision: number, entry: PainEntry): Promise<AnswerResponse>;
   answer(questionId: string, audio: Blob): Promise<AnswerResponse>;
   decide(
     pendingId: string,
