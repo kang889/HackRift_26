@@ -200,6 +200,14 @@ export function createHttpApi(): Api {
           upload(audio, { question_id: questionId, request_id }),
         ),
       ),
+    answerText: (questionId, revision, nativeText) =>
+      once(`text|${questionId}|${revision}|${nativeText}`, (request_id) =>
+        send(`/questions/${questionId}/text`, {
+          question_revision: revision,
+          native_text: nativeText,
+          request_id,
+        }),
+      ),
     decide: (id, revision, action) =>
       once(`decide|${id}|${revision}|${action}`, (request_id) =>
         send(`/answers/${id}/confirm`, { revision, action, request_id }),

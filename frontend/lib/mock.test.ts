@@ -39,3 +39,23 @@ test("reject keeps the question; one clarification; skip advances", async () => 
   );
   assert.equal(skipped.progress.answered, 2);
 });
+
+test("a typed answer becomes a draft that still needs confirming", async () => {
+  const api = createMockApi(0);
+  const { question } = await api.confirmLanguage("en");
+  const draft = await api.answerText(
+    question!.id,
+    question!.revision,
+    " Headache ",
+  );
+  assert.equal(draft.status, "pending_confirmation");
+  assert.equal(draft.pending_answer!.native_transcript, "Headache");
+  assert.equal(draft.progress.answered, 0);
+  // A draft is waiting, so a second typed answer is stale.
+  await assert.rejects(
+    api.answerText(question!.id, question!.revision, "again"),
+    /stale/,
+  );
+  const done = await api.decide(draft.pending_answer!.id, 1, "confirm");
+  assert.equal(done.progress.answered, 1);
+});

@@ -304,6 +304,92 @@
   border: 1px solid var(--voice-control-line);
 }
 
+/* Typed answer: a quiet alternative to the microphone, never competing with it. */
+.voice-typed {
+  justify-self: stretch;
+  display: grid;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding-top: 0.25rem;
+}
+
+.voice-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.voice-divider::before,
+.voice-divider::after {
+  flex: 1;
+  height: 1px;
+  content: "";
+  background: var(--voice-line);
+}
+
+.voice-textarea {
+  width: 100%;
+  min-height: 6.5rem;
+  resize: vertical;
+  padding: 0.75rem 0.875rem;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--voice-control-line);
+  border-radius: 0.875rem;
+  font: inherit;
+  line-height: 1.5;
+  transition: border-color 120ms ease;
+}
+
+.voice-textarea::placeholder {
+  color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+}
+
+.voice-textarea:hover:not(:disabled) {
+  border-color: var(--color-muted);
+}
+
+.voice-textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-teal);
+  box-shadow: 0 0 0 1px var(--color-teal);
+}
+
+.voice-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.voice-typed-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.voice-send {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  color: var(--color-navy);
+  background: var(--color-teal);
+  border-radius: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.voice-send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-teal) 88%, var(--color-ink));
+}
+
+.voice-send:disabled {
+  cursor: not-allowed;
+  color: var(--color-muted);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--voice-control-line);
+}
+
 .voice-alert {
   border-inline-start: 3px solid var(--color-amber);
   color: var(--color-amber);

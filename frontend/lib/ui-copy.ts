@@ -35,6 +35,9 @@ export type UiCopy = {
   typeLabel: string;
   checkTyped: string;
   cancel: string;
+  orType: string;
+  placeholder: string;
+  sendTyped: string;
   saved: string;
   marked: string;
   doneTitle: string;
@@ -104,6 +107,9 @@ const en: UiCopy = {
   typeLabel: "Type your answer",
   checkTyped: "Check my typed answer",
   cancel: "Cancel",
+  orType: "or type your answer",
+  placeholder: "Type your answer here",
+  sendTyped: "Send answer",
   saved: "✓ Saved: your last answer",
   marked: "Marked for the paramedic",
   doneTitle: "All done",
@@ -169,6 +175,9 @@ const zh: UiCopy = {
   typeLabel: "输入您的回答",
   checkTyped: "核对我输入的回答",
   cancel: "取消",
+  orType: "或直接输入回答",
+  placeholder: "在此输入您的回答",
+  sendTyped: "发送回答",
   saved: "✓ 已保存：您的上一个回答",
   marked: "已标记，交由急救人员处理",
   doneTitle: "全部完成",
@@ -239,6 +248,9 @@ const ms: UiCopy = {
   typeLabel: "Taip jawapan anda",
   checkTyped: "Semak jawapan yang saya taip",
   cancel: "Batal",
+  orType: "atau taip jawapan anda",
+  placeholder: "Taip jawapan anda di sini",
+  sendTyped: "Hantar jawapan",
   saved: "✓ Disimpan: jawapan terakhir anda",
   marked: "Ditandakan untuk paramedik",
   doneTitle: "Selesai",
@@ -308,6 +320,9 @@ const ta: UiCopy = {
   typeLabel: "உங்கள் பதிலைத் தட்டச்சு செய்யவும்",
   checkTyped: "நான் தட்டச்சு செய்த பதிலைச் சரிபார்",
   cancel: "ரத்து செய்",
+  orType: "அல்லது பதிலைத் தட்டச்சு செய்யவும்",
+  placeholder: "உங்கள் பதிலை இங்கே தட்டச்சு செய்யவும்",
+  sendTyped: "பதிலை அனுப்பு",
   saved: "✓ சேமிக்கப்பட்டது: உங்கள் கடைசி பதில்",
   marked: "மருத்துவ உதவியாளருக்காகக் குறிக்கப்பட்டது",
   doneTitle: "எல்லாம் முடிந்தது",
@@ -376,6 +391,9 @@ const bn: UiCopy = {
   typeLabel: "আপনার উত্তর টাইপ করুন",
   checkTyped: "আমার টাইপ করা উত্তর যাচাই করুন",
   cancel: "বাতিল",
+  orType: "অথবা উত্তর টাইপ করুন",
+  placeholder: "আপনার উত্তর এখানে লিখুন",
+  sendTyped: "উত্তর পাঠান",
   saved: "✓ সংরক্ষিত: আপনার শেষ উত্তর",
   marked: "প্যারামেডিকের জন্য চিহ্নিত",
   doneTitle: "সব শেষ",
@@ -446,6 +464,9 @@ const tl: UiCopy = {
   typeLabel: "I-type ang sagot mo",
   checkTyped: "Suriin ang na-type kong sagot",
   cancel: "Kanselahin",
+  orType: "o i-type ang sagot mo",
+  placeholder: "I-type dito ang sagot mo",
+  sendTyped: "Ipadala ang sagot",
   saved: "✓ Na-save: ang huli mong sagot",
   marked: "Minarkahan para sa paramedic",
   doneTitle: "Tapos na lahat",
@@ -517,6 +538,9 @@ const id: UiCopy = {
   typeLabel: "Ketik jawaban Anda",
   checkTyped: "Periksa jawaban yang saya ketik",
   cancel: "Batal",
+  orType: "atau ketik jawaban Anda",
+  placeholder: "Ketik jawaban Anda di sini",
+  sendTyped: "Kirim jawaban",
   saved: "✓ Tersimpan: jawaban terakhir Anda",
   marked: "Ditandai untuk paramedis",
   doneTitle: "Selesai",

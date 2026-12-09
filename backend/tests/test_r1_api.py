@@ -280,6 +280,90 @@ class R1Tests(unittest.TestCase):
         bad["structured_correction"] = {"nope": {"value": "x", "assertion": "present"}}
         self.assertEqual(self.post(path, json=bad).status_code, 422)
 
+    # --- typed answers ---
+
+    def typed(self, text, request_id=None, revision=None, question=None):
+        question = question or self.state()["question"]
+        return self.post(
+            f"/questions/{question['id']}/text",
+            json={
+                "question_revision": (
+                    question["revision"] if revision is None else revision
+                ),
+                "request_id": request_id or self.rid(),
+                "native_text": text,
+            },
+        )
+
+    def fake_text_models(self, fields):
+        seen = []
+
+        def to_english(text, language):
+            seen.append((text, language))
+            return SimpleNamespace(text=f"EN {text}")
+
+        def interpret(english, context):
+            full = {f.name: fields.get(f.name, MISSING) for f in context.fields}
+            return InterpretationResult(
+                full, {"explicit": False, "evidence": ""}, (), 0
+            )
+
+        self.ai.translator = SimpleNamespace(
+            to_english=to_english,
+            to_native=lambda text, lang: SimpleNamespace(text=f"[{lang}] {text}"),
+        )
+        self.ai.qwen = SimpleNamespace(interpret=interpret)
+        return seen
+
+    def test_typed_answer_is_a_draft_until_confirmed(self):
+        self.post("/confirm-language", json={"language": "zh"})
+        seen = self.fake_text_models({"main_concern": present("headache")})
+        question = self.state()["question"]
+        draft = self.typed("  头痛  ", request_id="t1", question=question).json()
+        self.assertEqual(draft["status"], "pending_confirmation", draft)
+        pending = draft["pending_answer"]
+        self.assertEqual(pending["native_transcript"], "头痛")
+        self.assertEqual(pending["english_translation"], "EN 头痛")
+        self.assertEqual(seen, [("头痛", "zh")])
+        self.assertEqual(self.saved(), {})
+        # The same request replays instead of running the models again.
+        replay = self.typed("头痛", request_id="t1", question=question).json()
+        self.assertEqual(replay, draft)
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(self.decide(draft, "confirm").json()["status"], "saved")
+        self.assertEqual(self.saved()["chief_complaint"]["status"], "patient_confirmed")
+
+    def test_typed_answer_rejects_stale_blank_and_pending(self):
+        self.start()
+        self.fake_text_models({"main_concern": present("headache")})
+        self.assertEqual(self.typed("cough", revision=999).status_code, 409)
+        self.assertEqual(self.typed("   ").status_code, 422)
+        question = self.state()["question"]
+        self.typed("cough", question=question)
+        # A draft is now waiting for confirmation; typing again must use Type.
+        self.assertEqual(self.typed("again", question=question).status_code, 409)
+
+    def test_typed_answer_can_trigger_one_clarification(self):
+        self.start()
+        for _ in range(3):  # Move to the medications question.
+            self.decide(self.pending_for_current(), "confirm")
+        self.fake_text_models({"medication_class": present("tablets")})
+        self.assertEqual(self.typed("some tablets").json()["status"], "clarify")
+
+    def test_typed_answer_keeps_text_when_interpretation_fails(self):
+        self.start()
+        self.fake_text_models({})
+
+        def broken(english, context):
+            raise InferenceFailure("qwen", "qwen_timeout")
+
+        self.ai.qwen = SimpleNamespace(interpret=broken)
+        draft = self.typed("chest pain").json()
+        self.assertEqual(draft["status"], "pending_confirmation", draft)
+        pending = draft["pending_answer"]
+        self.assertEqual(pending["native_transcript"], "chest pain")
+        self.assertIn("interpretation:qwen_timeout", pending["validation_issues"])
+
     def test_rerecording_needs_the_current_revision(self):
         self.start()
         pending = self.pending()["pending_answer"]

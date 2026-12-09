@@ -135,9 +135,15 @@ class R1WithR2Tests(unittest.TestCase):
         def old_service(*args, confirmation=None, **kwargs):
             calls.append(confirmation)
             if confirmation is not None:
-                body = {"error": {"code": "invalid_request",
-                                  "fields": ["body.confirmation"]}}
-                raise AiServiceError(422, "invalid_request", "request", False, "r", body)
+                body = {
+                    "error": {
+                        "code": "invalid_request",
+                        "fields": ["body.confirmation"],
+                    }
+                }
+                raise AiServiceError(
+                    422, "invalid_request", "request", False, "r", body
+                )
             return real(*args, **kwargs)
 
         with patch.object(self.client, "infer_answer", side_effect=old_service):

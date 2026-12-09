@@ -31,6 +31,7 @@ import { useRecorder } from "@/lib/use-recorder";
 import { useLanguageRecorder } from "@/lib/use-language-recorder";
 import { ClipCheck } from "./ClipCheck";
 import { TalkButton } from "./TalkButton";
+import { TypedAnswer } from "./TypedAnswer";
 import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
 import { emptyPain, PainForm, PainSelection } from "./PainForm";
@@ -756,6 +757,23 @@ export function Interview() {
                       Try a fictional answer
                     </button>
                   )}
+                  <TypedAnswer
+                    key={`${question.id}:${question.revision}`}
+                    language={language}
+                    disabled={busy || recorder.status !== "idle"}
+                    onSubmit={(text) => {
+                      voiceControls.current?.stop();
+                      void call(
+                        () =>
+                          client().answerText(
+                            question.id,
+                            question.revision,
+                            text,
+                          ),
+                        apply,
+                      );
+                    }}
+                  />
                   <SmallButtons<QuestionAction>
                     items={[
                       ["unresolved", copy.notSure],
@@ -874,7 +892,7 @@ export function Interview() {
                   </label>
                   <textarea
                     id="correction"
-                    className="border-muted/50 bg-surface min-h-28 rounded-2xl border-2 p-3 text-lg"
+                    className="voice-textarea"
                     maxLength={4000}
                     value={typing}
                     autoFocus

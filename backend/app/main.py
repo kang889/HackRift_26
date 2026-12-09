@@ -80,6 +80,12 @@ class QuestionDecision(BaseModel):
     action: str
 
 
+class TypedAnswer(BaseModel):
+    question_revision: Annotated[int, Field(ge=0, strict=True)]
+    request_id: RequestId
+    native_text: Annotated[str, Field(min_length=1, max_length=4000)]
+
+
 class Correction(BaseModel):
     revision: int
     request_id: RequestId
@@ -355,6 +361,17 @@ def create_app(
             body.request_id,
             body.native_text,
             body.structured_correction,
+        )
+
+    @app.post("/sessions/{session_id}/questions/{question_id}/text")
+    def typed_answer(session_id: Patient, question_id: str, body: TypedAnswer):
+        """Input: typed answer | Action: interpret it like speech | Output: draft."""
+        return engine.submit_text(
+            session_id,
+            question_id,
+            body.question_revision,
+            body.request_id,
+            body.native_text,
         )
 
     @app.post("/sessions/{session_id}/questions/{question_id}/decision")

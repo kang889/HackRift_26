@@ -110,6 +110,12 @@ export type Api = {
   selectRespondent(respondent: Respondent): Promise<SessionView>;
   submitPain(revision: number, entry: PainEntry): Promise<AnswerResponse>;
   answer(questionId: string, audio: Blob): Promise<AnswerResponse>;
+  // Typed instead of spoken; interpreted the same way, then confirmed.
+  answerText(
+    questionId: string,
+    revision: number,
+    nativeText: string,
+  ): Promise<AnswerResponse>;
   decide(
     pendingId: string,
     revision: number,

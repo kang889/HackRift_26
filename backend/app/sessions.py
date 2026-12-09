@@ -11,6 +11,7 @@ import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 from app.confirmation import answer_summary, fill
 from app.inference.types import InferenceFailure
@@ -476,6 +477,58 @@ class Engine:
             _log_answer_timing(
                 started, read_done, inference_done, getattr(result, "latencies", {})
             )
+
+    # --- typed answers ---
+
+    def submit_text(
+        self, session_id, question_id, question_revision, request_id, native_text
+    ):
+        """Input: answer typed in the session language | Action: translate and
+        interpret it like a spoken answer | Output: public response (pending
+        confirmation, clarification or retry). Nothing is saved until confirmed."""
+        text = (native_text or "").strip()
+        if not text:
+            raise ApiError(422, "empty_answer")
+        fingerprint = _hash(f"text|{question_id}|{question_revision}|{text}")
+
+        def check(s):
+            self._require_question(s, question_id)
+            if question_id == PAIN_ID:
+                raise ApiError(422, "use_pain_form")
+            if s.pending or s.question_revision != question_revision:
+                raise ApiError(409, "stale_question")
+
+        with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
+            check(s)
+            language, context = s.language, self._question(s).context()
+        if self.inference is None:
+            raise ApiError(503, "inference_unavailable")
+        if not self._gpu.acquire(blocking=False):
+            raise ApiError(429, "inference_busy")
+        english, interpretation, errors = None, None, ()
+        try:
+            # Outside the store lock, as for audio. A failed stage keeps the
+            # typed text so the patient can still confirm or correct it.
+            english = self.inference.translator.to_english(text, language).text
+            interpretation = self.inference.qwen.interpret(english, context)
+        except InferenceFailure as exc:
+            errors = ({"code": exc.code},)
+        finally:
+            self._gpu.release()
+        result = SimpleNamespace(
+            native_transcript=text,
+            english_translation=english,
+            interpretation=interpretation,
+            errors=errors,
+        )
+        with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
+            check(s)
+            response = self._apply_result(s, result)
+            return self._remember(s, request_id, fingerprint, response)
 
     def _apply_result(self, s, result):
         q = self._question(s)

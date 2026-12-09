@@ -281,6 +281,14 @@ export function createMockApi(delayMs = 700) {
       };
       return draft(fictional[q.id] ?? "I’m not sure.");
     },
+    async answerText(questionId, rev, nativeText) {
+      await wait();
+      const q = questions[index];
+      if (q?.id !== questionId || rev !== revision || pending)
+        throw new Error("stale_question");
+      if (!nativeText.trim()) throw new Error("empty_answer");
+      return draft(nativeText.trim());
+    },
     async decide(id, rev, action) {
       await wait();
       requirePending(id, rev);
