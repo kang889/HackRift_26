@@ -17,7 +17,7 @@ const time = (value: string) =>
     timeStyle: "short",
   });
 
-function AnswerCard({
+export function AnswerCard({
   answer,
   index,
 }: {

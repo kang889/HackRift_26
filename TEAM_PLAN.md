@@ -293,7 +293,8 @@ SAMPLE in the supplied reference: Symptoms, Allergies, Medication administered p
   **Done:** Summary traceable to confirmed revisions; unconfirmed drafts not established facts; missing/unknown/declined/not-asked distinct; partial history reviewable; no inferred diagnosis.
 
 - [ ] **R5-06 — Protected paramedic dashboard (P0, Day 2–3).** Assignee: — | Depends: R1-01, R5-05 (mock output allowed)  
-  Show history and source transcript/translation with distinct draft/patient-confirmed/paramedic-verified status, corrections, uncertainty, critical medicine/allergy verification and unresolved queue.  
+  **Implementation evidence:** The [staff dashboard](frontend/app/paramedic/page.tsx) provides interview history, a follow-up queue, source evidence and attributed review decisions. [Access and concurrency tests](backend/tests/test_staff.py) cover patient isolation and changed evidence. The local browser check exercised a fictional case at desktop and mobile widths.
+  Show history and source transcript/translation with distinct draft/patient-confirmed/paramedic-verified status, corrections, uncertainty, critical medicine/allergy verification and unresolved queue.
   **Done:** Fictional cases readable on mobile/desktop; authorized access only; patient confirmation never presented as clinical verification; rejected/superseded drafts cannot masquerade as current confirmed facts.
 
 - [ ] **R5-07 — Real persistence/dashboard integration and clinical fidelity QA (P0, Day 3–4).** Assignee: — | Depends: R5-04–06, R1-06, R2-05  
