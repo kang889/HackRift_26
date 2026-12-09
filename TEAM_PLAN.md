@@ -288,6 +288,7 @@ SAMPLE in the supplied reference: Symptoms, Allergies, Medication administered p
   **Done:** Real tests cover stale/double confirmation, correction invalidation, failed saves and reconnect; drafts never appear as patient-confirmed; critical facts flagged for paramedic verification. Additive migrations only.
 
 - [ ] **R5-05 — Deterministic English history summary (P0, Day 2–3).** Assignee: — | Depends: R5-01, R5-04; R1-01 confirmation provenance (mock allowed)  
+  **Implementation evidence:** The English summary in the session review shows answer revisions, contributor attribution, outstanding questions and disputed helper accounts. SQLite tests cover the Indonesian medication disagreement, translation failure and partial handover after restart. New helper entries can carry an AI translation. Earlier entries retain their original wording. See [review tests](backend/tests/test_review.py).
   Use Python templates only, no LLM. Render confirmed answers, explicit negatives, uncertainty and unresolved fields, with separate labelled draft material and paramedic verification.  
   **Done:** Summary traceable to confirmed revisions; unconfirmed drafts not established facts; missing/unknown/declined/not-asked distinct; partial history reviewable; no inferred diagnosis.
 

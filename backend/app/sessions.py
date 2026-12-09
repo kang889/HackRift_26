@@ -351,6 +351,11 @@ class Engine:
             issues = list(interpretation.issues)
         native, english = result.native_transcript, result.english_translation
         if s.partial:
+            earlier_uncertainty = s.partial.get("uncertainty") or {}
+            if earlier_uncertainty.get("explicit") and not (uncertainty or {}).get(
+                "explicit"
+            ):
+                uncertainty = earlier_uncertainty
             fields, conflicts = merge_fields(s.partial["fields"], fields)
             issues = s.partial["issues"] + issues + conflicts
             native = f"{s.partial['native']}\n{native}"
@@ -359,6 +364,7 @@ class Engine:
             s.clarification_count = 1
             s.partial = {
                 "fields": fields,
+                "uncertainty": uncertainty,
                 "issues": issues,
                 "native": native,
                 "english": english,
@@ -574,7 +580,9 @@ class Engine:
             response = self._present(s, native, english, fields, uncertainty, issues)
             return self._remember(s, request_id, fingerprint, response)
 
-    def add_helper_account(self, session_id, question_id, request_id, account):
+    def add_helper_account(
+        self, session_id, question_id, request_id, account, translator=None
+    ):
         """Attach a helper's own words independently of the patient's answer."""
         fingerprint = _hash(
             json.dumps(["helper", question_id, account], sort_keys=True)
@@ -585,8 +593,23 @@ class Engine:
             self._require_active(s)
             if question_id not in {q.id for q in self.survey.questions}:
                 raise ApiError(422, "unknown_question")
+        # Translate once on intake. A timeout leaves the original available,
+        # and stopping the interview never waits for this provider call.
+        english = None
+        if translator is not None and account["source_language"] != "en":
+            try:
+                english = translator.to_english(
+                    account["native_text"], account["source_language"]
+                ).text
+            except InferenceFailure:
+                pass
+        with self.store.transaction(session_id) as s:
+            if replay := self._replay(s, request_id, fingerprint):
+                return replay
+            self._require_active(s)
             entry = {
                 **account,
+                "english_translation": english,
                 "id": request_id,
                 "question_id": question_id,
                 "source": "helper",

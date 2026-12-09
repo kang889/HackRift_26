@@ -171,8 +171,10 @@ class Speech:
 
 
 def services(client):
+    inference = Inference(client)
     return {
-        "inference": Inference(client),
+        "inference": inference,
+        "helper_translator": inference.translator,
         "preprocessor": Preprocessor(),
         "identifier": Identifier(client),
         "tts": Speech(client),

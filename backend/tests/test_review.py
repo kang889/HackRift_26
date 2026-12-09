@@ -7,11 +7,13 @@ import tempfile
 import unittest
 from dataclasses import asdict
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 
 from app.demo import services
+from app.inference.types import InferenceFailure
 from app.main import create_app
 from app.repository import SqliteStore
 from app.review import build_review
@@ -28,11 +30,12 @@ class ReviewTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "sessions.db"
 
-    def client(self):
+    def client(self, helper_translator=None):
         store = SqliteStore(self.path)
         self.addCleanup(store.close)
         return TestClient(
-            create_app(store=store, **services()), headers={"X-Backend-Secret": "proxy"}
+            create_app(store=store, helper_translator=helper_translator, **services()),
+            headers={"X-Backend-Secret": "proxy"},
         )
 
     def new_session(self, client):
@@ -58,6 +61,9 @@ class ReviewTests(unittest.TestCase):
         response = client.get(f"{base}/review", headers=auth)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertTrue(
+            all(q["status"] == "not_asked" for q in response.json()["answers"])
+        )
         text = response.text
         for forbidden in (
             "token_hash",
@@ -96,6 +102,10 @@ class ReviewTests(unittest.TestCase):
         client = self.client()  # New application, same persisted database.
         review = client.get(f"{base}/review", headers=auth).json()
         self.assertEqual(review["answers"][0]["status"], "patient_confirmed")
+        summary = review["summary_en"]
+        self.assertIn(
+            f"revision {pending['revision']}, answer {pending['id']}", summary
+        )
         self.assertEqual(review["answers"][0]["verification"], "not_reviewed")
         self.assertEqual(review["answers"][1]["status"], "not_answered")
         for action in ("skip", "decline", "unresolved", "skip"):
@@ -132,6 +142,89 @@ class ReviewTests(unittest.TestCase):
         review = self.client().get(f"{base}/review", headers=auth).json()
         self.assertEqual(review["status"], "stopped")
         self.assertEqual(review["answers"][0]["status"], "pending_confirmation")
+
+    def test_disputed_helper_translation_survives_restart_and_replay(self):
+        cases_file = (
+            Path(__file__).resolve().parents[1] / "integration/r5/scenarios.json"
+        )
+        cases = {c["id"]: c for c in json.loads(cases_file.read_text("utf-8"))["cases"]}
+        patient, helper = cases["id_patient_no_medicine"], cases["id_helper_report"]
+        translator = Mock()
+        translator.to_english.return_value = SimpleNamespace(
+            text=helper["english_meaning"]
+        )
+        client = self.client(translator)
+        base, auth = self.new_session(client)
+        # A saved patient revision and an independently recorded caregiver observation.
+        store = SqliteStore(self.path)
+        self.addCleanup(store.close)
+        with store.transaction(base.rsplit("/", 1)[1]) as session:
+            session.answers["medications"] = {
+                "status": "patient_confirmed",
+                "contributor": patient["contributor"],
+                "value": patient["expected"]["fields"],
+                "pending_id": "fictional-draft",
+                "revision": 2,
+                "needs_paramedic_verification": True,
+            }
+        body = {
+            "request_id": "helper-report",
+            "relationship": "caregiver",
+            "source_kind": "observation",
+            "source_language": helper["language"],
+            "native_text": helper["transcript"],
+            "disputed": True,
+        }
+        for _ in range(2):
+            response = client.post(
+                base + "/questions/medications/accounts", headers=auth, json=body
+            )
+            self.assertEqual(response.status_code, 200)
+        translator.to_english.assert_called_once_with(
+            helper["transcript"], helper["language"]
+        )
+        review = self.client().get(base + "/review", headers=auth).json()
+        summary = review["summary_en"]
+        self.assertIn("Medicine name: none reported", summary)
+        self.assertIn("patient-reported, entered by caregiver", summary)
+        self.assertIn("medications, revision 2, answer fictional-draft", summary)
+        self.assertIn(
+            f'Caregiver observation: "{helper["english_meaning"]}" (AI translation)',
+            summary,
+        )
+        self.assertIn("Disputed account", summary)
+        medication = next(
+            q for q in review["answers"] if q["question_id"] == "medications"
+        )
+        self.assertEqual(
+            medication["helper_accounts"][0]["native_text"], helper["transcript"]
+        )
+
+    def test_translation_failure_keeps_the_original_as_an_untranslated_account(self):
+        translator = Mock()
+        translator.to_english.side_effect = InferenceFailure(
+            "translator", "unavailable"
+        )
+        client = self.client(translator)
+        base, auth = self.new_session(client)
+        result = client.post(
+            base + "/questions/medications/accounts",
+            headers=auth,
+            json={
+                "request_id": "observation",
+                "relationship": "friend",
+                "source_kind": "observation",
+                "source_language": "id",
+                "native_text": "Saya tidak tahu.",
+            },
+        )
+        self.assertEqual(result.status_code, 200)
+        summary = client.get(base + "/review", headers=auth).json()["summary_en"]
+        self.assertIn(
+            'Friend observation (id, translation unavailable): "Saya tidak tahu."',
+            summary,
+        )
+        self.assertNotIn("Patient confirmed:", summary)
 
     def test_assertions_uncertainty_medication_fields_and_helper_provenance(self):
         survey = load_survey()
@@ -205,4 +298,6 @@ class ReviewTests(unittest.TestCase):
         review = build_review(session, survey)
         self.assertEqual(review["answers"][0]["status"], "incomplete")
         self.assertEqual(review["answers"][0]["fields"][0]["assertion"], "unknown")
+        self.assertIn("Incomplete draft, awaiting clarification", review["summary_en"])
+        self.assertIn("patient does not know", review["summary_en"])
         self.assertNotIn("Patient confirmed:", review["summary_en"])
