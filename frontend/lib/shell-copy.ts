@@ -4,12 +4,11 @@ import type { Language } from "./types.ts";
 // are interface wording only (the patient still confirms every answer in the
 // reviewed flow) but need a fluent speaker's review before real use.
 export type ShellCopy = {
-  meetBubble: string;
-  meetTitle: string;
-  meetPoints: [title: string, body: string][];
-  meetNote: string;
+  slides: [title: string, body: string][];
+  skip: string;
   next: string;
-  changeLanguage: string;
+  start: string;
+  eyebrow: Record<string, string>;
   ask: string;
   generate: string;
   yes: Record<"past_medical_history" | "medications" | "allergies", string>;
@@ -21,22 +20,31 @@ export type ShellCopy = {
 };
 
 const en: ShellCopy = {
-  meetBubble: "I'll guide you, one step at a time.",
-  meetTitle: "Meet Lantern",
-  meetPoints: [
-    ["Tap or speak in your language", "Answer using voice or touch."],
+  slides: [
     [
-      "Share problem, medicines & allergies",
-      "Share what you know while waiting for the ambulance.",
+      "Speak or tap in your language",
+      "Answer easily using your voice or touch. Every question can be read aloud.",
     ],
     [
-      "Show the English summary to paramedics",
-      "The crew can read your answers in English.",
+      "Share essentials & 'Not Sure'",
+      "Tell us about current symptoms, medicines, and allergies. If you don't know, choosing 'Not Sure' is always okay.",
+    ],
+    [
+      "Show summary to paramedics",
+      "Your answers automatically generate an English summary for the arriving ambulance crew.",
     ],
   ],
-  meetNote: "If you don't know an answer, choose “Not Sure” where available.",
-  next: "Continue",
-  changeLanguage: "← Change language",
+  skip: "SKIP",
+  next: "NEXT",
+  start: "GET STARTED",
+  eyebrow: {
+    chief_complaint: "What happened",
+    onset: "Symptom onset",
+    pain_location_severity: "Location",
+    past_medical_history: "Medical history",
+    medications: "Medication history",
+    allergies: "Allergy history",
+  },
   ask: "Ask Lantern",
   generate: "Generate summary →",
   yes: {
@@ -52,16 +60,28 @@ const en: ShellCopy = {
 };
 
 const zh: ShellCopy = {
-  meetBubble: "我会一步一步陪您完成。",
-  meetTitle: "认识 Lantern",
-  meetPoints: [
-    ["用您的语言点按或说话", "用语音或触摸来回答。"],
-    ["说明问题、药物和过敏情况", "在等待救护车时，告诉我们您知道的情况。"],
-    ["向急救人员出示英文摘要", "急救人员可以用英文阅读您的回答。"],
+  slides: [
+    ["用您的语言说话或点按", "用语音或触摸轻松作答。每个问题都可以朗读出来。"],
+    [
+      "分享要点与“不确定”",
+      "告诉我们目前的症状、药物和过敏情况。如果不知道，选择“不确定”也完全可以。",
+    ],
+    [
+      "向急救人员出示摘要",
+      "您的回答会自动生成英文摘要，供抵达的救护人员查看。",
+    ],
   ],
-  meetNote: "如果您不知道答案，请在有“不确定”选项时选择它。",
-  next: "继续",
-  changeLanguage: "← 更换语言",
+  skip: "跳过",
+  next: "下一步",
+  start: "开始",
+  eyebrow: {
+    chief_complaint: "发生了什么",
+    onset: "症状开始时间",
+    pain_location_severity: "位置",
+    past_medical_history: "病史",
+    medications: "用药史",
+    allergies: "过敏史",
+  },
   ask: "询问 Lantern",
   generate: "生成摘要 →",
   yes: {
@@ -77,25 +97,31 @@ const zh: ShellCopy = {
 };
 
 const ms: ShellCopy = {
-  meetBubble: "Saya akan membimbing anda, satu langkah demi satu langkah.",
-  meetTitle: "Kenali Lantern",
-  meetPoints: [
+  slides: [
     [
-      "Ketik atau cakap dalam bahasa anda",
-      "Jawab menggunakan suara atau sentuhan.",
+      "Cakap atau ketik dalam bahasa anda",
+      "Jawab dengan mudah menggunakan suara atau sentuhan. Setiap soalan boleh dibacakan.",
     ],
     [
-      "Kongsi masalah, ubat dan alahan",
-      "Kongsi apa yang anda tahu sementara menunggu ambulans.",
+      "Kongsi perkara penting & “Tidak pasti”",
+      "Beritahu kami tentang gejala semasa, ubat dan alahan. Jika anda tidak tahu, memilih “Tidak pasti” sentiasa dibenarkan.",
     ],
     [
-      "Tunjukkan ringkasan Inggeris kepada paramedik",
-      "Krew boleh membaca jawapan anda dalam bahasa Inggeris.",
+      "Tunjukkan ringkasan kepada paramedik",
+      "Jawapan anda menjana ringkasan bahasa Inggeris secara automatik untuk krew ambulans yang tiba.",
     ],
   ],
-  meetNote: "Jika anda tidak tahu jawapannya, pilih “Tidak pasti” jika ada.",
-  next: "Teruskan",
-  changeLanguage: "← Tukar bahasa",
+  skip: "LANGKAU",
+  next: "SETERUSNYA",
+  start: "MULAKAN",
+  eyebrow: {
+    chief_complaint: "Apa yang berlaku",
+    onset: "Permulaan gejala",
+    pain_location_severity: "Lokasi",
+    past_medical_history: "Sejarah perubatan",
+    medications: "Sejarah ubat",
+    allergies: "Sejarah alahan",
+  },
   ask: "Tanya Lantern",
   generate: "Hasilkan ringkasan →",
   yes: {
@@ -111,22 +137,31 @@ const ms: ShellCopy = {
 };
 
 const ta: ShellCopy = {
-  meetBubble: "நான் உங்களை ஒவ்வொரு படியாக வழிநடத்துவேன்.",
-  meetTitle: "Lantern-ஐ சந்தியுங்கள்",
-  meetPoints: [
-    ["உங்கள் மொழியில் தட்டவும் அல்லது பேசவும்", "குரல் அல்லது தொடுதல் மூலம் பதிலளிக்கவும்."],
+  slides: [
     [
-      "பிரச்சினை, மருந்துகள், ஒவ்வாமைகளைப் பகிருங்கள்",
-      "ஆம்புலன்ஸுக்காகக் காத்திருக்கும்போது உங்களுக்குத் தெரிந்ததைப் பகிருங்கள்.",
+      "உங்கள் மொழியில் பேசவும் அல்லது தட்டவும்",
+      "குரல் அல்லது தொடுதல் மூலம் எளிதாகப் பதிலளிக்கவும். ஒவ்வொரு கேள்வியையும் சத்தமாக வாசிக்க முடியும்.",
     ],
     [
-      "ஆங்கிலச் சுருக்கத்தை மருத்துவ உதவியாளர்களிடம் காட்டுங்கள்",
-      "குழுவினர் உங்கள் பதில்களை ஆங்கிலத்தில் படிக்கலாம்.",
+      "முக்கியமானவற்றைப் பகிருங்கள் & “உறுதியில்லை”",
+      "தற்போதைய அறிகுறிகள், மருந்துகள், ஒவ்வாமைகள் பற்றி எங்களிடம் கூறுங்கள். தெரியவில்லை என்றால் “உறுதியில்லை” என்பதைத் தேர்ந்தெடுப்பது எப்போதும் சரியே.",
+    ],
+    [
+      "சுருக்கத்தை மருத்துவ உதவியாளர்களிடம் காட்டுங்கள்",
+      "உங்கள் பதில்களிலிருந்து வரும் ஆம்புலன்ஸ் குழுவுக்கான ஆங்கிலச் சுருக்கம் தானாக உருவாகும்.",
     ],
   ],
-  meetNote: "பதில் தெரியவில்லை என்றால், இருந்தால் “உறுதியில்லை” என்பதைத் தேர்ந்தெடுக்கவும்.",
-  next: "தொடரவும்",
-  changeLanguage: "← மொழியை மாற்றவும்",
+  skip: "தவிர்",
+  next: "அடுத்து",
+  start: "தொடங்கு",
+  eyebrow: {
+    chief_complaint: "என்ன நடந்தது",
+    onset: "அறிகுறி தொடக்கம்",
+    pain_location_severity: "இடம்",
+    past_medical_history: "மருத்துவ வரலாறு",
+    medications: "மருந்து வரலாறு",
+    allergies: "ஒவ்வாமை வரலாறு",
+  },
   ask: "Lantern-ஐக் கேளுங்கள்",
   generate: "சுருக்கத்தை உருவாக்கு →",
   yes: {
@@ -142,22 +177,31 @@ const ta: ShellCopy = {
 };
 
 const bn: ShellCopy = {
-  meetBubble: "আমি আপনাকে এক ধাপ এক ধাপ করে সাহায্য করব।",
-  meetTitle: "Lantern-এর সঙ্গে পরিচিত হোন",
-  meetPoints: [
-    ["আপনার ভাষায় ট্যাপ করুন বা বলুন", "কণ্ঠ বা স্পর্শ দিয়ে উত্তর দিন।"],
+  slides: [
     [
-      "সমস্যা, ওষুধ ও অ্যালার্জির কথা জানান",
-      "অ্যাম্বুলেন্সের অপেক্ষায় থাকাকালীন আপনি যা জানেন তা জানান।",
+      "আপনার ভাষায় বলুন বা ট্যাপ করুন",
+      "কণ্ঠ বা স্পর্শ দিয়ে সহজেই উত্তর দিন। প্রতিটি প্রশ্ন জোরে পড়ে শোনানো যায়।",
     ],
     [
-      "প্যারামেডিকদের ইংরেজি সারাংশ দেখান",
-      "ক্রুরা আপনার উত্তর ইংরেজিতে পড়তে পারবেন।",
+      "প্রয়োজনীয় তথ্য ও “নিশ্চিত নই”",
+      "বর্তমান লক্ষণ, ওষুধ ও অ্যালার্জি সম্পর্কে জানান। না জানলে “নিশ্চিত নই” বেছে নেওয়া সবসময়ই ঠিক।",
+    ],
+    [
+      "প্যারামেডিকদের সারাংশ দেখান",
+      "আপনার উত্তর থেকে আসা অ্যাম্বুলেন্স ক্রুর জন্য ইংরেজি সারাংশ নিজে থেকেই তৈরি হয়।",
     ],
   ],
-  meetNote: "উত্তর না জানলে, থাকলে “নিশ্চিত নই” বেছে নিন।",
-  next: "চালিয়ে যান",
-  changeLanguage: "← ভাষা পরিবর্তন করুন",
+  skip: "এড়িয়ে যান",
+  next: "পরবর্তী",
+  start: "শুরু করুন",
+  eyebrow: {
+    chief_complaint: "কী ঘটেছে",
+    onset: "লক্ষণ শুরু",
+    pain_location_severity: "অবস্থান",
+    past_medical_history: "চিকিৎসা ইতিহাস",
+    medications: "ওষুধের ইতিহাস",
+    allergies: "অ্যালার্জির ইতিহাস",
+  },
   ask: "Lantern-কে জিজ্ঞাসা করুন",
   generate: "সারাংশ তৈরি করুন →",
   yes: {
@@ -173,23 +217,31 @@ const bn: ShellCopy = {
 };
 
 const tl: ShellCopy = {
-  meetBubble: "Gagabayan kita, isang hakbang sa bawat pagkakataon.",
-  meetTitle: "Kilalanin si Lantern",
-  meetPoints: [
-    ["Mag-tap o magsalita sa wika mo", "Sumagot gamit ang boses o pagpindot."],
+  slides: [
     [
-      "Ibahagi ang problema, gamot at allergy",
-      "Ibahagi ang alam mo habang naghihintay ng ambulansya.",
+      "Magsalita o mag-tap sa wika mo",
+      "Madaling sumagot gamit ang boses o pagpindot. Mababasa nang malakas ang bawat tanong.",
     ],
     [
-      "Ipakita ang English na buod sa mga paramedic",
-      "Mababasa ng crew ang mga sagot mo sa English.",
+      "Ibahagi ang mahahalaga at “Hindi sigurado”",
+      "Sabihin sa amin ang kasalukuyang sintomas, gamot at allergy. Kung hindi mo alam, laging okay ang pumili ng “Hindi sigurado”.",
+    ],
+    [
+      "Ipakita ang buod sa mga paramedic",
+      "Awtomatikong gagawa ng English na buod mula sa mga sagot mo para sa dumarating na ambulance crew.",
     ],
   ],
-  meetNote:
-    "Kung hindi mo alam ang sagot, piliin ang “Hindi sigurado” kung mayroon.",
-  next: "Magpatuloy",
-  changeLanguage: "← Palitan ang wika",
+  skip: "LAKTAWAN",
+  next: "SUSUNOD",
+  start: "SIMULAN",
+  eyebrow: {
+    chief_complaint: "Ano ang nangyari",
+    onset: "Simula ng sintomas",
+    pain_location_severity: "Lokasyon",
+    past_medical_history: "Kasaysayang medikal",
+    medications: "Kasaysayan ng gamot",
+    allergies: "Kasaysayan ng allergy",
+  },
   ask: "Magtanong kay Lantern",
   generate: "Gumawa ng buod →",
   yes: {
@@ -205,26 +257,31 @@ const tl: ShellCopy = {
 };
 
 const id: ShellCopy = {
-  meetBubble: "Saya akan memandu Anda, selangkah demi selangkah.",
-  meetTitle: "Kenali Lantern",
-  meetPoints: [
+  slides: [
     [
-      "Ketuk atau bicara dalam bahasa Anda",
-      "Jawab dengan suara atau sentuhan.",
+      "Bicara atau ketuk dalam bahasa Anda",
+      "Jawab dengan mudah menggunakan suara atau sentuhan. Setiap pertanyaan dapat dibacakan.",
     ],
     [
-      "Sampaikan keluhan, obat, dan alergi",
-      "Sampaikan yang Anda ketahui sambil menunggu ambulans.",
+      "Sampaikan hal penting & “Tidak yakin”",
+      "Ceritakan gejala saat ini, obat, dan alergi. Jika tidak tahu, memilih “Tidak yakin” selalu boleh.",
     ],
     [
-      "Tunjukkan ringkasan bahasa Inggris kepada paramedis",
-      "Petugas dapat membaca jawaban Anda dalam bahasa Inggris.",
+      "Tunjukkan ringkasan kepada paramedis",
+      "Jawaban Anda otomatis dibuat menjadi ringkasan bahasa Inggris untuk petugas ambulans yang tiba.",
     ],
   ],
-  meetNote:
-    "Jika Anda tidak tahu jawabannya, pilih “Tidak yakin” jika tersedia.",
-  next: "Lanjutkan",
-  changeLanguage: "← Ganti bahasa",
+  skip: "LEWATI",
+  next: "LANJUT",
+  start: "MULAI",
+  eyebrow: {
+    chief_complaint: "Apa yang terjadi",
+    onset: "Awal gejala",
+    pain_location_severity: "Lokasi",
+    past_medical_history: "Riwayat medis",
+    medications: "Riwayat obat",
+    allergies: "Riwayat alergi",
+  },
   ask: "Tanya Lantern",
   generate: "Buat ringkasan →",
   yes: {

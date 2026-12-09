@@ -1027,7 +1027,6 @@
 
 /* Gradient backdrops: getting-started screens are blue, language is light blue. */
 .voice-shell:has([data-screen="onboarding"]),
-.voice-shell:has([data-screen="meet"]),
 .voice-shell:has([data-screen="detected"]) {
   background: linear-gradient(#1b93ff, #4cb8fb 28%, #eaf6ff 62%, #fff);
 }
@@ -1037,17 +1036,14 @@
 }
 
 .voice-shell:has([data-screen="consent"]),
-.voice-shell:has([data-screen="onboarding"]),
-.voice-shell:has([data-screen="meet"]) {
+.voice-shell:has([data-screen="onboarding"]) {
   --voice-line: transparent;
 }
 
 [data-screen="consent"] .voice-stage,
 [data-screen="onboarding"] .voice-stage,
-[data-screen="meet"] .voice-stage,
 [data-screen="detected"] .voice-stage,
-[data-screen="onboarding"] .voice-playback,
-[data-screen="meet"] .voice-playback {
+[data-screen="onboarding"] .voice-playback {
   display: none;
 }
 
@@ -1175,52 +1171,7 @@
   width: 100%;
 }
 
-/* Meet Lantern + detected */
-.meet {
-  display: grid;
-  gap: 0.875rem;
-}
-
-.meet-pill {
-  justify-self: end;
-  padding: 0.25rem 1rem;
-  font-weight: 800;
-  background: rgb(255 255 255 / 70%);
-  border-radius: 999px;
-}
-
-.meet-bubble {
-  padding: 0.75rem 1.25rem;
-  font-weight: 700;
-  background: rgb(255 255 255 / 75%);
-  border-radius: 1.5rem;
-}
-
-.meet-mascot .mascot {
-  width: 10rem;
-  height: 10rem;
-}
-
-.meet-title {
-  text-align: center;
-}
-
-.meet-point {
-  grid-auto-flow: column;
-  justify-content: start;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.meet-point .voice-card-icon {
-  margin: 0;
-}
-
-.meet-point b,
-.meet-point small {
-  display: block;
-}
-
+/* Language detected */
 .detected {
   display: grid;
   gap: 1rem;
@@ -1319,13 +1270,11 @@
 
 /* Header links stay readable on the saturated blue getting-started screens. */
 .voice-shell:has([data-screen="onboarding"]) .voice-header .voice-link,
-.voice-shell:has([data-screen="meet"]) .voice-header .voice-link,
 .voice-shell:has([data-screen="detected"]) .voice-header .voice-link {
   color: #0f172a;
 }
 
 .voice-shell:has([data-screen="onboarding"]) .voice-header .voice-stop,
-.voice-shell:has([data-screen="meet"]) .voice-header .voice-stop,
 .voice-shell:has([data-screen="detected"]) .voice-header .voice-stop {
   color: #b91c1c;
 }

@@ -37,7 +37,6 @@ import { Mascot } from "./mascot/Mascot";
 import { IntakeGuide } from "./IntakeGuide";
 import { shellCopy } from "@/lib/shell-copy";
 import { OnsetInputs } from "./OnsetInputs";
-import { MeetLantern } from "./MeetLantern";
 import { Onboarding } from "./Onboarding";
 import { SampleAttachment } from "./SampleAttachment";
 import { HistoryChoice, isHistoryQuestion } from "./HistoryChoice";
@@ -48,7 +47,6 @@ import { ReviewForm } from "./ReviewForm";
 
 type Screen =
   | "consent"
-  | "onboarding"
   | "language"
   | "respondent"
   | "question"
@@ -73,15 +71,6 @@ const ONSET_CHIPS: [string, string][] = [
   ["Today 8 AM", "It started today at 8 AM."],
   ["Yesterday", "It started yesterday."],
 ];
-
-const EYEBROW: Record<string, string> = {
-  chief_complaint: "What happened",
-  onset: "Symptom onset",
-  pain_location_severity: "Location",
-  past_medical_history: "Medical history",
-  medications: "Medication history",
-  allergies: "Allergy history",
-};
 
 const ENGLISH_NAME: Record<Language, string> = {
   en: "Start in English",
@@ -479,7 +468,7 @@ export function Interview() {
   const shown = painQuestion
     ? "pain"
     : screen === "respondent" && !met
-      ? "meet"
+      ? "onboarding"
       : screen === "language" && suggestion
         ? "detected"
         : screen;
@@ -608,13 +597,7 @@ export function Interview() {
         <main
           className={`screen voice-screen${painQuestion ? " intake-wide" : ""}`}
           data-screen={shown}
-          lang={
-            screen === "consent" ||
-            screen === "onboarding" ||
-            screen === "language"
-              ? "en"
-              : language
-          }
+          lang={screen === "consent" || screen === "language" ? "en" : language}
         >
           <div ref={orb} className="voice-stage" data-state={state}>
             <Mascot state={state} forceStatic />
@@ -634,6 +617,7 @@ export function Interview() {
             show={
               !reviewOpen &&
               !summaryOpen &&
+              shown !== "onboarding" &&
               screen !== "consent" &&
               screen !== "stopped"
             }
@@ -703,7 +687,7 @@ export function Interview() {
                       () => client().createSession(true),
                       (reply) => {
                         if (reply) showPrompt(reply);
-                        setScreen("onboarding");
+                        setScreen("language");
                       },
                     );
                   }}
@@ -751,10 +735,6 @@ export function Interview() {
                 ))}
               </div>
             </>
-          )}
-
-          {screen === "onboarding" && (
-            <Onboarding onDone={() => setScreen("language")} />
           )}
 
           {screen === "language" && suggestion && (
@@ -821,6 +801,23 @@ export function Interview() {
                   {languageRecorder.hint}
                 </p>
               )}
+              {DEMO || MOCK ? (
+                <p className="text-muted">
+                  Tap your language below. This demo does not analyze speech.
+                </p>
+              ) : (
+                <>
+                  {talk}
+                  <p className="text-muted text-sm">
+                    Tap the microphone, then say a short phrase when you see
+                    Listening. Tap again when you finish, or choose your
+                    language.
+                  </p>
+                  <p className="text-muted text-sm">
+                    Chinese example: <span lang="zh">我想用中文回答问题。</span>
+                  </p>
+                </>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 {LANGUAGES.map((item) => (
                   <button
@@ -836,38 +833,11 @@ export function Interview() {
                   </button>
                 ))}
               </div>
-              {DEMO || MOCK ? (
-                <p className="text-muted">
-                  Tap your language above. This demo does not analyze speech.
-                </p>
-              ) : (
-                <>
-                  {talk}
-                  <p className="text-muted text-sm">
-                    Tap the microphone, then say a short phrase when you see
-                    Listening. Tap again when you finish, or choose your
-                    language.
-                  </p>
-                  <p className="text-muted text-sm">
-                    Chinese example: <span lang="zh">我想用中文回答问题。</span>
-                  </p>
-                </>
-              )}
             </>
           )}
 
           {screen === "respondent" && !met && (
-            <MeetLantern
-              language={language}
-              languageName={nameOf(language) ?? "English"}
-              onContinue={() => setMet(true)}
-              onChangeLanguage={() => {
-                setPromptId("");
-                setSuggestion(null);
-                setLanguageHint(null);
-                setScreen("language");
-              }}
-            />
+            <Onboarding language={language} onDone={() => setMet(true)} />
           )}
 
           {screen === "respondent" && met && (
@@ -916,8 +886,10 @@ export function Interview() {
                       {progress.answered + 1}/{progress.total}
                     </em>
                   </div>
-                  {language === "en" && EYEBROW[question.id] && (
-                    <p className="voice-eyebrow">{EYEBROW[question.id]}</p>
+                  {shell.eyebrow[question.id] && (
+                    <p className="voice-eyebrow">
+                      {shell.eyebrow[question.id]}
+                    </p>
                   )}
                   <p className="voice-progress">
                     {copy.questionOf(progress.answered + 1, progress.total)}
@@ -1239,7 +1211,7 @@ export function Interview() {
               </button>
             </>
           )}
-          {active && screen !== "consent" && screen !== "onboarding" && (
+          {active && screen !== "consent" && shown !== "onboarding" && (
             <ConversationHistory
               key={`${progress?.answered ?? 0}:${language}:${screen}`}
               language={language}
