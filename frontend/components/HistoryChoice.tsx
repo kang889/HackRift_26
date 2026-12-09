@@ -1,30 +1,30 @@
 "use client";
 
-import type { QuestionAction } from "@/lib/types";
+import { shellCopy } from "@/lib/shell-copy";
+import type { Language, QuestionAction } from "@/lib/types";
 
-// Figma wording (English). Other languages show it with the untranslated notice
-// until the reviewed translations exist; none are invented here.
-const ABOUT: Record<string, { yes: string }> = {
-  past_medical_history: { yes: "Yes, has medical conditions" },
-  medications: { yes: "Yes, taking medicines" },
-  allergies: { yes: "Yes, has allergies" },
-};
+const IDS = ["past_medical_history", "medications", "allergies"] as const;
+type Id = (typeof IDS)[number];
 
-export const isHistoryQuestion = (id: string) => id in ABOUT;
+export const isHistoryQuestion = (id: string): id is Id =>
+  (IDS as readonly string[]).includes(id);
 
 export function HistoryChoice({
+  language,
   questionId,
   disabled,
   onYes,
   onPick,
 }: {
-  questionId: string;
+  language: Language;
+  questionId: Id;
   disabled: boolean;
   onYes: () => void;
   onPick: (action: QuestionAction) => void;
 }) {
+  const copy = shellCopy(language);
   return (
-    <div className="grid gap-3" lang="en">
+    <div className="grid gap-3" lang={language}>
       <button
         type="button"
         className="voice-status-card"
@@ -32,8 +32,8 @@ export function HistoryChoice({
         disabled={disabled}
         onClick={onYes}
       >
-        <b>{ABOUT[questionId].yes} →</b>
-        <small>Add details to the handoff</small>
+        <b>{copy.yes[questionId]} →</b>
+        <small>{copy.yesSub}</small>
       </button>
       <button
         type="button"
@@ -42,8 +42,8 @@ export function HistoryChoice({
         disabled={disabled}
         onClick={() => onPick("none")}
       >
-        <b>Confirmed None</b>
-        <small>You know the patient has none</small>
+        <b>{copy.none}</b>
+        <small>{copy.noneSub}</small>
       </button>
       <button
         type="button"
@@ -52,8 +52,8 @@ export function HistoryChoice({
         disabled={disabled}
         onClick={() => onPick("unresolved")}
       >
-        <b>Not Sure / Don&apos;t Know</b>
-        <small>You cannot confirm this right now</small>
+        <b>{copy.unsure}</b>
+        <small>{copy.unsureSub}</small>
       </button>
     </div>
   );

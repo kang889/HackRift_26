@@ -35,6 +35,7 @@ import { TypedAnswer } from "./TypedAnswer";
 import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
 import { IntakeGuide } from "./IntakeGuide";
+import { shellCopy } from "@/lib/shell-copy";
 import { OnsetInputs } from "./OnsetInputs";
 import { MeetLantern } from "./MeetLantern";
 import { Onboarding } from "./Onboarding";
@@ -473,6 +474,7 @@ export function Interview() {
 
   const words = audioCopy(language);
   const intake = intakeCopy(language);
+  const shell = shellCopy(language);
   const painQuestion = screen === "question" && question?.type === "pain_map";
   const shown = painQuestion
     ? "pain"
@@ -587,7 +589,7 @@ export function Interview() {
                   className="voice-link"
                   onClick={() => setGuideOpen(true)}
                 >
-                  Ask Lantern
+                  {shell.ask}
                 </button>
                 {screen !== "consent" && (
                   <button
@@ -609,8 +611,7 @@ export function Interview() {
           lang={
             screen === "consent" ||
             screen === "onboarding" ||
-            screen === "language" ||
-            shown === "meet"
+            screen === "language"
               ? "en"
               : language
           }
@@ -857,6 +858,7 @@ export function Interview() {
 
           {screen === "respondent" && !met && (
             <MeetLantern
+              language={language}
               languageName={nameOf(language) ?? "English"}
               onContinue={() => setMet(true)}
               onChangeLanguage={() => {
@@ -948,6 +950,7 @@ export function Interview() {
               ) : isHistoryQuestion(question.id) &&
                 detailFor !== question.id ? (
                 <HistoryChoice
+                  language={language}
                   questionId={question.id}
                   disabled={busy}
                   onYes={() => setDetailFor(question.id)}
@@ -1217,7 +1220,7 @@ export function Interview() {
                 disabled={busy || stopStatus === "pending"}
                 onClick={openSummary}
               >
-                Generate summary →
+                {shell.generate}
               </button>
               <button
                 type="button"

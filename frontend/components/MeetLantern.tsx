@@ -1,21 +1,10 @@
 "use client";
 
+import { shellCopy } from "@/lib/shell-copy";
+import type { Language } from "@/lib/types";
 import { Mascot } from "./mascot/Mascot";
 
-// Figma "Meet Lantern" start screen (English).
-const POINTS: [string, string, string][] = [
-  ["Tap or speak in your language", "Answer using voice or touch.", "mic"],
-  [
-    "Share problem, medicines & allergies",
-    "Share what you know while waiting for the ambulance.",
-    "pill",
-  ],
-  [
-    "Show the English summary to paramedics",
-    "The crew can read your answers in English.",
-    "doc",
-  ],
-];
+const ICON_KEYS = ["mic", "pill", "doc"] as const;
 
 const ICONS: Record<string, string> = {
   mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8a6 6 0 0 0 12 0m-6 6v4",
@@ -24,26 +13,29 @@ const ICONS: Record<string, string> = {
 };
 
 export function MeetLantern({
+  language,
   languageName,
   onContinue,
   onChangeLanguage,
 }: {
+  language: Language;
   languageName: string;
   onContinue: () => void;
   onChangeLanguage: () => void;
 }) {
+  const copy = shellCopy(language);
   return (
-    <section className="meet" lang="en" aria-label="Getting started">
+    <section className="meet" lang={language} aria-label="Getting started">
       <p className="meet-pill">{languageName}</p>
-      <p className="meet-bubble">I&apos;ll guide you, one step at a time.</p>
+      <p className="meet-bubble">{copy.meetBubble}</p>
       <div className="meet-mascot">
         <Mascot state="idle" forceStatic />
       </div>
       <h1 tabIndex={-1} className="voice-heading meet-title">
-        Meet Lantern
+        {copy.meetTitle}
       </h1>
       <div className="grid gap-3">
-        {POINTS.map(([title, body, icon]) => (
+        {copy.meetPoints.map(([title, body], index) => (
           <div key={title} className="voice-card meet-point">
             <span className="voice-card-icon">
               <svg
@@ -57,7 +49,7 @@ export function MeetLantern({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d={ICONS[icon]} />
+                <path d={ICONS[ICON_KEYS[index]]} />
               </svg>
             </span>
             <span>
@@ -67,15 +59,12 @@ export function MeetLantern({
           </div>
         ))}
       </div>
-      <p className="voice-caption">
-        If you don&apos;t know an answer, choose &ldquo;Not Sure&rdquo; where
-        available.
-      </p>
+      <p className="voice-caption">{copy.meetNote}</p>
       <button type="button" className="btn btn-dark" onClick={onContinue}>
-        Continue
+        {copy.next}
       </button>
       <button type="button" className="voice-link" onClick={onChangeLanguage}>
-        ← Change language
+        {copy.changeLanguage}
       </button>
     </section>
   );
