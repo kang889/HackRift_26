@@ -35,6 +35,10 @@ import { TypedAnswer } from "./TypedAnswer";
 import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
 import { IntakeGuide } from "./IntakeGuide";
+import { OnsetInputs } from "./OnsetInputs";
+import { MeetLantern } from "./MeetLantern";
+import { Onboarding } from "./Onboarding";
+import { SampleAttachment } from "./SampleAttachment";
 import { HistoryChoice, isHistoryQuestion } from "./HistoryChoice";
 import { emptyPain, PainForm, PainSelection } from "./PainForm";
 import { PromptPlayer, type PromptControls } from "./PromptPlayer";
@@ -43,6 +47,7 @@ import { ReviewForm } from "./ReviewForm";
 
 type Screen =
   | "consent"
+  | "onboarding"
   | "language"
   | "respondent"
   | "question"
@@ -67,6 +72,15 @@ const ONSET_CHIPS: [string, string][] = [
   ["Today 8 AM", "It started today at 8 AM."],
   ["Yesterday", "It started yesterday."],
 ];
+
+const EYEBROW: Record<string, string> = {
+  chief_complaint: "What happened",
+  onset: "Symptom onset",
+  pain_location_severity: "Location",
+  past_medical_history: "Medical history",
+  medications: "Medication history",
+  allergies: "Allergy history",
+};
 
 const ENGLISH_NAME: Record<Language, string> = {
   en: "Start in English",
@@ -151,6 +165,8 @@ export function Interview() {
   const [respondent, setRespondent] = useState<SessionView["respondent"]>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [met, setMet] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [typing, setTyping] = useState<string | null>(null);
   // History question where the patient chose "Yes" and will give details.
@@ -421,6 +437,7 @@ export function Interview() {
     setClip(null);
     setFailure(null);
     setScreen("consent");
+    setMet(false);
     setReviewOpen(false);
     setReview(null);
     setSuggestion(null);
@@ -457,6 +474,13 @@ export function Interview() {
   const words = audioCopy(language);
   const intake = intakeCopy(language);
   const painQuestion = screen === "question" && question?.type === "pain_map";
+  const shown = painQuestion
+    ? "pain"
+    : screen === "respondent" && !met
+      ? "meet"
+      : screen === "language" && suggestion
+        ? "detected"
+        : screen;
   const recorderMessage =
     currentRecorder.error === "short"
       ? screen === "language"
@@ -508,6 +532,7 @@ export function Interview() {
     <TalkButton
       status={currentRecorder.status}
       language={screen === "language" ? "en" : language}
+      label={screen === "language" ? "Tap & speak to auto-detect" : undefined}
       disabled={
         busy ||
         (screen === "language" &&
@@ -562,7 +587,7 @@ export function Interview() {
                   className="voice-link"
                   onClick={() => setGuideOpen(true)}
                 >
-                  Help
+                  Ask Lantern
                 </button>
                 {screen !== "consent" && (
                   <button
@@ -580,8 +605,15 @@ export function Interview() {
 
         <main
           className={`screen voice-screen${painQuestion ? " intake-wide" : ""}`}
-          data-screen={painQuestion ? "pain" : screen}
-          lang={screen === "consent" || screen === "language" ? "en" : language}
+          data-screen={shown}
+          lang={
+            screen === "consent" ||
+            screen === "onboarding" ||
+            screen === "language" ||
+            shown === "meet"
+              ? "en"
+              : language
+          }
         >
           <div ref={orb} className="voice-stage" data-state={state}>
             <Mascot state={state} forceStatic />
@@ -618,70 +650,165 @@ export function Interview() {
 
           {screen === "consent" && (
             <>
-              <h1 tabIndex={-1} className="voice-heading">
-                {voice.welcome}
-              </h1>
-              <ul className="voice-consent">
-                <li>
-                  This collects your answers for a paramedic. It does not
-                  diagnose or treat.
-                </li>
-                <li>
-                  If you need urgent help, tell a person now. Do not wait for
-                  this app.
-                </li>
-                <li>You can skip any question or stop at any time.</li>
-                <li>This is a prototype. Use made-up details only.</li>
-                <li>
-                  {MOCK
-                    ? "Browser mock: your audio stays in this tab and answers are simulated."
-                    : DEMO
-                      ? "Backend demo: recordings are sent to the application backend; answers are simulated. Session data may be stored."
-                      : "Recordings are sent to the application backend and the team's speech services. Confirmed answers are stored for review."}
-                </li>
-              </ul>
-              <button
-                type="button"
-                className="btn btn-action mt-auto"
-                disabled={busy || resumeFailed}
-                onClick={() => {
-                  voiceControls.current?.unlock();
-                  void call(
-                    () => client().createSession(true),
-                    (reply) => {
-                      if (reply) showPrompt(reply);
-                      setScreen("language");
-                    },
-                  );
-                }}
-              >
-                I agree, start
-              </button>
-              {resumeFailed && (
-                <>
-                  <button
-                    className="btn btn-action"
-                    disabled={busy}
-                    onClick={() => void resume()}
-                  >
-                    Retry previous interview
-                  </button>
-                  <button
-                    className="btn btn-quiet"
-                    disabled={busy}
-                    onClick={restart}
-                  >
-                    Forget this session and start again
-                  </button>
-                </>
-              )}
+              <p className="landing-urgent" role="note">
+                <b>Urgent care comes first</b>
+                This prototype does not diagnose, treat, or call an ambulance.
+                For a medical emergency in Singapore, call 995.
+              </p>
+              <section className="landing-card">
+                <p className="summary-tags">
+                  <span>PRE-ARRIVAL INTAKE PROTOTYPE · 7 LANGUAGES</span>
+                </p>
+                <h1 tabIndex={-1} className="voice-heading landing-title">
+                  Tell paramedics what happened, in your own language.
+                </h1>
+                <p className="voice-caption">
+                  Answer a few questions while you wait for the ambulance. Then
+                  show the crew a summary in English.
+                </p>
+                <div className="landing-before">
+                  <b>Before you begin</b>
+                  <ul className="voice-consent">
+                    <li>
+                      This collects your answers for a paramedic. It does not
+                      diagnose or treat.
+                    </li>
+                    <li>
+                      If you need urgent help, tell a person now. Do not wait
+                      for this app.
+                    </li>
+                    <li>You can skip any question or stop at any time.</li>
+                    <li>This is a prototype. Use made-up details only.</li>
+                    <li>
+                      If you don&apos;t know an answer, choose &ldquo;Not
+                      Sure&rdquo; where available.
+                    </li>
+                    <li>
+                      {MOCK
+                        ? "Browser mock: your audio stays in this tab and answers are simulated."
+                        : DEMO
+                          ? "Backend demo: recordings are sent to the application backend; answers are simulated. Session data may be stored."
+                          : "Recordings are sent to the application backend and the team's speech services. Confirmed answers are stored for review."}
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-action landing-begin"
+                  disabled={busy || resumeFailed}
+                  onClick={() => {
+                    voiceControls.current?.unlock();
+                    void call(
+                      () => client().createSession(true),
+                      (reply) => {
+                        if (reply) showPrompt(reply);
+                        setScreen("onboarding");
+                      },
+                    );
+                  }}
+                >
+                  I agree, start →
+                </button>
+                {resumeFailed && (
+                  <>
+                    <button
+                      className="btn btn-action"
+                      disabled={busy}
+                      onClick={() => void resume()}
+                    >
+                      Retry previous interview
+                    </button>
+                    <button
+                      className="btn btn-quiet"
+                      disabled={busy}
+                      onClick={restart}
+                    >
+                      Forget this session and start again
+                    </button>
+                  </>
+                )}
+              </section>
+              <div className="landing-steps" lang="en">
+                {[
+                  [
+                    "1. Choose how to start",
+                    "Tap a language or speak to let Lantern detect it.",
+                  ],
+                  [
+                    "2. Answer what you know",
+                    "Tell us what happened and share any known conditions, medicines, or allergies.",
+                  ],
+                  [
+                    "3. Show the English summary",
+                    "Share the summary and any reported high risk items with the ambulance crew.",
+                  ],
+                ].map(([title, body]) => (
+                  <div key={title} className="summary-card">
+                    <b>{title}</b>
+                    <p className="text-muted">{body}</p>
+                  </div>
+                ))}
+              </div>
             </>
           )}
 
-          {screen === "language" && (
+          {screen === "onboarding" && (
+            <Onboarding onDone={() => setScreen("language")} />
+          )}
+
+          {screen === "language" && suggestion && (
+            <section className="detected" lang="en">
+              <h1 tabIndex={-1} className="voice-heading">
+                Language detected
+              </h1>
+              <div className="voice-card detected-card">
+                <span className="voice-card-icon" aria-hidden="true">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M5 10v4m4-8v12m4-9v6m4-8v10" />
+                  </svg>
+                </span>
+                <span>
+                  <b lang={suggestion}>
+                    {nameOf(suggestion)} ({ENGLISH_NAME[suggestion]})
+                  </b>
+                  <small>
+                    {DEMO || MOCK
+                      ? "Demo detection"
+                      : "Detected from your voice"}
+                  </small>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-action"
+                disabled={busy}
+                onClick={() => chooseLanguage(suggestion)}
+              >
+                Confirm &amp; continue
+              </button>
+              <button
+                type="button"
+                className="btn btn-soft"
+                disabled={busy}
+                onClick={() => setSuggestion(null)}
+              >
+                Choose another language
+              </button>
+            </section>
+          )}
+
+          {screen === "language" && !suggestion && (
             <>
               <h1 tabIndex={-1} className="voice-heading">
-                Choose your language
+                Select your language
               </h1>
               {languageHint && (
                 <p role="status" className="text-amber">
@@ -693,38 +820,6 @@ export function Interview() {
                   {languageRecorder.hint}
                 </p>
               )}
-              {suggestion && (
-                <button
-                  type="button"
-                  className="btn btn-action"
-                  disabled={busy}
-                  onClick={() => chooseLanguage(suggestion)}
-                >
-                  Yes, use {nameOf(suggestion)}
-                </button>
-              )}
-              {DEMO || MOCK ? (
-                <p className="text-muted">
-                  Tap your language below. This demo does not analyze speech.
-                </p>
-              ) : (
-                <section className="voice-detect">
-                  <p className="voice-eyebrow">Voice auto-detect</p>
-                  <p>
-                    To detect your language through the microphone, press the
-                    button below and speak.
-                  </p>
-                  {talk}
-                  <p className="text-sm opacity-80">
-                    Tap the microphone, then say a short phrase when you see
-                    Listening. Tap again when you finish.
-                  </p>
-                  <p className="text-sm opacity-80">
-                    Chinese example: <span lang="zh">我想用中文回答问题。</span>
-                  </p>
-                </section>
-              )}
-              <p className="voice-eyebrow">Or select a language</p>
               <div className="grid grid-cols-2 gap-3">
                 {LANGUAGES.map((item) => (
                   <button
@@ -740,10 +835,40 @@ export function Interview() {
                   </button>
                 ))}
               </div>
+              {DEMO || MOCK ? (
+                <p className="text-muted">
+                  Tap your language above. This demo does not analyze speech.
+                </p>
+              ) : (
+                <>
+                  {talk}
+                  <p className="text-muted text-sm">
+                    Tap the microphone, then say a short phrase when you see
+                    Listening. Tap again when you finish, or choose your
+                    language.
+                  </p>
+                  <p className="text-muted text-sm">
+                    Chinese example: <span lang="zh">我想用中文回答问题。</span>
+                  </p>
+                </>
+              )}
             </>
           )}
 
-          {screen === "respondent" && (
+          {screen === "respondent" && !met && (
+            <MeetLantern
+              languageName={nameOf(language) ?? "English"}
+              onContinue={() => setMet(true)}
+              onChangeLanguage={() => {
+                setPromptId("");
+                setSuggestion(null);
+                setLanguageHint(null);
+                setScreen("language");
+              }}
+            />
+          )}
+
+          {screen === "respondent" && met && (
             <section className="intake-form" lang={language}>
               <h1 tabIndex={-1} className="voice-heading">
                 {intake.who}
@@ -785,7 +910,13 @@ export function Interview() {
                     {Array.from({ length: progress.total }, (_, i) => (
                       <span key={i} data-done={i <= progress.answered} />
                     ))}
+                    <em>
+                      {progress.answered + 1}/{progress.total}
+                    </em>
                   </div>
+                  {language === "en" && EYEBROW[question.id] && (
+                    <p className="voice-eyebrow">{EYEBROW[question.id]}</p>
+                  )}
                   <p className="voice-progress">
                     {copy.questionOf(progress.answered + 1, progress.total)}
                   </p>
@@ -825,6 +956,15 @@ export function Interview() {
               ) : (
                 <div className="voice-response">
                   {talk}
+                  {(DEMO || MOCK) && question.id === "medications" && (
+                    <button
+                      type="button"
+                      className="voice-link"
+                      onClick={() => setPhotoOpen(true)}
+                    >
+                      Add a photo of the medicine (sample)
+                    </button>
+                  )}
                   {MOCK && (
                     <button
                       type="button"
@@ -869,6 +1009,23 @@ export function Interview() {
                         </button>
                       ))}
                     </div>
+                  )}
+                  {question.id === "onset" && language === "en" && (
+                    <OnsetInputs
+                      disabled={busy || recorder.status !== "idle"}
+                      onSend={(text) => {
+                        voiceControls.current?.stop();
+                        void call(
+                          () =>
+                            client().answerText(
+                              question.id,
+                              question.revision,
+                              text,
+                            ),
+                          apply,
+                        );
+                      }}
+                    />
                   )}
                   <TypedAnswer
                     key={`${question.id}:${question.revision}`}
@@ -1056,11 +1213,11 @@ export function Interview() {
               )}
               <button
                 type="button"
-                className="btn btn-action"
+                className="btn btn-danger"
                 disabled={busy || stopStatus === "pending"}
                 onClick={openSummary}
               >
-                Paramedic summary
+                Generate summary →
               </button>
               <button
                 type="button"
@@ -1079,7 +1236,7 @@ export function Interview() {
               </button>
             </>
           )}
-          {active && screen !== "consent" && (
+          {active && screen !== "consent" && screen !== "onboarding" && (
             <ConversationHistory
               key={`${progress?.answered ?? 0}:${language}:${screen}`}
               language={language}
@@ -1095,6 +1252,7 @@ export function Interview() {
           )}
         </main>
       </div>
+      {photoOpen && <SampleAttachment onClose={() => setPhotoOpen(false)} />}
       {guideOpen && (
         <IntakeGuide screen={screen} onClose={() => setGuideOpen(false)} />
       )}

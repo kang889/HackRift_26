@@ -53,7 +53,7 @@ export function IntakeGuide({
     >
       <div className="guide-top">
         <div className="bedside-bar">
-          <p className="voice-eyebrow">Form help</p>
+          <p className="voice-eyebrow">Lantern / Form help</p>
           <button type="button" className="bedside-close" onClick={onClose}>
             Close ×
           </button>

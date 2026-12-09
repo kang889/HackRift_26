@@ -1,17 +1,17 @@
 @import "tailwindcss";
 @import "./voice.css";
 
-/* Design tokens (see DESIGN.md). Red is reserved for Stop. */
+/* Design tokens: the Figma light palette (see DESIGN.md). */
 @theme {
-  --color-navy: #0b1430;
-  --color-surface: #16214a;
-  --color-ink: #f5f7ff;
-  --color-muted: #bcc6e4;
-  --color-teal: #2dd4bf;
-  --color-lavender: #b8a6ff;
-  --color-amber: #fbbf24;
-  --color-green: #4ade80;
-  --color-red: #c4262e;
+  --color-navy: #f2f4f9;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-teal: #2563eb;
+  --color-lavender: #6366f1;
+  --color-amber: #b45309;
+  --color-green: #15803d;
+  --color-red: #dc2626;
 }
 
 body {
@@ -49,12 +49,7 @@ body {
   }
   .orb-static {
     @apply m-[12%] size-[76%] rounded-full;
-    background: radial-gradient(
-      circle at 35% 30%,
-      #fff,
-      var(--color-teal) 30%,
-      var(--color-lavender)
-    );
+    background: radial-gradient(circle at 35% 30%, #fff, #5eead4 30%, #b8a6ff);
     box-shadow: 0 0 48px 8px rgb(184 166 255 / 45%);
   }
 }
@@ -171,8 +166,8 @@ h1:focus {
 }
 .review-hero {
   background:
-    radial-gradient(ellipse at 95% 30%, rgb(45 212 191 / 12%), transparent 60%),
-    linear-gradient(120deg, #1e2452, #131d40);
+    radial-gradient(ellipse at 95% 30%, rgb(99 102 241 / 14%), transparent 60%),
+    linear-gradient(120deg, #e8eefc, #f6f8fd);
 }
 .review-orb .mascot {
   width: 112px;

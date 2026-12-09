@@ -9,12 +9,14 @@ export function TalkButton({
   status,
   language,
   disabled,
+  label,
   onStart,
   onStop,
 }: {
   status: RecorderStatus;
   language: Language;
   disabled: boolean;
+  label?: string;
   onStart: () => void;
   onStop: () => void;
 }) {
@@ -56,7 +58,7 @@ export function TalkButton({
             ? copy.preparing
             : recording
               ? voice.send
-              : voice.start}
+              : (label ?? voice.start)}
       </span>
     </button>
   );

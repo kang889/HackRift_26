@@ -1000,3 +1000,332 @@
   color: var(--color-muted);
   background: #e8eefc;
 }
+
+/* Button library (Figma): action, soft, danger, dark. */
+.voice-shell .btn {
+  border-radius: 1.125rem;
+  font-weight: 800;
+}
+
+.btn-soft {
+  background: #e8eefc;
+  color: #1e40af;
+  border-radius: 1.125rem;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border-radius: 1.125rem;
+}
+
+.btn-dark {
+  background: #0f172a;
+  color: #fff;
+  border-radius: 999px;
+}
+
+/* Gradient backdrops: getting-started screens are blue, language is light blue. */
+.voice-shell:has([data-screen="onboarding"]),
+.voice-shell:has([data-screen="meet"]),
+.voice-shell:has([data-screen="detected"]) {
+  background: linear-gradient(#1b93ff, #4cb8fb 28%, #eaf6ff 62%, #fff);
+}
+
+.voice-shell:has([data-screen="language"]) {
+  background: linear-gradient(#bfdcf8, #f4faff 55%, #fff);
+}
+
+.voice-shell:has([data-screen="consent"]),
+.voice-shell:has([data-screen="onboarding"]),
+.voice-shell:has([data-screen="meet"]) {
+  --voice-line: transparent;
+}
+
+[data-screen="consent"] .voice-stage,
+[data-screen="onboarding"] .voice-stage,
+[data-screen="meet"] .voice-stage,
+[data-screen="detected"] .voice-stage,
+[data-screen="onboarding"] .voice-playback,
+[data-screen="meet"] .voice-playback {
+  display: none;
+}
+
+/* Desktop landing / consent */
+.voice-screen.screen[data-screen="consent"] {
+  max-width: 64rem;
+}
+
+.landing-urgent {
+  display: grid;
+  padding: 0.875rem 1.125rem;
+  color: #991b1b;
+  background: #fde2e2;
+  border: 1px solid #f6bcbc;
+  border-radius: 1.125rem;
+}
+
+.landing-card {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  text-align: center;
+  background: var(--color-surface);
+  border-radius: 1.75rem;
+  box-shadow: 0 6px 24px rgb(15 23 42 / 8%);
+}
+
+.landing-title {
+  text-align: center;
+  max-width: 22ch;
+}
+
+.landing-before {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 40rem;
+  padding: 1rem 1.25rem;
+  text-align: start;
+  background: var(--color-navy);
+  border-radius: 1.125rem;
+}
+
+.landing-begin {
+  width: auto;
+  min-width: 14rem;
+}
+
+.landing-steps {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  .landing-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Onboarding */
+.onboarding {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 1.75rem;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 12%);
+}
+
+.onboarding-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.onboarding-dots span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid #0f172a;
+  border-radius: 50%;
+}
+
+.onboarding-dots span[data-on="true"] {
+  background: #0f172a;
+}
+
+.onboarding-title {
+  text-align: center;
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+}
+
+.onboarding-body {
+  max-width: 28ch;
+  color: var(--color-muted);
+}
+
+.onboarding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.onboarding-actions .btn {
+  width: auto;
+  min-width: 8rem;
+}
+
+.onboarding-actions .btn:only-child {
+  width: 100%;
+}
+
+/* Meet Lantern + detected */
+.meet {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.meet-pill {
+  justify-self: end;
+  padding: 0.25rem 1rem;
+  font-weight: 800;
+  background: rgb(255 255 255 / 70%);
+  border-radius: 999px;
+}
+
+.meet-bubble {
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  background: rgb(255 255 255 / 75%);
+  border-radius: 1.5rem;
+}
+
+.meet-mascot .mascot {
+  width: 10rem;
+  height: 10rem;
+}
+
+.meet-title {
+  text-align: center;
+}
+
+.meet-point {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.meet-point .voice-card-icon {
+  margin: 0;
+}
+
+.meet-point b,
+.meet-point small {
+  display: block;
+}
+
+.detected {
+  display: grid;
+  gap: 1rem;
+}
+
+.detected-card {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.detected-card .voice-card-icon {
+  margin: 0;
+}
+
+.detected-card b,
+.detected-card small {
+  display: block;
+}
+
+/* Step counter, onset range, lightbox */
+.voice-steps {
+  align-items: center;
+}
+
+.voice-steps em {
+  margin-inline-start: 0.5rem;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.onset {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.onset-range {
+  padding: 0.5rem 1rem;
+  color: #166534;
+  background: #dff5e8;
+  border-radius: 0.875rem;
+  font-weight: 800;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  overflow-y: auto;
+  color: #fff;
+  background: #0f172a;
+}
+
+.lightbox h2 {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.lightbox-frame {
+  display: grid;
+  gap: 1rem;
+  padding: 2.5rem 1.25rem;
+  background: #e8eefc;
+  border-radius: 1.75rem;
+}
+
+.lightbox-pack {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  color: #0f172a;
+  background: #fff;
+  border-radius: 1.5rem;
+}
+
+.lightbox-pack b {
+  font-size: 2rem;
+}
+
+.lightbox-bars {
+  width: 8rem;
+  height: 2.25rem;
+  background: repeating-linear-gradient(
+    90deg,
+    #1e3a8a 0 3px,
+    transparent 3px 7px
+  );
+}
+
+/* Header links stay readable on the saturated blue getting-started screens. */
+.voice-shell:has([data-screen="onboarding"]) .voice-header .voice-link,
+.voice-shell:has([data-screen="meet"]) .voice-header .voice-link,
+.voice-shell:has([data-screen="detected"]) .voice-header .voice-link {
+  color: #0f172a;
+}
+
+.voice-shell:has([data-screen="onboarding"]) .voice-header .voice-stop,
+.voice-shell:has([data-screen="meet"]) .voice-header .voice-stop,
+.voice-shell:has([data-screen="detected"]) .voice-header .voice-stop {
+  color: #b91c1c;
+}
