@@ -48,7 +48,13 @@ test("failures are explained in the chosen language", () => {
 test("audio wording covers languages without full drafts", () => {
   for (const code of ["bn", "tl", "id"] as const) {
     const words = audioCopy(code);
-    for (const key of ["play", "stopAudio", "loading", "denied", "empty"] as const) {
+    for (const key of [
+      "play",
+      "stopAudio",
+      "loading",
+      "denied",
+      "empty",
+    ] as const) {
       assert.notEqual(words[key], audioCopy("en")[key], `${code}.${key}`);
     }
   }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdaptiveLanguageCapture, CAPTURE_SECONDS } from "./adaptive-language";
+import { setAudioSession } from "./audio-session";
 import { debugEvent } from "./debug";
 import type { Api } from "./types";
 import type { RecorderError, RecorderStatus } from "./use-recorder";
@@ -67,14 +68,17 @@ export function useLanguageRecorder(
       onLevel?.(0);
       if (context && context.state !== "closed")
         void context.close().catch(() => {});
+      setAudioSession("playback");
     };
     cleanup.current = release;
     try {
       if (!navigator.mediaDevices || typeof AudioWorkletNode === "undefined") {
         throw new DOMException("", "NotSupportedError");
       }
-      context = new AudioContext();
-      await context.resume();
+      // Safari: declare recording first, and open the microphone before the
+      // AudioContext. A context made earlier keeps the pre-capture hardware
+      // rate and can receive silence; while capturing, Safari lets it start.
+      setAudioSession("play-and-record");
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
@@ -87,6 +91,8 @@ export function useLanguageRecorder(
         release();
         return;
       }
+      context = new AudioContext();
+      await context.resume();
       await context.audioWorklet.addModule("/language-capture.js");
       if (mine !== attempt.current || released) {
         release();

@@ -11,6 +11,7 @@ import {
 import { audioCopy } from "@/lib/audio-copy";
 import { debugEvent } from "@/lib/debug";
 import { createPlayback, type PlaybackState } from "@/lib/playback";
+import { setAudioSession } from "@/lib/audio-session";
 import { createPromptMedia } from "@/lib/prompt-media";
 import { sampleAudio } from "@/lib/sample-audio";
 import { voiceCopy } from "@/lib/voice-copy";
@@ -48,9 +49,13 @@ export function PromptPlayer({
   const currentLanguage = useRef(language);
   const active = status === "loading" || status === "playing";
 
+  // Input: none (call inside a tap) | Action: allow later prompt audio and route
+  // it to the loudspeaker on Safari | Output: none.
   const unlock = useCallback(() => {
+    setAudioSession("playback");
     if (typeof AudioContext === "undefined") return;
     try {
+      if (context.current?.state === "closed") context.current = null;
       const output = (context.current ??= new AudioContext());
       if (output.state !== "running") void output.resume().catch(() => {});
     } catch {

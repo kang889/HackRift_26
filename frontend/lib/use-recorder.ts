@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { debugEvent } from "./debug";
 import { observeAudioLevel } from "./audio-level";
+import { setAudioSession } from "./audio-session";
 
 // Limits match R2-04 (backend/app/audio.py).
 const MAX_BYTES = 3_000_000;
@@ -88,8 +89,10 @@ export function useRecorder(
     setStatus("starting");
     let stream: MediaStream;
     try {
+      setAudioSession("play-and-record");
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (reason) {
+      setAudioSession("playback");
       if (mine !== attempt.current) return;
       opening.current = false;
       setError(describe(reason));
@@ -97,7 +100,12 @@ export function useRecorder(
       setStatus("idle");
       return;
     }
-    const release = () => stream.getTracks().forEach((track) => track.stop());
+    // Input: none | Action: free the microphone and restore speaker output |
+    // Output: none.
+    const release = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      setAudioSession("playback");
+    };
     if (mine !== attempt.current) {
       release();
       return;
@@ -184,7 +192,10 @@ export function useRecorder(
       stream.getAudioTracks()[0]?.addEventListener("ended", () => stop());
       discard.current = false;
       recorder.current = next;
-      next.start(250);
+      // Safari's MP4 recorder can write broken files when sliced into
+      // timed chunks, so it records one piece; the size is checked on stop.
+      if (next.mimeType.startsWith("audio/mp4")) next.start();
+      else next.start(250);
       if (onLevel && typeof AudioContext !== "undefined") {
         try {
           const context = new AudioContext();
