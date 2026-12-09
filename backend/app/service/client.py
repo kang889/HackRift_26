@@ -12,16 +12,14 @@ import base64
 import http.client
 import json
 import os
-import threading
 import time
 import uuid
 from urllib.parse import urlencode, urlsplit
 
-DEFAULT_URL = "https://kang889--voice-ai-service.us-east.modal.run"
+from app.keepalive import KeepAlivePool
+
+DEFAULT_URL = "https://kang889--voice-ai-service-ap.ap-south.modal.run"
 RETRY_STATUSES = frozenset({429, 502, 503})
-MAX_IDLE_CONNECTIONS = 4
-# Below typical proxy keep-alive limits, so a pooled socket is rarely stale.
-IDLE_SECONDS = 50.0
 
 
 class AiServiceError(Exception):
@@ -64,13 +62,14 @@ class AiServiceClient:
         self._token = token.strip()
         self.timeout, self.retries, self.backoff = timeout, retries, backoff
         self._factory = connection_factory
-        # Keep-alive pool: skips a TCP+TLS handshake per call. Each connection
-        # is used by one thread at a time (checked out under the lock).
-        self._idle = []
-        self._idle_lock = threading.Lock()
+        self._pool = KeepAlivePool(self._connect)
 
     def __repr__(self):
         return f"AiServiceClient({self.scheme}://{self.host})"  # Never the token.
+
+    def close(self):
+        """Input: none | Action: close kept-alive connections | Output: None."""
+        self._pool.close()
 
     # ---------------- capabilities ----------------
 
@@ -109,12 +108,22 @@ class AiServiceClient:
         payload = {"english_text": english_text, "question": question}
         return self._json("POST", "/v1/interpret", payload, **kw)
 
-    def infer_answer(self, audio, content_type, session, question, **kw):
+    def infer_answer(
+        self, audio, content_type, session, question, confirmation=None, **kw
+    ):
+        """Input: audio + context (+ optional confirmation template) | Action:
+        combined inference | Output: InferAnswerResponse JSON.
+
+        With `confirmation`, the service also back-translates the filled
+        confirmation sentence in the same call (no extra round trip).
+        """
         payload = {
             **_audio(audio, content_type),
             "session": session,
             "question": question,
         }
+        if confirmation is not None:
+            payload["confirmation"] = confirmation
         return self._json("POST", "/v1/answers/infer", payload, **kw)
 
     def synthesize(self, text, language, kind="questionnaire", prompt_id=None, **kw):
@@ -172,37 +181,11 @@ class AiServiceClient:
         raise AssertionError("unreachable")
 
     def _once(self, method, path, body, headers):
-        """Input: request | Action: one pooled exchange | Output: response.
-
-        A reused keep-alive socket may have been closed by the server while idle;
-        that failure is retried once immediately on a fresh connection.
-        """
-        connection, reused = self._checkout()
-        try:
-            return self._exchange(connection, method, path, body, headers)
-        except TimeoutError:
-            raise  # A real timeout: never double the wait.
-        except (OSError, http.client.HTTPException):
-            if not reused:
-                raise
-        return self._exchange(self._connect(), method, path, body, headers)
-
-    def _exchange(self, connection, method, path, body, headers):
-        """Input: connection + request | Action: send, read fully | Output: response."""
-        reusable = False
-        try:
-            connection.request(method, self.prefix + path, body, headers)
-            response = connection.getresponse()
-            data = response.read(8 * 1024 * 1024)
-            response_headers = {k.lower(): v for k, v in response.getheaders()}
-            # Reuse only if the server keeps it open and the body was fully read.
-            reusable = response.will_close is False and response.isclosed() is True
-            return response.status, response_headers, data
-        finally:
-            if reusable:
-                self._checkin(connection)
-            else:
-                connection.close()
+        """Input: request | Action: one exchange on a kept-alive connection |
+        Output: (status, headers, body)."""
+        return self._pool.request(
+            method, self.prefix + path, body, headers, 8 * 1024 * 1024
+        )
 
     def _connect(self):
         """Input: none | Action: open a new connection | Output: connection."""
@@ -213,25 +196,6 @@ class AiServiceClient:
                 self.host, self.port, timeout=self.timeout
             )
         return http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
-
-    def _checkout(self):
-        """Input: none | Action: reuse recent idle or open | Output: (conn, reused)."""
-        now = time.monotonic()
-        with self._idle_lock:
-            while self._idle:
-                connection, idle_since = self._idle.pop()
-                if now - idle_since < IDLE_SECONDS:
-                    return connection, True
-                connection.close()
-        return self._connect(), False
-
-    def _checkin(self, connection):
-        """Input: healthy connection | Action: keep it idle if room | Output: None."""
-        with self._idle_lock:
-            if len(self._idle) < MAX_IDLE_CONNECTIONS:
-                self._idle.append((connection, time.monotonic()))
-                return
-        connection.close()
 
 
 def _audio(audio, content_type):

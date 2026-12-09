@@ -14,6 +14,7 @@ import inspect
 import json
 import os
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 
@@ -25,6 +26,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.audio import AudioError
+from app.confirmation import prepare_english
 from app.inference.types import InferenceFailure
 from app.language_id import LanguageIdUnavailable
 from app.service import schemas as s
@@ -39,7 +41,7 @@ from app.service.errors import (
 SERVICE_NAME = "voice-ai-service"
 SERVICE_VERSION = "r2-07"
 # Exact URL reported by `modal deploy` (workspace kang889, environment main).
-DEPLOYED_URL = "https://kang889--voice-ai-service.us-east.modal.run"
+DEPLOYED_URL = "https://kang889--voice-ai-service-ap.ap-south.modal.run"
 PUBLIC_PATHS = frozenset({"/v1/health"})
 REQUEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 # GPU deadlines include a possible cold start and stay below Modal's 150 s
@@ -574,6 +576,14 @@ def create_app(backends, settings):
         status = 200
         if result["status"] == "error":
             status = inference_status(errors[0]["code"]) if errors else 502
+        latencies = dict(result.get("latencies", {}))
+        confirmation = None
+        if body.confirmation and result.get("interpretation"):
+            started = time.perf_counter()
+            confirmation = await prepare_confirmation(
+                body.confirmation, result, body.session.language
+            )
+            latencies["confirmation"] = time.perf_counter() - started
         return ok(
             s.InferAnswerResponse,
             {
@@ -587,12 +597,39 @@ def create_app(backends, settings):
                 "native_transcript": result.get("native_transcript"),
                 "english_translation": result.get("english_translation"),
                 "interpretation": result.get("interpretation"),
-                "latencies": result.get("latencies", {}),
+                "latencies": latencies,
                 "metadata": result.get("metadata", {}),
                 "errors": errors,
+                "confirmation": confirmation,
             },
             status,
         )
+
+    async def prepare_confirmation(spec, result, language):
+        """Input: R1's confirmation spec + inference result + language | Action:
+        fill and back-translate the sentence | Output: dict or None.
+
+        Best effort: any failure returns None and R1 translates as before.
+        """
+        if language == "en":
+            return None
+        english = prepare_english(
+            spec.model_dump(),
+            result["interpretation"]["fields"],
+            result.get("english_translation"),
+            result.get("native_transcript"),
+        )
+        if english is None:
+            return None
+        try:
+            translated = as_dict(
+                await run(
+                    "translate", "network", backends.translate, english, "en", language
+                )
+            )
+        except (ServiceError, InferenceFailure):
+            return None
+        return {"english": english, "text": translated["text"], "language": language}
 
     # ---------------- text to speech (CPU/network) ----------------
 

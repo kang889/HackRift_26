@@ -41,6 +41,8 @@ class R1WithR2Tests(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline, "R2 service did not start")
             time.sleep(0.02)
         client = AiServiceClient(f"http://127.0.0.1:{port}", TOKEN, backoff=0)
+        self.client = client
+        self.addCleanup(client.close)
         self.api = TestClient(
             create_app(**ai.services(client)), headers={"X-Backend-Secret": "proxy"}
         )
@@ -104,6 +106,35 @@ class R1WithR2Tests(unittest.TestCase):
             json={"revision": 1, "request_id": "2", "action": "confirm"},
         ).json()
         self.assertEqual(saved["status"], "saved")
+
+    def test_confirmation_is_back_translated_inside_the_answer_call(self):
+        self.post("/confirm-language", json={"language": "zh"})
+        self.skip_to_allergies()
+        self.r2.qwen.interpret.return_value = interpretation()
+        # No separate /v1/translate round trip may be needed for the reply.
+        with patch.object(
+            self.client, "translate", side_effect=AssertionError("extra call")
+        ):
+            draft = self.upload("1", "allergies").json()
+        self.assertEqual(draft["status"], "pending_confirmation", draft)
+        self.assertEqual(draft["reply"]["language"], "zh")
+        self.assertEqual(draft["reply"]["text"], "你报告了对青霉素过敏。是这样吗？")
+        english = self.r2.translator.to_native.call_args.args[0]
+        self.assertIn("penicillin", english)
+        self.assertEqual(self.r2.translator.to_native.call_args.args[1], "zh")
+
+    def test_back_translation_failure_in_answer_call_falls_back_to_r1(self):
+        self.post("/confirm-language", json={"language": "zh"})
+        self.skip_to_allergies()
+        self.r2.qwen.interpret.return_value = interpretation()
+        self.r2.translator.to_native.side_effect = [
+            InferenceFailure("translator", "translator_timeout"),  # In the call.
+            self.r2.translator.to_native.return_value,  # R1's own retry.
+        ]
+        draft = self.upload("1", "allergies").json()
+        self.assertEqual(draft["status"], "pending_confirmation", draft)
+        self.assertEqual(draft["reply"]["language"], "zh")
+        self.assertEqual(self.r2.translator.to_native.call_count, 2)
 
     def test_translator_failure_keeps_transcript_and_saves_nothing(self):
         self.post("/confirm-language", json={"language": "zh"})

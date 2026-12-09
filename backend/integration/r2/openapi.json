@@ -1125,6 +1125,65 @@
         ],
         "title": "ComponentState"
       },
+      "ConfirmationLabel": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "ConfirmationLabel"
+      },
+      "ConfirmationSpec": {
+        "properties": {
+          "template": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Template"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmationLabel"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Labels"
+          },
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Required",
+            "description": "Skip when any is unsatisfied (R1 asks a clarification).",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template",
+          "labels"
+        ],
+        "title": "ConfirmationSpec",
+        "description": "R1's English confirmation wording, filled and back-translated in the same\ncall. Optional; the result is provisional and R1 re-checks the sentence."
+      },
       "DetectLanguageRequest": {
         "properties": {
           "audio_base64": {
@@ -1386,6 +1445,16 @@
           },
           "question": {
             "$ref": "#/components/schemas/QuestionDefinition"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1518,6 +1587,16 @@
             "type": "array",
             "title": "Errors",
             "default": []
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreparedConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1811,6 +1890,40 @@
           "detected_label"
         ],
         "title": "LanguageDetection"
+      },
+      "PreparedConfirmation": {
+        "properties": {
+          "english": {
+            "type": "string",
+            "title": "English"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Machine back-translation; still provisional."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh",
+              "ms",
+              "ta",
+              "bn",
+              "tl",
+              "id"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "english",
+          "text",
+          "language"
+        ],
+        "title": "PreparedConfirmation"
       },
       "PreprocessRequest": {
         "properties": {
@@ -2334,7 +2447,7 @@
   },
   "servers": [
     {
-      "url": "https://kang889--voice-ai-service.us-east.modal.run"
+      "url": "https://kang889--voice-ai-service-ap.ap-south.modal.run"
     }
   ],
   "security": [

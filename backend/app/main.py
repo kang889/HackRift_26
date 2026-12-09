@@ -188,13 +188,14 @@ def create_app(
 
     Patient = Annotated[str, Depends(patient)]
 
-    def warm_gpu():
-        """Input: none | Action: background GPU warm-up ping | Output: None.
+    def warm_gpu(language_id=False):
+        """Input: also preload language ID? | Action: background warm-up ping |
+        Output: None.
 
         Fired on patient activity so the next answer rarely meets a cold GPU.
         """
         if soon := getattr(inference, "warm_soon", None):
-            soon()
+            soon(language_id=language_id)
         elif warm := getattr(inference, "warm", None):
             threading.Thread(target=warm, daemon=True).start()
 
@@ -207,7 +208,11 @@ def create_app(
 
     @app.post("/sessions", dependencies=[Depends(proxy)])
     def create_session(body: CreateSession):
-        return engine.create_session(body.survey_id)
+        session = engine.create_session(body.survey_id)
+        # Start the gateway, language-ID model and GPU while the patient reads
+        # the first screen, so detection and the first answer avoid cold starts.
+        warm_gpu(language_id=True)
+        return session
 
     @app.get("/sessions/{session_id}")
     def get_session(session_id: Patient):

@@ -238,8 +238,8 @@ class ConnectionReuseTests(unittest.TestCase):
         connection.getresponse.return_value = keepalive(200, {"status": "ok"})
         make = Mock(return_value=connection)
         client = self.client(make)
-        with patch("app.service.client.time.monotonic", side_effect=[0.0, 0.0]):
+        with patch("app.keepalive.time.monotonic", side_effect=[0.0, 0.0]):
             client.health()
-        with patch("app.service.client.time.monotonic", return_value=1000.0):
+        with patch("app.keepalive.time.monotonic", return_value=1000.0):
             client.health()
         self.assertEqual(make.call_count, 2)

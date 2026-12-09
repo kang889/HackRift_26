@@ -124,33 +124,41 @@ class Inference:
         self._clock = clock
         self._warm_lock = threading.Lock()
         self._warming = False
-        self._last_warm = None
+        # Last ping time per kind: GPU only, or GPU + language-ID model.
+        self._last_warm = {False: None, True: None}
 
-    def warm(self):
-        """Start the GPU early so the first answer does not wait for a cold start."""
+    # The service back-translates R1's confirmation inside the answer call.
+    prepares_confirmation = True
+
+    def warm(self, language_id=False):
+        """Input: also preload language ID? | Action: start the GPU (and the LID
+        model) early | Output: None. Failures surface on the real request."""
         try:
-            self.client.readiness(gpu=True)
+            self.client.readiness(gpu=True, language_id=language_id)
         except AiServiceError:
             pass  # The real request will report any problem.
 
-    def warm_soon(self):
-        """Input: none | Action: background GPU ping, throttled | Output: bool started.
+    def warm_soon(self, language_id=False):
+        """Input: also preload language ID? | Action: background ping, throttled |
+        Output: bool started.
 
         Called on patient activity so the GPU's idle timer keeps resetting during
         an interview. At most one ping in flight and one per WARM_INTERVAL.
         """
         with self._warm_lock:
             now = self._clock()
-            recent = (
-                self._last_warm is not None and now - self._last_warm < WARM_INTERVAL
-            )
+            last = self._last_warm[language_id]
+            recent = last is not None and now - last < WARM_INTERVAL
             if self._warming or recent:
                 return False
-            self._warming, self._last_warm = True, now
+            self._warming = True
+            self._last_warm[False] = now  # Every ping warms the GPU.
+            if language_id:
+                self._last_warm[True] = now
 
         def ping():
             try:
-                self.warm()
+                self.warm(language_id)
             finally:
                 with self._warm_lock:
                     self._warming = False
@@ -158,7 +166,9 @@ class Inference:
         threading.Thread(target=ping, daemon=True).start()
         return True
 
-    def process(self, audio, session, context):
+    def process(self, audio, session, context, confirmation=None):
+        """Input: audio, language state, question (+ confirmation spec) | Action:
+        one remote inference call | Output: PipelineResult."""
         state = {
             "session_id": session.session_id,
             "language": session.language,
@@ -167,7 +177,11 @@ class Inference:
         }
         try:
             result = self.client.infer_answer(
-                audio.data, audio.content_type, state, _question(context)
+                audio.data,
+                audio.content_type,
+                state,
+                _question(context),
+                confirmation=confirmation,
             )
         except AiServiceError as exc:
             # A later stage failing keeps the transcript for manual correction.
@@ -189,6 +203,7 @@ class Inference:
             _interpretation(raw) if raw else None,
             latencies=result.get("latencies") or {},
             errors=tuple(result.get("errors") or ()),
+            confirmation=result.get("confirmation"),
         )
 
 

@@ -54,8 +54,13 @@ starts only the gateway; the first GPU request also starts the GPU worker.
 
 ## 3. Service URL and authentication
 
-- **Base URL:** `https://kang889--voice-ai-service.us-east.modal.run` (Modal
-  workspace `kang889`, environment `main`, app `voice-ai-service`).
+- **Base URL:** `https://kang889--voice-ai-service-ap.ap-south.modal.run` (Modal
+  workspace `kang889`, environment `main`, app `voice-ai-service-ap`; gateway in
+  `ap-southeast`, GPU in `ap`, routed via `ap-south`). Formerly
+  `https://kang889--voice-ai-service.us-east.modal.run`.
+- **Optional `confirmation`** on `POST /v1/answers/infer`: R1's English template,
+  field labels and required names. The gateway fills the sentence and returns its
+  provisional back-translation as `confirmation`, saving a separate translate call.
 - **Header:** `Authorization: Bearer <AI_SERVICE_TOKEN>` on every endpoint except
   `GET /v1/health`.
 - **Getting the token:** ask the R2 owner. It is stored in the Modal secret
@@ -285,7 +290,7 @@ mp3, meta = ai.synthesize(confirmation_text, "zh", "confirmation")
 **curl (bash).**
 
 ```bash
-export AI_SERVICE_URL=https://kang889--voice-ai-service.us-east.modal.run
+export AI_SERVICE_URL=https://kang889--voice-ai-service-ap.ap-south.modal.run
 export AI_SERVICE_TOKEN=...   # from the R2 owner; never commit
 curl -s "$AI_SERVICE_URL/v1/health"
 curl -s -H "Authorization: Bearer $AI_SERVICE_TOKEN" "$AI_SERVICE_URL/v1/ready?gpu=true"

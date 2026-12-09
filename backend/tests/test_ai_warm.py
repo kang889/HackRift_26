@@ -29,7 +29,23 @@ class WarmTests(unittest.TestCase):
             threading.Event().wait(0.01)
         else:
             self.fail("second ping never started")
-        client.readiness.assert_called_with(gpu=True)
+        client.readiness.assert_called_with(gpu=True, language_id=False)
+
+    def test_language_id_warm_is_not_skipped_by_a_recent_gpu_ping(self):
+        now = [0.0]
+        inference, client, pinged = self.inference(lambda: now[0])
+        self.assertTrue(inference.warm_soon())
+        self.assertTrue(pinged.wait(2))
+        pinged.clear()
+        for _ in range(200):  # GPU-only ping just ran; a LID preload still runs.
+            if inference.warm_soon(language_id=True):
+                break
+            threading.Event().wait(0.01)
+        else:
+            self.fail("language-ID warm-up was throttled by a GPU-only ping")
+        self.assertTrue(pinged.wait(2))
+        client.readiness.assert_called_with(gpu=True, language_id=True)
+        self.assertFalse(inference.warm_soon())  # It also counted as a GPU ping.
 
     def test_never_two_pings_in_flight(self):
         release = threading.Event()

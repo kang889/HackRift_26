@@ -91,6 +91,9 @@ class PipelineResult:
     latencies: dict = field(default_factory=dict)
     metadata: dict = field(default_factory=dict, repr=False)
     errors: tuple[dict, ...] = ()
+    # Optional service-side back-translation of R1's confirmation sentence:
+    # {"english", "text", "language"}. Still provisional; R1 checks it matches.
+    confirmation: dict | None = field(default=None, repr=False)
 
     requires_confirmation: bool = field(default=True, init=False)
     patient_confirmed: bool = field(default=False, init=False)

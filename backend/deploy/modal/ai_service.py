@@ -20,8 +20,13 @@ import modal
 from modal_app import runtime_image, weights
 
 BACKEND = Path(__file__).resolve().parents[2] if modal.is_local() else Path("/root")
-APP_NAME = "voice-ai-service"
+# Asia-Pacific: beside R1 and Supabase (Singapore) and Azure (Japan East). Modal
+# fixes a routing region at a function's first deploy, hence the new app name;
+# the old us-east `voice-ai-service` app is stopped after cut-over.
+APP_NAME = "voice-ai-service-ap"
 SOURCES = ("app", "benchmarks", "model_runtime", "modal_app")
+# Nearest Modal ingress to Singapore (there is no Singapore routing region).
+ROUTING_REGION = "ap-south"
 app = modal.App(APP_NAME)
 
 translator_secret = modal.Secret.from_name(
@@ -74,6 +79,9 @@ gpu_image = (
     memory=16384,
     volumes={"/models": weights},
     secrets=[translator_secret],
+    # Broad Asia-Pacific (1.15x) for the widest L4 capacity.
+    region="ap",
+    routing_region=ROUTING_REGION,
     min_containers=0,
     max_containers=1,
     # Outlasts a full turn (confirm, listen, speak) so answers avoid a ~24 s
@@ -150,6 +158,8 @@ class RemoteGpu:
     memory=4096,
     volumes={"/models": weights},
     secrets=[translator_secret, speech_secret, auth_secret],
+    region="ap-southeast",  # Same area as R1, which calls it once per answer.
+    routing_region=ROUTING_REGION,
     min_containers=0,
     max_containers=1,
     scaledown_window=300,  # Matches the GPU worker; avoids a ~6 s gateway restart.

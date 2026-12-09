@@ -16,6 +16,20 @@ SATISFIED = {"present", "absent", "unknown", "declined"}
 REQUIRED_MESSAGES = ("confirm", "retry", "rejected", "complete", "stopped")
 
 
+def unsatisfied(fields: dict, names) -> list[str]:
+    """Input: interpreted fields + required names | Action: completeness rule |
+    Output: names still missing (in the given order)."""
+    out = []
+    for name in names:
+        item = fields.get(name) or {}
+        assertion = item.get("assertion")
+        if assertion not in SATISFIED or (
+            assertion == "present" and not item.get("value")
+        ):
+            out.append(name)
+    return out
+
+
 @dataclass(frozen=True)
 class Field:
     name: str
@@ -42,16 +56,7 @@ class Question:
         )
 
     def missing(self, fields: dict) -> list[str]:
-        out = []
-        for f in self.fields:
-            item = fields.get(f.name) or {}
-            assertion = item.get("assertion")
-            if f.required and (
-                assertion not in SATISFIED
-                or (assertion == "present" and not item.get("value"))
-            ):
-                out.append(f.name)
-        return out
+        return unsatisfied(fields, [f.name for f in self.fields if f.required])
 
 
 @dataclass(frozen=True)

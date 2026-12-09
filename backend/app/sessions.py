@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from app.confirmation import answer_summary, fill
 from app.inference.types import InferenceFailure
 from app.language_id import LanguageConflict, SessionLanguageState
 from app.survey import Survey, merge_fields
@@ -338,6 +339,7 @@ class Engine:
                 s.id, s.language, s.language_revision, s.language_source
             )
             context = self._question(s).context()
+            spec = self._confirmation_spec(s)
         read_done = time.perf_counter()
         if self.inference is None:
             raise ApiError(503, "inference_unavailable")
@@ -346,7 +348,8 @@ class Engine:
         try:
             # Outside the store lock so a stop request is never blocked by a model.
             audio = preprocessor.normalize(audio_bytes, content_type)
-            result = self.inference.process(audio, language, context)
+            extra = {"confirmation": spec} if spec else {}
+            result = self.inference.process(audio, language, context, **extra)
         finally:
             self._gpu.release()
         inference_done = time.perf_counter()
@@ -415,31 +418,60 @@ class Engine:
                 s, *self.survey.localized(q.clarification, s.language), "clarification"
             )
             return self._response(s, "clarify")
-        return self._present(s, native, english, fields, uncertainty, issues)
+        return self._present(
+            s,
+            native,
+            english,
+            fields,
+            uncertainty,
+            issues,
+            prepared=getattr(result, "confirmation", None),
+        )
 
-    def _present(self, s, native, english, fields, uncertainty, issues):
+    def _confirmation_spec(self, s):
+        """Input: session | Action: describe R1's confirmation wording | Output:
+        spec for the AI service to fill and back-translate in the answer call,
+        or None when R1 will translate itself (English, or merged follow-up)."""
+        if (
+            not getattr(self.inference, "prepares_confirmation", False)
+            or s.language in (None, "en")
+            or s.partial  # A follow-up merges fields here, so wording would differ.
+        ):
+            return None
+        q = self._question(s)
+        return {
+            "template": self.survey.message("confirm", "en")[0],
+            "labels": [{"name": f.name, "label": f.label} for f in q.fields],
+            # While a clarification is still possible, missing required fields
+            # mean R1 asks one instead, so no confirmation is needed.
+            "required": (
+                [f.name for f in q.fields if f.required]
+                if s.clarification_count == 0
+                else []
+            ),
+        }
+
+    def _present(self, s, native, english, fields, uncertainty, issues, prepared=None):
+        """Input: interpretation (+ optional service back-translation) | Action:
+        stage a pending answer and its confirmation | Output: public response."""
         q = self._question(s)
         issues = [i for i in dict.fromkeys(issues) if not i.endswith(":missing")]
         issues += [f"{name}:missing" for name in q.missing(fields)]
-        parts = []
-        for spec in q.fields:
-            item = fields.get(spec.name)
-            if not item or item["assertion"] == "insufficient_detail":
-                shown = "not provided"
-            elif item["assertion"] == "present":
-                shown = item["value"] or "not provided"
-            else:
-                shown = {"absent": "none", "unknown": "not known"}.get(
-                    item["assertion"], "declined"
-                )
-            parts.append(f"{spec.label}: {shown}")
-        answer_en = "; ".join(parts) if fields else None
+        answer_en = answer_summary(fields, [(f.name, f.label) for f in q.fields])
         # Fields are English. Translate the complete interpretation, rather than
         # inserting English values into a native template and labelling it native.
         text, language = self.survey.message("confirm", "en")
-        text = text.format(answer=answer_en or english or native)
+        text = fill(text, answer_en or english or native)
         translator = getattr(self.inference, "translator", None)
-        if language != s.language and translator is not None:
+        if (
+            language != s.language
+            and prepared
+            and prepared.get("english") == text
+            and prepared.get("language") == s.language
+        ):
+            # Same sentence, already back-translated inside the answer call.
+            text, language = prepared["text"], s.language
+        elif language != s.language and translator is not None:
             # Back-translation remains provisional and requires confirmation.
             try:
                 text = translator.to_native(text, s.language).text

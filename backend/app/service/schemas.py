@@ -144,9 +144,35 @@ class InterpretRequest(Strict):
     question: QuestionDefinition
 
 
+class ConfirmationLabel(Strict):
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")
+    label: str = Field(min_length=1, max_length=200)
+
+
+class ConfirmationSpec(Strict):
+    """R1's English confirmation wording, filled and back-translated in the same
+    call. Optional; the result is provisional and R1 re-checks the sentence."""
+
+    template: str = Field(min_length=1, max_length=1000)
+    labels: list[ConfirmationLabel] = Field(min_length=1, max_length=16)
+    required: list[str] = Field(
+        default=[],
+        max_length=16,
+        description="Skip when any is unsatisfied (R1 asks a clarification).",
+    )
+
+    @field_validator("template")
+    @classmethod
+    def _has_answer(cls, value):
+        if "{answer}" not in value:
+            raise ValueError("template must contain {answer}")
+        return value
+
+
 class InferAnswerRequest(AudioInput):
     session: SessionContext
     question: QuestionDefinition
+    confirmation: ConfirmationSpec | None = None
 
 
 class TtsRequest(Strict):
@@ -309,6 +335,12 @@ class InterpretResponse(ConfirmationFlags):
     errors: list[ErrorDetail] = []
 
 
+class PreparedConfirmation(Strict):
+    english: str
+    text: str = Field(description="Machine back-translation; still provisional.")
+    language: LanguageCode
+
+
 class InferAnswerResponse(ConfirmationFlags):
     status: Literal["provisional", "unresolved", "error"]
     request_id: str
@@ -323,3 +355,4 @@ class InferAnswerResponse(ConfirmationFlags):
     latencies: dict[str, float]
     metadata: dict[str, Any] = {}
     errors: list[ErrorDetail] = []
+    confirmation: PreparedConfirmation | None = None

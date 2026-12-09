@@ -32,6 +32,28 @@ def fixture():
     return NormalizedAudio(stream.getvalue(), pcm, 1, -18)
 
 
+def azure_client():
+    """Validated Translator settings stand-in (no secret, no network)."""
+    return Mock(
+        host="api.cognitive.microsofttranslator.com",
+        path="/translate",
+        key="fictional-key",
+        region="global",
+    )
+
+
+def azure_connection(target, text):
+    """Fake HTTPSConnection returning one Azure v3 translation."""
+    connection = Mock()
+    reply = connection.getresponse.return_value
+    reply.status = 200
+    reply.getheaders.return_value = []
+    reply.read.return_value = json.dumps(
+        [{"translations": [{"to": target, "text": text}]}]
+    ).encode()
+    return connection
+
+
 def value(text, evidence, assertion="present"):
     return {"value": text, "evidence": evidence, "assertion": assertion}
 
@@ -141,26 +163,74 @@ class TranslatorTests(unittest.TestCase):
             self.assertTrue(result.metadata["bypassed"])
         factory.assert_not_called()
 
-    def test_forward_uses_existing_client_and_retains_native_original(self):
-        client = Mock(
-            translate=Mock(return_value={"output": "No fever.", "http_status": 200})
-        )
-        result = AzureTranslatorAdapter(client).to_english("没有发烧。", "zh")
+    def test_forward_uses_client_endpoint_and_retains_native_original(self):
+        connection = azure_connection("en", "No fever.")
+        with patch(
+            "app.inference.translator.http.client.HTTPSConnection",
+            return_value=connection,
+        ) as connect:
+            result = AzureTranslatorAdapter(azure_client()).to_english(
+                "没有发烧。", "zh"
+            )
         self.assertEqual(
             (result.original_text, result.text), ("没有发烧。", "No fever.")
         )
-        client.translate.assert_called_once_with("没有发烧。", "zh")
+        connect.assert_called_once_with(
+            "api.cognitive.microsofttranslator.com", timeout=12
+        )
+        method, path, body, headers = connection.request.call_args.args
+        query = parse_qs(urlsplit(path).query)
+        self.assertEqual((query["from"], query["to"]), (["zh-Hans"], ["en"]))
+        self.assertEqual(json.loads(body), [{"Text": "没有发烧。"}])
+        self.assertEqual(headers["Ocp-Apim-Subscription-Key"], "fictional-key")
 
     def test_forward_failures_have_no_fallback(self):
-        for result in [
-            {"http_status": 401, "error": "HTTP failure; body omitted", "output": ""},
-            {"error": "TimeoutError", "output": ""},
-            {"http_status": 200, "output": ""},
+        for setup, code in [
+            (
+                lambda c: setattr(c.getresponse.return_value, "status", 401),
+                "translator_http_failure",
+            ),
+            (
+                lambda c: setattr(c.request, "side_effect", TimeoutError()),
+                "translator_timeout",
+            ),
+            (
+                lambda c: setattr(c.request, "side_effect", OSError("down")),
+                "translator_request_failed",
+            ),
+            (
+                lambda c: c.getresponse.return_value.read.configure_mock(
+                    return_value=b'[{"translations":[{"to":"en","text":""}]}]'
+                ),
+                "invalid_translation_response",
+            ),
         ]:
-            with self.subTest(result=result), self.assertRaises(InferenceFailure):
-                AzureTranslatorAdapter(
-                    Mock(translate=Mock(return_value=result))
-                ).to_english("测试", "zh")
+            connection = azure_connection("en", "x")
+            setup(connection)
+            with (
+                self.subTest(code=code),
+                patch(
+                    "app.inference.translator.http.client.HTTPSConnection",
+                    return_value=connection,
+                ),
+                self.assertRaisesRegex(InferenceFailure, code),
+            ):
+                AzureTranslatorAdapter(azure_client()).to_english("测试", "zh")
+
+    def test_keep_alive_reuses_one_azure_connection(self):
+        connection = azure_connection("en", "No fever.")
+        reply = connection.getresponse.return_value
+        reply.will_close = False
+        reply.isclosed.return_value = True
+        with patch(
+            "app.inference.translator.http.client.HTTPSConnection",
+            return_value=connection,
+        ) as connect:
+            adapter = AzureTranslatorAdapter(azure_client())
+            adapter.to_english("没有发烧。", "zh")
+            adapter.to_english("没有发烧。", "zh")
+        connect.assert_called_once()
+        connection.close.assert_not_called()
 
     def test_reverse_all_supported_mappings_and_no_redirect_following(self):
         client = Mock(
@@ -177,18 +247,7 @@ class TranslatorTests(unittest.TestCase):
             ("tl", "fil"),
             ("id", "id"),
         ]:
-            connection = Mock()
-            reply = connection.getresponse.return_value
-            reply.status = 200
-            reply.read.return_value = json.dumps(
-                [
-                    {
-                        "translations": [
-                            {"to": target, "text": "fictional translated text"}
-                        ]
-                    }
-                ]
-            ).encode()
+            connection = azure_connection(target, "fictional translated text")
             with patch(
                 "app.inference.translator.http.client.HTTPSConnection",
                 return_value=connection,
@@ -225,6 +284,7 @@ class TranslatorTests(unittest.TestCase):
                 AzureTranslatorAdapter(client).to_native("No fever", "ta")
             connection.request.side_effect = None
             connection.getresponse.return_value.status = 200
+            connection.getresponse.return_value.getheaders.return_value = []
             connection.getresponse.return_value.read.return_value = (
                 b'[{"translations":[{"to":"en","text":"wrong target"}]}]'
             )
