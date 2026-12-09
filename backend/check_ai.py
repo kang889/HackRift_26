@@ -1,6 +1,7 @@
 """One-command check of the real AI service. Run: uv run python check_ai.py
 Reads AI_SERVICE_TOKEN / AI_SERVICE_URL from the environment, backend/.env.local or
 backend/.env. Prints which call fails and why. Never prints the token."""
+# ruff: noqa: E402, E501
 
 import io
 import math
