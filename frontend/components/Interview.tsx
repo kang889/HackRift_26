@@ -36,7 +36,6 @@ import { ConversationHistory } from "./ConversationHistory";
 import { Mascot } from "./mascot/Mascot";
 import { IntakeGuide } from "./IntakeGuide";
 import { shellCopy } from "@/lib/shell-copy";
-import { OnsetInputs } from "./OnsetInputs";
 import { Onboarding } from "./Onboarding";
 import { SampleAttachment } from "./SampleAttachment";
 import { HistoryChoice, isHistoryQuestion } from "./HistoryChoice";
@@ -62,15 +61,6 @@ const DEMO = process.env.NEXT_PUBLIC_DEMO !== "0";
 
 const nameOf = (code: Language) =>
   LANGUAGES.find((item) => item.code === code)?.name;
-
-// Figma onset shortcuts. English only until reviewed translations exist.
-const ONSET_CHIPS: [string, string][] = [
-  ["Now", "It just started."],
-  ["15m ago", "It started about 15 minutes ago."],
-  ["1h ago", "It started about 1 hour ago."],
-  ["Today 8 AM", "It started today at 8 AM."],
-  ["Yesterday", "It started yesterday."],
-];
 
 const ENGLISH_NAME: Record<Language, string> = {
   en: "Start in English",
@@ -958,49 +948,6 @@ export function Interview() {
                     >
                       Try a fictional answer
                     </button>
-                  )}
-                  {question.id === "onset" && language === "en" && (
-                    <div className="voice-chips" lang="en">
-                      {ONSET_CHIPS.map(([label, text]) => (
-                        <button
-                          key={label}
-                          type="button"
-                          className="voice-chip"
-                          disabled={busy || recorder.status !== "idle"}
-                          onClick={() => {
-                            voiceControls.current?.stop();
-                            void call(
-                              () =>
-                                client().answerText(
-                                  question.id,
-                                  question.revision,
-                                  text,
-                                ),
-                              apply,
-                            );
-                          }}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {question.id === "onset" && language === "en" && (
-                    <OnsetInputs
-                      disabled={busy || recorder.status !== "idle"}
-                      onSend={(text) => {
-                        voiceControls.current?.stop();
-                        void call(
-                          () =>
-                            client().answerText(
-                              question.id,
-                              question.revision,
-                              text,
-                            ),
-                          apply,
-                        );
-                      }}
-                    />
                   )}
                   <TypedAnswer
                     key={`${question.id}:${question.revision}`}

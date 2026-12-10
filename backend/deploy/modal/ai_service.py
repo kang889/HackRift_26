@@ -79,8 +79,8 @@ gpu_image = (
     memory=16384,
     volumes={"/models": weights},
     secrets=[translator_secret],
-    # Broad Asia-Pacific (1.15x) for the widest L4 capacity.
-    region="ap",
+    # No region pin: "ap" L4 capacity was scarce (answers waited >120 s to be
+    # scheduled). Any region costs ~0.2-0.4 s network per answer instead.
     routing_region=ROUTING_REGION,
     min_containers=0,
     max_containers=1,
